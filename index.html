@@ -6,7 +6,7 @@
 <title>Notre budget</title>
 <meta name="apple-mobile-web-app-title" content="Notre budget">
 <meta name="application-name" content="Notre budget">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="ignis.webp"><link rel="preload" as="image" href="ignis-hayon.webp">
 <meta name="theme-color" content="#e3e0ef" id="thc">
 <script>window.setThc=t=>{const d=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches;document.getElementById("thc").content=d?"#283044":"#e3e0ef"};document.documentElement.dataset.theme=localStorage.getItem("frais-theme")||"light";setThc(document.documentElement.dataset.theme)</script>
 
@@ -177,7 +177,8 @@ footer{padding-block:28px}
 @keyframes spClose{to{transform:rotate(0)}}
 #splash .it{position:absolute;font-size:15px;top:-340px;opacity:0;animation:spFall .5s cubic-bezier(.5,0,.9,.5) forwards}
 @keyframes spFall{0%{top:-340px;opacity:1;transform:rotate(-25deg) scale(.8)}100%{top:var(--y);opacity:1;transform:rotate(var(--r)) scale(.9)}}
-@media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+#splash:not(.go) *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .car{left:calc(50% - 140px)}#splash .it{opacity:1;top:var(--y);transform:rotate(var(--r)) scale(.9)}#splash .hatch{transform:none}#splash .shops{transform:translateX(-200px)}#splash .spName,#splash .spHi,#splash .spSub,#splash .spW,#splash .spM{opacity:1}}
 .assist{display:flex;gap:12px;align-items:flex-start;margin:20px 0 8px}
 .assist .av{flex:0 0 44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #5b4bdb44}
 .bub{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:16px;line-height:1.45;box-shadow:0 2px 10px #1e1b2e0d;animation:spUp .4s both}
@@ -257,7 +258,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
   </div></div>
   <div class="road"></div>
   <div class="car" aria-hidden="true">
-    <div class="cbody"><div class="trunk" style="clip-path:polygon(14.0% 7.6%,11.7% 8.0%,2.3% 26.1%,1.0% 32.6%,0.7% 54.3%,3.3% 54.3%,5.7% 49.3%,5.8% 32.6%,8.3% 24.6%,14.3% 10.9%)"></div><div class="its"><span class="it" style="left:5px;--y:48px;--r:-12deg;animation-delay:0.55s">🍌</span><span class="it" style="left:14px;--y:50px;--r:8deg;animation-delay:0.95s">🥚</span><span class="it" style="left:9px;--y:42px;--r:-6deg;animation-delay:1.35s">💊</span><span class="it" style="left:17px;--y:40px;--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="left:4px;--y:34px;--r:-10deg;animation-delay:2.15s">🍗</span><span class="it" style="left:12px;--y:31px;--r:6deg;animation-delay:2.55s">🥖</span><span class="it" style="left:7px;--y:24px;--r:-4deg;animation-delay:2.95s">🧀</span><span class="it" style="left:16px;--y:22px;--r:12deg;animation-delay:3.3s">🥛</span></div><img src="ignis.webp" alt="" class="cimg"><img src="ignis-roue2.webp" alt="" class="rw" style="left:6.33%;top:63.77%;width:15%"><img src="ignis-roue1.webp" alt="" class="rw" style="left:75%;top:63.77%;width:15%"><img src="ignis-hayon.webp" alt="" class="hatch" style="left:.67%;top:7.61%;width:13.83%"></div>
+    <div class="cbody"><div class="trunk" style="-webkit-clip-path:polygon(14.0% 7.6%,11.7% 8.0%,2.3% 26.1%,1.0% 32.6%,0.7% 54.3%,3.3% 54.3%,5.7% 49.3%,5.8% 32.6%,8.3% 24.6%,14.3% 10.9%);clip-path:polygon(14.0% 7.6%,11.7% 8.0%,2.3% 26.1%,1.0% 32.6%,0.7% 54.3%,3.3% 54.3%,5.7% 49.3%,5.8% 32.6%,8.3% 24.6%,14.3% 10.9%)"></div><div class="its"><span class="it" style="left:5px;--y:48px;--r:-12deg;animation-delay:0.55s">🍌</span><span class="it" style="left:14px;--y:50px;--r:8deg;animation-delay:0.95s">🥚</span><span class="it" style="left:9px;--y:42px;--r:-6deg;animation-delay:1.35s">💊</span><span class="it" style="left:17px;--y:40px;--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="left:4px;--y:34px;--r:-10deg;animation-delay:2.15s">🍗</span><span class="it" style="left:12px;--y:31px;--r:6deg;animation-delay:2.55s">🥖</span><span class="it" style="left:7px;--y:24px;--r:-4deg;animation-delay:2.95s">🧀</span><span class="it" style="left:16px;--y:22px;--r:12deg;animation-delay:3.3s">🥛</span></div><img src="ignis.webp" alt="" class="cimg"><img src="ignis-roue2.webp" alt="" class="rw" style="left:6.33%;top:63.77%;width:15%"><img src="ignis-roue1.webp" alt="" class="rw" style="left:75%;top:63.77%;width:15%"><img src="ignis-hayon.webp" alt="" class="hatch" style="left:.67%;top:7.61%;width:13.83%"></div>
   </div>
 </div>
 <header class="w">
@@ -535,7 +536,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 51</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 52</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -1749,7 +1750,11 @@ function splash(){
     if(mb)bits.push(t<=mb?`reste ${eur(mb-t)} sur le budget`:`budget dépassé de ${eur(t-mb)}`);
     $("spMS").textContent=bits.join(" · ");$("spM").hidden=false}
   meteo(w=>{const el=$("spW");if(el)el.textContent=w});
-  const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:4800);
+  const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;
+  // attendre que la photo de la voiture soit chargée (iPhone : réseau plus lent) avant de lancer l'animation
+  const imgs=[...sp.querySelectorAll(".car img")];let started=false;
+  const start=()=>{if(started)return;started=true;sp.classList.add("go");setTimeout(go,matchMedia("(prefers-reduced-motion: reduce)").matches?2200:4800)};
+  Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?0:(i.decode?i.decode().catch(()=>0):new Promise(r=>{i.onload=i.onerror=r})))).then(start);setTimeout(start,2500);
 }
 
 /* ---------- sons et vibrations ---------- */
