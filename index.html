@@ -209,8 +209,8 @@ footer{padding-block:28px}
 </div>
 <div class="view w" data-v="frigo" hidden>
   <section id="pantrySec">
-    <h2>Frigo et placard</h2>
-    <p class="note">Les denrées des tickets scannés, avec une date limite estimée à l'achat. Marquez-les « mangé » ou « jeté » pour garder une liste à jour et suivre le gaspillage.</p>
+    <h2>Frigo : produits frais</h2>
+    <p class="note">Seuls les produits qui s'abîment vite sont suivis : viandes, volaille, poisson, charcuterie, yaourts et laitages frais, légumes et fruits. Chaque produit a sa propre durée (viande hachée 1 jour, yaourts 12 jours…), donc les rappels arrivent au fil des jours. Durées réglables dans Réglages › Alertes du frigo. Marquez « mangé » ou « jeté » pour garder la liste à jour.</p>
     <div class="grid2">
       <div><div id="pantry"></div></div>
       <div>
@@ -343,7 +343,13 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 19</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 20</p>
+    </details>
+    <details>
+      <summary>Alertes du frigo</summary>
+      <p class="note">Nombre de jours avant le rappel « à finir vite », par famille. Laissez vide pour la durée automatique selon le produit (par exemple fraises 2 j, carottes 12 j).</p>
+      <div class="row" id="freshSet"></div>
+      <button class="p" id="saveFresh">Enregistrer les durées</button> <span class="note" id="freshMsg"></span>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -728,18 +734,47 @@ $("scanOut").addEventListener("click",async ev=>{
 const DAY=864e5;
 const dOf=s=>new Date(s+"T12:00");
 const fmtD=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+/* Produits frais à surveiller : famille + durée par produit (réglable par famille dans Réglages) */
+const FRESH_FAM=[["hache","Viande hachée",1],["volaille","Volaille",2],["poisson","Poisson et fruits de mer",2],["viande","Viande (bœuf, porc, veau…)",3],["charcuterie","Charcuterie",5],["laitier","Yaourts et laitages frais",12],["legume","Légumes",5],["fruit","Fruits",5]];
+const FRESH_RULES=[
+ [/steak hach|\bhach[eé]|\bboulettes?\b|chair a saucisse/,"hache",1],
+ [/poulet|volaille|dinde|canard|pintade|aiguillette|escalope de (poulet|dinde)|cuisse|blanc de/,"volaille",2],
+ [/saumon|cabillaud|poisson|crevette|\bmoules?\b|thon frais|colin|merlu|dorade|truite|lieu |filet de lieu|bar /,"poisson",2],
+ [/saucisson|chorizo|jambon sec|jambon cru|coppa|rosette|bresaola|viande des grisons/,"charcuterie",20],
+ [/jambon|lardon|bacon|knack|saucisse|pate |pâté|rillette|blanc de dinde|terrine|boudin|andouillette|cervelas|charcut/,"charcuterie",5],
+ [/merguez|chipolata/,"viande",2],
+ [/boeuf|bœuf|\bveau\b|\bporc\b|agneau|\bc[oô]tes? de\b|\bc[oô]telettes?\b|r[oô]ti\b|entrec[oô]te|bavette|onglet|saut[ée] de|escalope|filet mignon|viande/,"viande",3],
+ [/creme fraiche|crème fraîche/,"laitier",15],
+ [/yaourt|yogourt|yoghourt|skyr|fromage blanc|petit suisse|petits suisses|faisselle|creme dessert|crème dessert|lait ferment|kefir|kéfir|danette|mousse au chocolat|liegeois|liégeois/,"laitier",12],
+ [/mozzarella|burrata|ricotta|chevre frais|chèvre frais/,"laitier",5],
+ [/salade|sucrine|laitue|batavia|mache|mâche|roquette|epinard|épinard|cresson|persil|coriandre|basilic|ciboulette|menthe|herbes/,"legume",3],
+ [/champignon|haricot vert|asperge|brocoli|chou-fleur|chou fleur/,"legume",4],
+ [/tomate|courgette|poivron|concombre|aubergine|radis|fenouil|avocat/,"legume",5],
+ [/carotte|poireau|chou|navet|betterave|celeri|céleri|panais|potiron|butternut|potimarron|patate douce/,"legume",12],
+ [/fraise|framboise|mure|mûre|myrtille|cerise/,"fruit",2],
+ [/banane|peche|pêche|abricot|nectarine|brugnon|mangue|raisin|figue|prune|melon|pasteque|pastèque/,"fruit",4],
+ [/poire|ananas|kiwi/,"fruit",6],
+ [/pomme|orange|clementine|clémentine|mandarine|citron|pamplemousse/,"fruit",14],
+];
+const FRESH_SKIP=/pommes? de terre|moelleux|menu|repas|onigiri|sushi|\bnems?\b|pur[ée]e|s[ée]ch[ée]|concentr|coulis|\bssa\b|\b\d+m\b|sp[ée]cialit|rissol|dauphine|frites|chausson|champomy|citronnade|limonade|tartare|boursin|ail & herbes|lyophil|4 fruits|v[êe]tement|textile|surgel|congel|conserve|boite|boîte|bocal|uht|sterilis|chips|biscuit|cracker|croustill|gateau|gâteau|compote|coupelle|petit pot|p\. ?b |nestl|bledina|blédina|guigoz|gallia|bébé|bebe|mois|jus|nectar|sirop|soda|sec |sèche|seche|deshydrat|chocolat|bonbon|barre|cereale|céréale|confiture|pate a tartiner|pâte à tartiner|sauce|ketchup|moutarde|epice|épice|the |thé |cafe |café |infusion|lessive|savon|shampo|gel |papier|eponge|éponge|soupe|veloute|velouté|pizza|lasagne|quiche|tarte|sandwich|wrap|pain|brioche|madeleine|crepe|crêpe|aperitif|apéritif|cacahu|amande|noix|noisette|lait (1\/2|demi|entier|ecreme|écrémé)|fromage râpé|emmental|comte|comté|parmesan/;
+function freshInfo(l){
+  const t=" "+String((l.n||"")+" "+(l.p||"")).toLowerCase()+" ";
+  if(FRESH_SKIP.test(t))return null;
+  for(const [re,fam,days] of FRESH_RULES)if(re.test(t)){const o=(cfg.fresh||{})[fam];return {fam,days:o>0?+o:days}}
+  return null;
+}
 function pantryItems(){
   const out=[],now=dOf(today());
   for(const e of exps){if(!e.lines)continue;e.lines.forEach((l,i)=>{
-    if(!(l.d>0)||l.d>60)return;const st=(e.used||{})[i];if(st)return;
-    const end=new Date(dOf(e.date).getTime()+l.d*DAY),left=Math.round((end-now)/DAY);
-    if(left<-14)return;out.push({e,i,l,end,left});
+    if(e.cat&&e.cat!=="courses")return;const fr=freshInfo(l);if(!fr)return;const st=(e.used||{})[i];if(st)return;
+    const end=new Date(dOf(e.date).getTime()+fr.days*DAY),left=Math.round((end-now)/DAY);
+    if(left<-2)return;out.push({e,i,l,end,left,fam:fr.fam});
   })}
   return out.sort((a,b)=>a.end-b.end);
 }
 function renderPantry(){
   const it=pantryItems();
-  $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${esc(x.l.n||x.l.p)}</b> <small>${x.l.k?esc(x.l.k)+" · ":""}acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br><span class="${x.left<=1?"late":""}">${x.left<0?`date estimée dépassée depuis ${-x.left} j`:x.left===0?"à consommer aujourd'hui":`à consommer d'ici ${x.left} j (${fmtD(x.end)})`}</span></div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|jete">Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
+  $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${esc(x.l.n||x.l.p)}</b> <small>${esc((FRESH_FAM.find(f=>f[0]===x.fam)||["",""])[1])} · acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br><span class="${x.left<=1?"late":""}">${x.left<0?`date estimée dépassée depuis ${-x.left} j`:x.left===0?"à consommer aujourd'hui":`à consommer d'ici ${x.left} j (${fmtD(x.end)})`}</span></div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|jete">Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
   const soon=it.filter(x=>x.left<=2);
   $("remind").innerHTML=soon.length?`<div class="rem"><span><b>À finir vite :</b> ${esc(soon.slice(0,4).map(x=>`${x.l.n||x.l.p} (acheté le ${fmtD(dOf(x.e.date))})`).join(", "))}${soon.length>4?" et d'autres":""}. Pas encore mangé ?</span><span class="links"><a href="#frigo">Voir les idées de plats</a></span></div>`:"";
   $("ideas").disabled=!it.length||!sample;
@@ -1217,6 +1252,8 @@ const grabErr=g=>`Le fichier « ${esc(g.name)} » n'a pas pu être ouvert par le
 local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
 syInit();
+$("freshSet").innerHTML=FRESH_FAM.map(([k,n,d])=>`<label>${esc(n)}<input type="number" min="1" max="60" step="1" data-fresh="${k}" placeholder="auto (≈ ${d} j)" value="${(cfg.fresh||{})[k]||""}"></label>`).join("");
+$("saveFresh").onclick=async()=>{const f={};document.querySelectorAll("[data-fresh]").forEach(i=>{const v=parseInt(i.value,10);if(v>0)f[i.dataset.fresh]=v});cfg={...cfg,fresh:f};await saveCfg();$("freshMsg").textContent="Enregistré."};
 $("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.error){$("xlsOut").innerHTML=`<div class="empty">${grabErr(f)}</div>`;return}onImportSheet(f)};
 {const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(!f)return;f.arrayBuffer().then(b=>onImportSheet(new File([b],f.name,{type:f.type}))).catch(()=>{$("xlsOut").innerHTML=`<div class="empty">${grabErr({name:f.name})}</div>`})};
 $("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
