@@ -653,7 +653,7 @@ const PROMPT=`Tu lis la photo d'un ticket de caisse français. Réponds uniqueme
 Règles : "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". Si le nom de l'enseigne n'est pas imprimé, mets "enseigne":"" (ne mets jamais un mot du ticket comme Total, TVA, Carte ou Ticket de vente). "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
 
 const onPhoto=async ev=>{
-  const inp=ev.target,f=inp.files[0];inp.value="";if(!f)return;
+  const f=await grabFile(ev.target);if(!f)return;if(f.error){alert("La photo n'a pas pu être lue. Réessayez.");return}
   if(!sample){await ocrScan(f);return}
   scanCtl=new AbortController();$("scanStop").hidden=false;
   $("scanOut").innerHTML=`<div class="empty">Lecture du ticket en cours… cela peut prendre jusqu'à une minute.</div>`;
@@ -903,7 +903,7 @@ $("iaDel").onclick=()=>{const c=iaCfg();if(c.keys)delete c.keys[c.mode];iaSave(c
 $("readMode").value=getMode()||"local";
 /* export / import */
 $("exp").onclick=()=>{const blob=new Blob([JSON.stringify({app:"nos-frais",v:1,date:new Date().toISOString(),cfg,exps},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nos-frais-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$("imp").onchange=async()=>{const f=$("imp").files[0];$("imp").value="";if(!f)return;const head=(await f.slice(0,200).text()).trim();if(!head.startsWith("{")){onImportSheet(f);return}try{const o=JSON.parse(await f.text());if(!Array.isArray(o.exps))throw 0;const ids=new Set(exps.map(e=>e.id));let n=0;for(const e of o.exps)if(e&&e.id&&!ids.has(e.id)){exps.push(e);n++}if(o.cfg&&!exps.length)cfg={...DEF,...o.cfg};lsSave();render();$("impMsg").textContent=`${n} dépense${n>1?"s":""} ajoutée${n>1?"s":""}.`}catch(e){$("impMsg").textContent="Ce fichier n'est pas une sauvegarde de l'appli."}};
+$("imp").onchange=async()=>{const f=await grabFile($("imp"));if(!f)return;if(f.error){$("impMsg").innerHTML=grabErr(f);return}const head=(await f.slice(0,200).text()).trim();if(!head.startsWith("{")){onImportSheet(f);return}try{const o=JSON.parse(await f.text());if(!Array.isArray(o.exps))throw 0;const ids=new Set(exps.map(e=>e.id));let n=0;for(const e of o.exps)if(e&&e.id&&!ids.has(e.id)){exps.push(e);n++}if(o.cfg&&!exps.length)cfg={...DEF,...o.cfg};lsSave();render();$("impMsg").textContent=`${n} dépense${n>1?"s":""} ajoutée${n>1?"s":""}.`}catch(e){$("impMsg").textContent="Ce fichier n'est pas une sauvegarde de l'appli."}};
 
 /* ---------- lecture locale (sans IA) ---------- */
 let tessP=null,tessW=null;
@@ -1195,11 +1195,14 @@ async function onImportSheet(f){
       lsSave();render();impPlan=null;box.innerHTML=`<p class="note">✅ ${n} tickets ajoutés. Retrouvez-les mois par mois avec les flèches ‹ › en haut.</p>`};
   }catch(e){const m=String(e&&e.message||e);box.innerHTML=`<div class="empty">${m==="numbers"?"C'est un fichier Numbers : ouvrez-le puis Fichier › Exporter vers › CSV, et importez ce CSV.":m==="xls"?"C'est un ancien format Excel (.xls) : enregistrez-le en .xlsx ou en .csv.":m==="old"?"Ce navigateur est trop ancien pour lire les fichiers Excel : utilisez le fichier .csv.":"Ce fichier n'a pas pu être lu ("+esc(f.name)+", "+esc(m.slice(0,80))+"). Envoyez-moi ce message."}</div>`;console.error(e)}
 }
+/* Safari : lire le fichier AVANT de vider le champ, sinon « The I/O read operation failed » */
+async function grabFile(inp){const f=inp.files&&inp.files[0];if(!f)return null;try{const buf=await f.arrayBuffer();return new File([buf],f.name,{type:f.type})}catch(e){return {error:e,name:f.name}}finally{inp.value=""}}
+const grabErr=g=>`Le fichier « ${esc(g.name)} » n'a pas pu être ouvert par le navigateur. Déplacez-le sur le Bureau (ou enregistrez-en une copie), puis réessayez. Vous pouvez aussi le glisser dans le cadre ci-dessous.`;
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
 syInit();
-$("xls").onchange=()=>{const f=$("xls").files[0];$("xls").value="";if(f)onImportSheet(f)};
+$("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.error){$("xlsOut").innerHTML=`<div class="empty">${grabErr(f)}</div>`;return}onImportSheet(f)};
 {const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(f)onImportSheet(f)};
 $("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
