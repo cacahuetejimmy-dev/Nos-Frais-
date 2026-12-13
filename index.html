@@ -53,7 +53,7 @@ form.add .wide{grid-column:span 2}
 .cat small{color:var(--mute)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}.kp div{background:var(--card);border-radius:10px;padding:14px}.kp b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:32px;line-height:1.1}.kp span{font-size:14px;color:var(--mute)}
 h3{font-size:18px;margin:0 0 10px}
-.filebtn{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.filebtn{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:16px!important;min-height:52px!important;padding:0 18px!important}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .draft{background:var(--card);border-radius:12px;padding:16px;display:grid;gap:12px}.draft table input,.draft table select{min-height:38px;padding:4px 8px;font-size:15px}
 @media(max-width:600px){.dl thead{display:none}.dl tr{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;grid-template-areas:"a a a" "q p x" "c c c";gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.dl td{border:0;padding:0;width:auto!important}.dl td:nth-child(1){grid-area:a}.dl td:nth-child(2){grid-area:q}.dl td:nth-child(3){grid-area:p}.dl td:nth-child(4){grid-area:c}.dl td:nth-child(5){grid-area:x}}
 .xr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.xr small{display:block;color:var(--mute);font-size:13px}.xr>div:first-child{flex:1 1 0}.xa{flex:none;display:grid;justify-items:end;gap:6px;text-align:end;white-space:nowrap}.xa button{min-height:36px;padding:0 10px;font-size:14px;border-width:1.5px}.xr.settle b{font-style:italic;color:var(--mute)}
@@ -151,7 +151,8 @@ footer{padding-block:28px}
     <h2>Ajouter une dépense</h2>
     <p class="note" id="scanNote">Une photo suffit : l'appli lit le ticket et range chaque article. Vous n'avez plus qu'à vérifier.</p>
     <div class="tools" id="scanTools">
-      <label class="filebtn"><input type="file" id="photo" accept="image/*"><span>Scanner un ticket</span></label>
+      <label class="filebtn"><input type="file" id="photoCam" accept="image/*" capture="environment"><span>📷 Prendre une photo</span></label>
+      <label class="filebtn alt"><input type="file" id="photo" accept="image/*"><span>🖼️ Choisir une photo ou un fichier</span></label>
       <button id="scanStop" hidden>Arrêter</button>
     </div>
     <div id="scanOut"></div>
@@ -616,17 +617,18 @@ let sample=null,draft=null,scanCtl=null;
 const CATLIST=CATS.map(c=>`${c[0]} = ${c[1]}`).join("; ");
 const PROMPT=`Tu lis la photo d'un ticket de caisse français. Réponds uniquement avec un objet JSON de cette forme :
 {"enseigne":"E.Leclerc","ville":"Houilles","adresse":"12 bd Jean Jaurès","heure":"13:32","cagnotte":0.37,"date":"2026-07-06","total":26.56,"lignes":[{"produit":"LAIT DEMI ECR 1L","generique":"lait demi-écrémé 1 L","quantite":2,"prix":1.78,"categorie":"courses","conservation":7,"type":"produit laitier"}]}
-Règles : "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
+Règles : "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". Si le nom de l'enseigne n'est pas imprimé, mets "enseigne":"" (ne mets jamais un mot du ticket comme Total, TVA, Carte ou Ticket de vente). "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
 
-$("photo").onchange=async()=>{
-  const f=$("photo").files[0];$("photo").value="";if(!f)return;
+const onPhoto=async ev=>{
+  const inp=ev.target,f=inp.files[0];inp.value="";if(!f)return;
   if(!sample){await ocrScan(f);return}
   scanCtl=new AbortController();$("scanStop").hidden=false;
   $("scanOut").innerHTML=`<div class="empty">Lecture du ticket en cours… cela peut prendre jusqu'à une minute.</div>`;
   try{
     const r=await sample.json(PROMPT,{images:[f],signal:scanCtl.signal});
     if(!r||r.erreur||!Array.isArray(r.lignes))throw{code:"not_receipt"};
-    draft={place:String(r.enseigne||""),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:today(),read:Math.round(num(r.total)*100),
+    const badSt=/^(total|tva|carte|cb|ticket|ticket de vente|caisse|magasin|inconnu|n\/?a)$/i;
+    draft={place:badSt.test(String(r.enseigne||"").trim())?storeFromAddr(r.adresse):String(r.enseigne||"")||storeFromAddr(r.adresse),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:today(),read:Math.round(num(r.total)*100),
       lines:r.lignes.map(l=>({p:String(l.produit||l.generique||"Article"),n:String(l.generique||l.produit||""),q:num(l.quantite)||1,t:Math.round(num(l.prix)*100),cat:CATS.some(c=>c[0]===l.categorie)?l.categorie:"autres",d:+l.conservation>0?Math.round(+l.conservation):null,k:l.type?String(l.type):null}))};
     renderDraft();
   }catch(e){
@@ -635,12 +637,13 @@ $("photo").onchange=async()=>{
     $("scanOut").innerHTML=`<div class="empty">${m[e&&e.code]||"La lecture a échoué. Réessayez avec une photo plus nette et bien éclairée."}</div>`;
   }finally{$("scanStop").hidden=true}
 };
+$("photo").onchange=onPhoto;$("photoCam").onchange=onPhoto;
 $("scanStop").onclick=()=>scanCtl&&scanCtl.abort();
 const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc(c[1])}</option>`).join("");
 function renderDraft(){
   const d=draft;
   $("scanOut").innerHTML=`<div class="draft">
-  <div class="row" style="margin:0"><label>Enseigne<input data-h="place" value="${esc(d.place)}" list="places"></label><label>Ville<input data-h="city" value="${esc(d.city)}" list="cities"></label><label>Date<input type="date" data-h="date" value="${esc(d.date)}"></label>
+  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" list="places" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" list="cities"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date<input type="date" data-h="date" value="${esc(d.date)}"></label>
   <label hidden>Payé par<select id="dp"><option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option></select></label>
   <label hidden>Répartition<select id="ds">${$("fs").innerHTML}</select></label></div>
   <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix"></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`).join("")}</tbody></table></div>
@@ -670,6 +673,7 @@ $("scanOut").addEventListener("click",async ev=>{
   for(const x of neg){groups[0].ls.push(...x.ls);groups[0].amt+=x.amt}
   ev.target.disabled=true;
   try{
+    if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};try{await saveCfg()}catch(e){}}}
     for(const x of groups)await saveExp({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date||today(),cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()});
     $("scanOut").innerHTML=`<div class="empty">Ticket enregistré : ${esc(d.place)}, ${eur(groups.reduce((s,x)=>s+x.amt,0))}, réparti en ${groups.length} catégorie${groups.length>1?"s":""}.</div>`;draft=null;
     const dd=new Date((d.date||today())+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
@@ -879,37 +883,43 @@ function loadTess(){
   return tessP;
 }
 let ocrProg=null;
-const STORES=["e.leclerc","leclerc","lidl","carrefour","action","auchan","intermarché","intermarche","super u","hyper u","u express","aldi","monoprix","franprix","naturalia","picard","casino","netto","leader price","biocoop","grand frais","la vie claire","boulangerie","pharmacie","ikea","leroy merlin","castorama","decathlon","total","esso"];
+const STORES=[["e.leclerc","E.Leclerc"],["leclerc","E.Leclerc"],["lidl","Lidl"],["carrefour","Carrefour"],["action","Action"],["auchan","Auchan"],["intermarch","Intermarché"],["super u","Super U"],["hyper u","Hyper U"],["u express","U Express"],["aldi","Aldi"],["monoprix","Monoprix"],["franprix","Franprix"],["naturalia","Naturalia"],["picard","Picard"],["casino","Casino"],["netto","Netto"],["leader price","Leader Price"],["biocoop","Biocoop"],["grand frais","Grand Frais"],["la vie claire","La Vie Claire"],["ikea","Ikea"],["leroy merlin","Leroy Merlin"],["castorama","Castorama"],["decathlon","Decathlon"],["totalenergies","TotalEnergies"],["esso ","Esso"],["boulangerie","Boulangerie"],["pharmacie","Pharmacie"]];
 const KW=[["hygiene",/lessiv|savon|shamp|papier toil|essuie|sac.*poub|poubelle|lingette(?!.*b[eé]b)|dentifr|gel douche|nettoy|[eé]ponge|javel|d[eé]odor|vaisselle|adoucis/i],["enfants",/b[eé]b[eé]|couche|huggies|pampers|petit pot|biberon/i],["sante",/pharma|doliprane|parac[eé]t|patch|pansement|vitamine/i],["transport",/gazole|diesel|sp ?9[58]|e10|carburant|essence|p[eé]age/i],["maison",/pile|ampoule|chaise|outil|bougie|rangement|coffre|vis |scotch/i],["restaurants",/menu|formule|sandwich|kebab|pizza (?!surg)|caf[eé] (?!moulu|grain)/i]];
 const LIFE=[[/steak|poulet|boeuf|b[oœ]euf|porc|jambon|saucis|chipo|ribs|dinde|viande|hach[eé]|escalope|lardon|merguez/i,3,"viande"],[/saumon|cabillaud|poisson|crevette|moule|truite|colin/i,2,"poisson"],[/lait|yaourt|yog|fromage|emmental|beurre|cr[eè]me|halloumi|mozza|comt[eé]|camembert|skyr/i,10,"produit laitier"],[/oeuf|œuf/i,21,"œufs"],[/tomate|salade|carotte|courgette|oignon|poivron|concombre|brocoli|[eé]pinard|champignon|avocat|l[eé]gume|haricot vert|poireau/i,6,"légumes"],[/pomme|banane|raisin|mangue|fraise|orange|citron|poire|kiwi|melon|past[eè]que|fruit|abricot|p[eê]che|cl[eé]mentine/i,6,"fruits"],[/pain|baguette|brioche|viennois|croissant/i,2,"pain"],[/surg|glac[eé]/i,90,"surgelé"],[/onigiri|sushi|sandwich|wrap|taboul[eé]|salade compos|quiche|traiteur/i,2,"traiteur"]];
 const SKIP=/total|sous.?tot|tva|\bht\b|ttc|\bcb\b|carte|esp[eè]ce|rendu|paiement|pay[eé]|solde|montant|ticket|merci|points?\b|cumul|avoir|siret|caisse|vendeur|article/i;
+const addrKey=a=>String(a||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function storeFromAddr(a){const k=addrKey(a);if(!k)return "";const m=(cfg.storesByAddr||{});if(m[k])return m[k];const e=exps.find(x=>x.addr&&addrKey(x.addr)===k&&x.place);return e?e.place:""}
 function parseReceipt(txt){
   const L=txt.split(/\n/).map(x=>x.trim()).filter(Boolean),low=txt.toLowerCase();
-  const st=STORES.find(s=>low.includes(s));
-  let place=st?st.replace(/\b\w/g,c=>c.toUpperCase()).replace("E.leclerc","E.Leclerc").replace("Leclerc","E.Leclerc").replace("E.E.","E."):(L[0]||"");
+  const head=L.slice(0,6).join(" ").toLowerCase();
+  const st=STORES.find(s=>head.includes(s[0]))||STORES.find(s=>s[0].length>4&&new RegExp("\\b"+s[0].replace(".","\\.")+"\\b").test(low));
+  let place=st?st[1]:"";
   let city="",addr="",date=today(),time="",total=0,cb=0;
   for(const l of L){
-    const pc=l.match(/\b\d{5}\s+([A-ZÀ-Ÿa-zà-ÿ' -]{2,})/);if(pc&&!city)city=pc[1].trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+    const pc=l.match(/(?:^|[^\d])(?:FR-?)?\d{5}\s*([A-ZÀ-Ÿa-zà-ÿ][A-ZÀ-Ÿa-zà-ÿ' -]+)/);if(pc&&!city){const w=pc[1].trim().split(/\s+/);city=(/^(le|la|les|saint|st|sainte|ste|l')$/i.test(w[0])&&w[1]?w[0]+" "+w[1]:w[0]).toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase())}
     if(!addr&&/\d+.*\b(rue|bd|boulevard|avenue|av\.?|place|chemin|route|all[eé]e|quai)\b/i.test(l))addr=l;
     const dm=l.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})\b/);if(dm&&date===today()){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=`${y}-${dm[2]}-${dm[1]}`}
+    const dn=l.toLowerCase().match(/\b(\d{1,2})\s+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec)[a-zéû]*\.?\s+(\d{4})\b/);if(dn&&date===today()){const M={janv:1,févr:2,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,août:8,aout:8,sept:9,oct:10,nov:11,déc:12,dec:12}[dn[2]];date=`${dn[3]}-${String(M).padStart(2,"0")}-${dn[1].padStart(2,"0")}`}
     const tm=l.match(/\b([01]\d|2[0-3])[:h]([0-5]\d)\b/);if(tm&&!time)time=tm[1]+":"+tm[2];
-    const am=l.match(/(-?\d+[,.]\d{2})\s*(€|eur)?\s*[A-D]?$/i);
+    const am=l.match(/(-?\d+[,.]\d{2})\s*(€|eur)?(\s+[A-Z]{1,2}){0,2}$/i);
     if(/^(total|net [aà] payer|[aà] payer|montant d[uû])/i.test(l)&&am&&!total)total=Math.round(num(am[1])*100);
     if(/cagnott|cumul[eé]|gagn[eé]/i.test(l)&&am)cb=Math.round(Math.abs(num(am[1]))*100);
   }
   const lines=[];
   for(const l of L){
-    const am=l.match(/(-?\d+[,.]\d{2})\s*(€|eur)?\s*[A-D]?$/i);if(!am)continue;
+    const am=l.match(/(-?\d+[,.]\d{2})\s*(€|eur)?(\s+[A-Z]{1,2}){0,2}$/);if(!am)continue;
+    if(/%|eur\/kg|\bkg\s*x/i.test(l))continue;
     if(SKIP.test(l)&&!/remise|r[eé]duc|promo|bon /i.test(l))continue;
     let name=l.slice(0,am.index).trim(),q=1;
     const qm=name.match(/(\d+)\s*[x×*]\s*\d+[,.]\d{2}\s*$/i);if(qm){q=+qm[1];name=name.slice(0,qm.index).trim()}
-    name=name.replace(/\s+\d+[,.]\d{2}$/,"").trim();if(!name||name.length<2)continue;
+    const qm2=name.match(/\s\d+[,.]\d{2}\s+(\d{1,2})$/);if(qm2){q=+qm2[1];name=name.slice(0,qm2.index).trim()}
+    name=name.replace(/\s+\d+[,.]\d{2}$/,"").trim();if(!name||name.length<2||!/[a-zà-ÿ]{2}/i.test(name))continue;
     let t=Math.round(num(am[1])*100);if(/remise|r[eé]duc|promo|bon /i.test(name)&&t>0)t=-t;
     const cat=(KW.find(k=>k[1].test(name))||["courses"])[0];
     const lf=cat==="courses"?LIFE.find(x=>x[0].test(name)):null;
     lines.push({p:name,n:name.toLowerCase(),q,t,cat,d:lf?lf[1]:null,k:lf?lf[2]:null});
   }
-  return {place,city,addr,time,cb,date,read:total,lines};
+  return {place:place||storeFromAddr(addr),city,addr,time,cb,date,read:total,lines};
 }
 async function ocrScan(f){
   $("scanOut").innerHTML=`<div class="empty" id="ocrMsg">Préparation de la lecture… (la première fois, l'outil de lecture se télécharge, environ 5 Mo)</div>`;
