@@ -480,12 +480,13 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 36</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 37</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
       <div class="row"><label>Votre prénom (pour « Bonjour » à l'ouverture)<input id="myName" autocomplete="given-name" placeholder="Ex. Elodie"></label></div>
       <p class="note">Couleur du fond de l'appli. « Automatique » suit le réglage clair ou sombre du téléphone.</p>
+      <label class="note shopGrp"><input type="checkbox" id="sons"> Sons et vibrations (liste de courses)</label>
       <div class="row"><label>Fond de l'appli<select id="theme"><option value="light">Clair (conseillé)</option><option value="dark">Sombre (gris-bleu)</option><option value="auto">Automatique, comme le téléphone</option></select></label></div>
     </details>
     <details>
@@ -1270,12 +1271,13 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
-      if(isShop){const k=r.id.slice(7);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
+      if(isShop){const k=r.id.slice(7),was=shop[k];if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
       if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de l'autre téléphone : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
     }
+    if(window.__shopNew&&window.__shopNew.length){const L=window.__shopNew;window.__shopNew=[];const who=L[0][0];snd("other");toast(`🔔 ${esc(who)} a ajouté ${esc(L.slice(0,3).map(x=>x[1]).join(", "))}${L.length>3?` et ${L.length-3} autre${L.length>4?"s":""}`:""} à la liste de courses`)}
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
     syLast=new Date();syErr="";foyerCheck();
@@ -1638,6 +1640,18 @@ function splash(){
   const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:4800);
 }
 
+/* ---------- sons et vibrations ---------- */
+let actx=null;
+function snd(kind){
+  if(localStorage.getItem("frais-sons")==="0")return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
+    const N={add:[[660,0],[990,.09]],del:[[520,0],[350,.1]],check:[[880,0]],done:[[523,0],[659,.08],[784,.16],[1047,.24]],other:[[784,0],[988,.12],[784,.24]]}[kind]||[[660,0]];
+    const t0=actx.currentTime;
+    for(const [f,dt] of N){const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(.18,t0+dt+.015);g.gain.exponentialRampToValueAtTime(.001,t0+dt+.22);o.connect(g).connect(actx.destination);o.start(t0+dt);o.stop(t0+dt+.25)}
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(kind==="del"?[30,40,30]:kind==="done"?[20,30,20,30,60]:25)}catch(e){}
+}
+
 /* ---------- liste de courses ---------- */
 const SHOP_CATS=["courses","hygiene","enfants","maison"];
 const isoD=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1666,7 +1680,7 @@ function shopItems(){
     out.push({k,n:v.n,auto:false,h,ck:!!v.ck})}
   return out.sort((a,b)=>(a.ck-b.ck)||((b.h?b.h.due:9)-(a.h?a.h.due:9)));
 }
-function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}routesLater()}
+function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,by:myName()||"",ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}routesLater()}
 function shopDel(k){delete shop[k];shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}routesLater()}
 function why(h){if(!h)return "Ajouté à la main";if(!h.iv)return `Acheté le ${fmtD(dOf(h.last))}`;return `Tous les ${h.iv} j environ · dernier achat il y a ${h.since} j`}
 function renderShop(){
@@ -1693,14 +1707,14 @@ function shopText(){
 }
 document.addEventListener("click",ev=>{
   const t=ev.target.closest("[data-shave],[data-sdel],[data-sfin]");if(!t)return;
-  if(t.dataset.shave){const k=t.dataset.shave,h=shopHabits().find(x=>x.k===k),d=new Date(Date.now()+Math.max(3,Math.round((h&&h.iv||7)/2))*DAY);shopSet(k,{n:(h&&h.n)||(shop[k]||{}).n||k,st:"have",until:isoD(d),ck:false});$("shopMsg").textContent=`D'accord, je vous le reproposerai vers le ${fmtD(d)}`}
-  else if(t.dataset.sdel){const k=t.dataset.sdel,h=shopHabits().find(x=>x.k===k);if(h&&h.nd>=2){shopSet(k,{n:h.n,st:"have",until:isoD(new Date(Date.now()+Math.max(7,h.iv||7)*DAY)),ck:false})}else shopDel(k);$("shopMsg").textContent="Retiré de la liste."}
-  else if(t.dataset.sfin){const k=t.dataset.sfin,h=shopHabits().find(x=>x.k===k);shopSet(k,{n:h?h.n:k,st:"list",ck:false});$("shopMsg").textContent=`C'est noté, ${h?h.n:k} est sur la liste.`}
+  if(t.dataset.shave){const k=t.dataset.shave,h=shopHabits().find(x=>x.k===k),d=new Date(Date.now()+Math.max(3,Math.round((h&&h.iv||7)/2))*DAY);shopSet(k,{n:(h&&h.n)||(shop[k]||{}).n||k,st:"have",until:isoD(d),ck:false});$("shopMsg").textContent="";snd("del");toast(`D'accord, je vous le reproposerai vers le ${fmtD(d)}`)}
+  else if(t.dataset.sdel){const k=t.dataset.sdel,h=shopHabits().find(x=>x.k===k);if(h&&h.nd>=2){shopSet(k,{n:h.n,st:"have",until:isoD(new Date(Date.now()+Math.max(7,h.iv||7)*DAY)),ck:false})}else shopDel(k);$("shopMsg").textContent="";snd("del");toast(`${esc((h&&h.n)||k)} retiré de la liste`)}
+  else if(t.dataset.sfin){const k=t.dataset.sfin,h=shopHabits().find(x=>x.k===k),prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:k,st:"list",ck:false});$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:k)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")})}
 });
-document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked})});
+document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked});if(c.checked){const left=shopItems().filter(x=>!x.ck).length;if(!left){snd("done");toast("🎉 Liste terminée, bravo ! Pensez à scanner le ticket.")}else snd("check")}else snd("add")});
 $("shopByStore").onchange=()=>{try{localStorage.setItem("frais-courses-mag",$("shopByStore").checked?"1":"")}catch(e){}renderShop()};
 $("shopByStore").checked=!!localStorage.getItem("frais-courses-mag");
-const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent=`C'est noté, ${v} est sur la liste.`;$("shopIn").focus()};
+const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);const prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:v)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")});$("shopIn").focus()};
 $("shopAddBtn").onclick=shopAdd;$("shopIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();shopAdd()}});
 $("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=o.h;if(h&&h.nd>=2)shop[o.k]={n:o.n,st:"have",until:isoD(new Date(Date.now()+Math.max(3,h.iv||7)*DAY)),ck:false,ts:Date.now()};else delete shop[o.k]}shopStore();if(typeof syQueue==="function")syQueue();renderShop();$("shopMsg").textContent="Produits cochés retirés. Je les reproposerai le moment venu."};
 $("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
@@ -1833,6 +1847,7 @@ $("list").addEventListener("keydown",ev=>{const r=ev.target.closest("[data-tk]")
 
 /* ---------- apparence ---------- */
 $("theme").value=localStorage.getItem("frais-theme")||"light";
+$("sons").checked=localStorage.getItem("frais-sons")!=="0";$("sons").onchange=()=>{try{localStorage.setItem("frais-sons",$("sons").checked?"1":"0")}catch(e){}if($("sons").checked)snd("add")};
 $("myName").value=myName();
 $("myName").onchange=()=>{const v=$("myName").value.trim();try{v?localStorage.setItem("frais-prenom",v):localStorage.removeItem("frais-prenom")}catch(e){}if(typeof sy!=="undefined"&&v&&!sy.me){sy.me=v;sySave()}try{renderAssist()}catch(e){}toast(`C'est noté, ${esc(v||"sans prénom")}.`)};
 $("theme").onchange=()=>{localStorage.setItem("frais-theme",$("theme").value);document.documentElement.dataset.theme=$("theme").value};
