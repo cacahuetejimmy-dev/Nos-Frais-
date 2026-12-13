@@ -333,7 +333,7 @@ footer{padding-block:28px}
       <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp" accept="application/json,.json"><span>Importer une sauvegarde</span></label></div>
       <p class="note" id="impMsg"></p>
       <p class="note" style="margin-top:14px"><b>Dépenses des mois précédents</b> : importez un tableau Excel (.xlsx) ou CSV avec au moins Date, Enseigne et Montant. Avec une feuille de détail (une ligne par article), chaque article est classé. Les tickets déjà présents sont ignorés.</p>
-      <div class="tools"><label class="filebtn alt"><input type="file" id="xls" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span>Importer un fichier Excel ou CSV</span></label></div>
+      <div class="tools"><label class="filebtn alt"><input type="file" id="xls" accept=".xlsx,.csv,.tsv,.txt,.md,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span>Importer un fichier Excel ou CSV</span></label></div>
       <div id="xlsOut"></div>
     </details>
     <details>
@@ -1080,17 +1080,17 @@ const xmlDoc=s=>new DOMParser().parseFromString(s,"application/xml");
 const colIdx=r=>{const m=r.match(/^[A-Z]+/)[0];let n=0;for(const c of m)n=n*26+c.charCodeAt(0)-64;return n-1};
 async function readXlsx(buf){
   const z=await unzipEntries(buf);const ss=[];
-  if(z["xl/sharedStrings.xml"]){const d=xmlDoc(await z["xl/sharedStrings.xml"]());for(const si of d.getElementsByTagName("si"))ss.push([...si.getElementsByTagName("t")].map(t=>t.textContent).join(""))}
+  if(z["xl/sharedStrings.xml"]){const d=xmlDoc(await z["xl/sharedStrings.xml"]());for(const si of d.getElementsByTagNameNS("*","si"))ss.push([...si.getElementsByTagNameNS("*","t")].map(t=>t.textContent).join(""))}
   const wb=xmlDoc(await z["xl/workbook.xml"]()),rel=xmlDoc(await z["xl/_rels/workbook.xml.rels"]()),rm={};
-  for(const r of rel.getElementsByTagName("Relationship"))rm[r.getAttribute("Id")]=r.getAttribute("Target");
+  for(const r of rel.getElementsByTagNameNS("*","Relationship"))rm[r.getAttribute("Id")]=r.getAttribute("Target");
   const sheets=[];
-  for(const s of wb.getElementsByTagName("sheet")){
+  for(const s of wb.getElementsByTagNameNS("*","sheet")){
     const rid=s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
     let t=rm[rid]||"";t=t.startsWith("/")?t.slice(1):"xl/"+t.replace(/^\.\//,"");if(!z[t])continue;
     const d=xmlDoc(await z[t]()),rows=[];
-    for(const row of d.getElementsByTagName("row")){const a=[];
-      for(const c of row.getElementsByTagName("c")){const ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];let val;
-        if(ty==="s")val=ss[+v?.textContent]??"";else if(ty==="inlineStr")val=[...c.getElementsByTagName("t")].map(t=>t.textContent).join("");else if(ty==="str"||ty==="e")val=v?v.textContent:"";else if(ty==="b")val=v?.textContent==="1";else val=v?Number(v.textContent):"";
+    for(const row of d.getElementsByTagNameNS("*","row")){const a=[];
+      for(const c of row.getElementsByTagNameNS("*","c")){const ty=c.getAttribute("t"),v=c.getElementsByTagNameNS("*","v")[0];let val;
+        if(ty==="s")val=ss[+v?.textContent]??"";else if(ty==="inlineStr")val=[...c.getElementsByTagNameNS("*","t")].map(t=>t.textContent).join("");else if(ty==="str"||ty==="e")val=v?v.textContent:"";else if(ty==="b")val=v?.textContent==="1";else val=v?Number(v.textContent):"";
         a[colIdx(c.getAttribute("r"))]=val}
       rows.push(a)}
     sheets.push({name:s.getAttribute("name"),rows});
@@ -1098,7 +1098,7 @@ async function readXlsx(buf){
   return sheets;
 }
 function readCsv(txt){
-  const first=txt.split(/\r?\n/)[0]||"",sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":(first.includes("\t")?"\t":",");
+  const first=txt.split(/\r?\n/).find(l=>l.trim())||"",sep=first.includes("\t")?"\t":(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",";
   const rows=[];let row=[],f="",q=false;
   for(let i=0;i<txt.length;i++){const c=txt[i];
     if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
@@ -1166,7 +1166,12 @@ let impPlan=null;
 async function onImportSheet(f){
   const box=$("xlsOut");box.innerHTML=`<div class="empty">Lecture du fichier…</div>`;
   try{
-    const sheets=/\.csv$/i.test(f.name)||f.type==="text/csv"?readCsv(await f.text()):await readXlsx(await f.arrayBuffer());
+    const buf=await f.arrayBuffer(),b0=new Uint8Array(buf.slice(0,4));
+    if(b0[0]===0x50&&b0[1]===0x4b&&/\.numbers$/i.test(f.name))throw new Error("numbers");
+    let sheets;
+    if(b0[0]===0x50&&b0[1]===0x4b){if(typeof DecompressionStream==="undefined")throw new Error("old");sheets=await readXlsx(buf)}
+    else if(b0[0]===0xd0&&b0[1]===0xcf)throw new Error("xls");
+    else{let txt=(b0[0]===0xff&&b0[1]===0xfe)?new TextDecoder("utf-16le").decode(buf):new TextDecoder("utf-8").decode(buf);if(txt.includes("\ufffd"))txt=new TextDecoder("windows-1252").decode(buf);sheets=readCsv(txt.replace(/^\ufeff/,""))}
     const p=buildImport(sheets);impPlan=p;
     const add=p.list.filter(t=>!t.dup),dup=p.list.filter(t=>t.dup);
     if(!p.list.length){box.innerHTML=`<div class="empty">Aucun ticket trouvé. Il faut au moins des colonnes Date, Enseigne et Montant (ou Total).</div>`;return}
@@ -1186,7 +1191,7 @@ async function onImportSheet(f){
           exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:t.addr||"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
         }n++}
       lsSave();render();impPlan=null;box.innerHTML=`<p class="note">✅ ${n} tickets ajoutés. Retrouvez-les mois par mois avec les flèches ‹ › en haut.</p>`};
-  }catch(e){box.innerHTML=`<div class="empty">Ce fichier n'a pas pu être lu. Enregistrez-le au format .xlsx ou .csv et réessayez.</div>`}
+  }catch(e){const m=String(e&&e.message||e);box.innerHTML=`<div class="empty">${m==="numbers"?"C'est un fichier Numbers : ouvrez-le puis Fichier › Exporter vers › CSV, et importez ce CSV.":m==="xls"?"C'est un ancien format Excel (.xls) : enregistrez-le en .xlsx ou en .csv.":m==="old"?"Ce navigateur est trop ancien pour lire les fichiers Excel : utilisez le fichier .csv.":"Ce fichier n'a pas pu être lu ("+esc(f.name)+", "+esc(m.slice(0,80))+"). Envoyez-moi ce message."}</div>`;console.error(e)}
 }
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
