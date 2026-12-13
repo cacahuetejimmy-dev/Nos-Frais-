@@ -180,11 +180,11 @@ footer{padding-block:28px}
 .shopAdd{display:flex;gap:8px;margin:12px 0 6px}.shopAdd input{flex:1}
 .shopGrp{display:flex!important;flex-direction:row;grid-template-columns:none;gap:10px;align-items:center;margin:6px 0 10px;font-size:15px;color:var(--ink)}.shopGrp input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--acc)}
 .sl{display:grid;gap:8px}.sl h4{margin:10px 0 0;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:6px}
-.si{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.si{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .si input[type=checkbox]{width:24px;height:24px;accent-color:var(--reco)}
 .si .nm{font-size:16px}.si small{display:block;color:var(--mute);font-size:13px}
 .si.ck .nm{text-decoration:line-through;color:var(--mute)}
-.si .act{display:flex;gap:6px}.si .act button{font-size:13px;padding:6px 10px;border-radius:18px}
+.si .act{display:flex;gap:6px;grid-column:2;flex-wrap:wrap}.si .act button{font-size:13px;padding:6px 10px;border-radius:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:20px;padding:8px 12px;font-size:14px;background:var(--card)}
 .chips button.on{background:var(--recosoft);border-color:var(--reco);color:var(--reco)}
 .rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
@@ -207,6 +207,19 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .qs{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden}.qs button{border:0!important;border-radius:0!important;padding:6px 10px!important;min-width:32px;font-weight:700}
 .catF{margin:14px 0 4px;font-size:15px;display:flex;justify-content:space-between;color:var(--ink)}.catF span{color:var(--mute);font-weight:400;font-size:13px}
 .catI{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.catI small{color:var(--mute);font-size:13px;grid-column:1}.catI button{grid-row:1/3;grid-column:2;width:40px;height:40px;border-radius:50%;padding:0;font-size:22px;font-weight:700}.catI button.on{background:var(--recosoft);border-color:var(--reco);color:var(--reco)}
+.ckAdd{display:flex;gap:8px;margin:12px 0}.ckAdd input{flex:1}.ckAdd button{width:46px;flex:0 0 46px;font-size:22px;font-weight:700;padding:0}
+.ckBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ckBtns button{min-height:50px;font-size:15px}.ckBtns .alt{background:linear-gradient(135deg,#d9467a,#f08a4b);border-color:transparent}
+#ckHave button .u{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+.dishes{display:grid;gap:14px;margin-top:14px}@media(min-width:760px){.dishes{grid-template-columns:repeat(3,1fr)}}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #1b14401a;display:flex;flex-direction:column}
+.dish .ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#ffe3c4,#f6c1d4 55%,#d9d2ff);display:grid;place-items:center;font-size:64px;overflow:hidden}
+.dish .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.dish .ph img.ok{opacity:1}
+.dish .ph .tm{position:absolute;left:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px}
+.dish .ph .cr{position:absolute;right:8px;bottom:8px;color:#fffc;font-size:10px;text-decoration:none;background:#0006;padding:2px 6px;border-radius:8px}
+.dish .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.dish h4{margin:0;font:800 18px/1.2 "Plus Jakarta Sans",system-ui;letter-spacing:-.01em}
+.dish .hv{color:var(--reco);font-size:14px}.dish .ms{color:var(--mute);font-size:14px}.dish details summary{cursor:pointer;font-weight:600;font-size:14px}.dish ol{margin:6px 0 0;padding-left:20px;font-size:14px}
+.dish .tools{margin-top:auto;padding-top:6px}.dish .tools button{width:100%}
+.warnS{color:#9a5800;font-weight:500}
 .occR{background:var(--soft);border-radius:14px;padding:12px;margin:10px 0}.occR .catI{border-top-color:#0001}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
@@ -354,16 +367,16 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
   <section id="pantrySec">
     <h2>Frigo : produits frais</h2>
     <p class="note">Seuls les produits qui s'abîment vite sont suivis : viandes, volaille, poisson, charcuterie, yaourts et laitages frais, légumes et fruits. Chaque produit a sa propre durée (viande hachée 1 jour, yaourts 12 jours…), donc les rappels arrivent au fil des jours. Durées réglables dans Réglages › Alertes du frigo. Marquez « mangé » ou « jeté » pour garder la liste à jour.</p>
-    <div class="grid2">
-      <div><div id="pantry"></div></div>
-      <div>
-        <h3>Idées de plats</h3>
-        <p class="note">Des recettes simples avec ce qu'il faut finir en premier.</p>
-        <div class="tools"><button class="p" id="ideas">Me proposer des plats</button><button id="ideasStop" hidden>Arrêter</button></div>
-        <div id="ideasOut" class="note" style="white-space:pre-wrap;color:var(--ink)"></div>
-        <div id="waste"></div>
-      </div>
-    </div>
+    <div id="pantry"></div>
+    <div id="waste"></div>
+  </section>
+  <section id="cookSec">
+    <h2>Qu'est-ce qu'on mange ?</h2>
+    <p class="note">Touchez ce que vous avez sous la main (les produits à finir vite sont déjà cochés), puis demandez-moi un plat ou un dessert.</p>
+    <div id="ckHave" class="chips"></div>
+    <div class="ckAdd"><input id="ckIn" type="text" placeholder="Autre chose ? ex. pâtes, oeufs, chocolat…" aria-label="Ajouter un ingrédient"><button id="ckInB" aria-label="Ajouter">+</button></div>
+    <div class="tools ckBtns"><button class="p" data-cook="plat">🍽️ Propose-moi un plat</button><button class="p alt" data-cook="dessert">🍰 Propose-moi un dessert</button></div>
+    <div id="ckOut"></div>
   </section>
 </div>
 <div class="view w" data-v="economies" hidden>
@@ -496,7 +509,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 39</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 40</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -703,7 +716,7 @@ function render(){
    const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
    $("dupWarn").innerHTML=d.length?`<div class="hyp" style="border-left-color:var(--red);background:var(--redsoft)">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}" data-tk="${esc(e.id)}" role="button" tabindex="0" aria-label="Voir le détail : ${esc(e.label)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}" hidden>Modifier</button><span class="chev" aria-hidden="true">›</span></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
-  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc()}catch(e){}if(typeof routesLater==="function")routesLater();
+  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -949,7 +962,7 @@ const DAY=864e5;
 const dOf=s=>new Date(s+"T12:00");
 const fmtD=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 /* Produits frais à surveiller : famille + durée par produit (réglable par famille dans Réglages) */
-const FRESH_FAM=[["hache","Viande hachée",1],["volaille","Volaille",2],["poisson","Poisson et fruits de mer",2],["viande","Viande (bœuf, porc, veau…)",3],["charcuterie","Charcuterie",5],["laitier","Yaourts et laitages frais",12],["legume","Légumes",5],["fruit","Fruits",5]];
+const FRESH_FAM=[["hache","Viande hachée",1],["volaille","Volaille",2],["poisson","Poisson et fruits de mer",2],["viande","Viande (bœuf, porc, veau…)",3],["charcuterie","Charcuterie",5],["laitier","Yaourts et laitages frais",12],["legume","Légumes",5],["fruit","Fruits",7]];
 const FRESH_RULES=[
  [/steak hach|\bhach[eé]|\bboulettes?\b|chair a saucisse/,"hache",1],
  [/poulet|volaille|dinde|canard|pintade|aiguillette|escalope de (poulet|dinde)|cuisse|blanc de/,"volaille",2],
@@ -965,16 +978,23 @@ const FRESH_RULES=[
  [/champignon|haricot vert|asperge|brocoli|chou-fleur|chou fleur/,"legume",4],
  [/tomate|courgette|poivron|concombre|aubergine|radis|fenouil|avocat/,"legume",5],
  [/carotte|poireau|chou|navet|betterave|celeri|céleri|panais|potiron|butternut|potimarron|patate douce/,"legume",12],
- [/fraise|framboise|mure|mûre|myrtille|cerise/,"fruit",2],
- [/banane|peche|pêche|abricot|nectarine|brugnon|mangue|raisin|figue|prune|melon|pasteque|pastèque/,"fruit",4],
- [/poire|ananas|kiwi/,"fruit",6],
- [/pomme|orange|clementine|clémentine|mandarine|citron|pamplemousse/,"fruit",14],
+ [/fraise|framboise|mure|mûre|myrtille/,"fruit",3],
+ [/cerise|figue/,"fruit",4],
+ [/peche|pêche|abricot|nectarine|brugnon|prune/,"fruit",5],
+ [/banane|mangue|raisin|melon|pasteque|pastèque|ananas/,"fruit",7],
+ [/poire/,"fruit",8],
+ [/kiwi/,"fruit",14],
+ [/clementine|clémentine|mandarine/,"fruit",14],
+ [/pomme|orange|citron|pamplemousse/,"fruit",25],
 ];
 const FRESH_SKIP=/pommes? de terre|moelleux|menu|repas|onigiri|sushi|\bnems?\b|pur[ée]e|s[ée]ch[ée]|concentr|coulis|\bssa\b|\b\d+m\b|sp[ée]cialit|rissol|dauphine|frites|chausson|champomy|citronnade|limonade|tartare|boursin|ail & herbes|lyophil|4 fruits|v[êe]tement|textile|surgel|congel|conserve|boite|boîte|bocal|uht|sterilis|chips|biscuit|cracker|croustill|gateau|gâteau|compote|coupelle|petit pot|p\. ?b |nestl|bledina|blédina|guigoz|gallia|bébé|bebe|mois|jus|nectar|sirop|soda|sec |sèche|seche|deshydrat|chocolat|bonbon|barre|cereale|céréale|confiture|pate a tartiner|pâte à tartiner|sauce|ketchup|moutarde|epice|épice|the |thé |cafe |café |infusion|lessive|savon|shampo|gel |papier|eponge|éponge|soupe|veloute|velouté|pizza|lasagne|quiche|tarte|sandwich|wrap|pain|brioche|madeleine|crepe|crêpe|aperitif|apéritif|cacahu|amande|noix|noisette|lait (1\/2|demi|entier|ecreme|écrémé)|fromage râpé|emmental|comte|comté|parmesan/;
 function freshInfo(l){
   const t=" "+String((l.n||"")+" "+(l.p||"")).toLowerCase()+" ";
   if(FRESH_SKIP.test(t))return null;
-  for(const [re,fam,days] of FRESH_RULES)if(re.test(t)){const o=(cfg.fresh||{})[fam];return {fam,days:o>0?+o:days}}
+  for(const [re,fam,days] of FRESH_RULES)if(re.test(t)){const o=(cfg.fresh||{})[fam];let d=o>0?+o:days,big=false;
+    // un kilo ou un filet de fruits/légumes se mange sur plusieurs jours
+    if((fam==="fruit"||fam==="legume")&&days<14&&((+l.q||1)>=2||/\d ?kg|\bkg\b|filet|sachet|\bsac\b|\blot\b|cagette|barquette \d|vrac|x ?\d|\d ?x/.test(t))){big=true;d=Math.round(d*1.6)+2}
+    return {fam,days:d,big}}
   return null;
 }
 function pantryItems(){
@@ -982,16 +1002,28 @@ function pantryItems(){
   for(const e of exps){if(!e.lines)continue;e.lines.forEach((l,i)=>{
     if(e.cat&&e.cat!=="courses")return;const fr=freshInfo(l);if(!fr)return;const st=(e.used||{})[i];if(st)return;
     const end=new Date(dOf(e.date).getTime()+fr.days*DAY),left=Math.round((end-now)/DAY);
-    if(left<-2)return;out.push({e,i,l,end,left,fam:fr.fam});
+    if(left<(/fruit|legume|laitier/.test(fr.fam)?-4:-2))return;out.push({e,i,l,end,left,fam:fr.fam,big:fr.big,age:Math.round((now-dOf(e.date))/DAY)});
   })}
   return out.sort((a,b)=>a.end-b.end);
 }
+function freshMsg(x){
+  const f=x.fam,meat=/hache|volaille|poisson|viande/.test(f),A=x.age===0?"aujourd'hui":x.age===1?"hier":`il y a ${x.age} j`;
+  if(x.left<0){
+    if(meat)return `<span class="late">Acheté ${A} : à cuisiner vite ou congeler. Odeur ou couleur douteuse ? On ne prend pas de risque.</span>`;
+    if(f==="laitier"||f==="charcuterie")return `<span class="warnS">Acheté ${A} : fiez-vous à la date sur l'emballage.</span>`;
+    if(f==="fruit")return `<span class="warnS">Acheté ${A} : sûrement encore bon. Bien mûr ? Parfait en smoothie ou compote.</span>`;
+    return `<span class="warnS">Acheté ${A} : sûrement encore bon, idéal en soupe ou gratin.</span>`;
+  }
+  if(x.left===0)return `<span class="late">${meat?"À cuisiner aujourd'hui (ou à congeler)":"À manger aujourd'hui de préférence"}</span>`;
+  if(x.left===1)return `<span class="late">${meat?"À cuisiner d'ici demain":"À manger d'ici demain"}</span>`;
+  return `<span>${x.big?"Toute la quantité se mange tranquillement d'ici":"Se garde encore environ"} ${x.left} jours (jusqu'au ${fmtD(x.end)})</span>`;
+}
 function renderPantry(){
   const it=pantryItems();
-  $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b> <small>${esc((FRESH_FAM.find(f=>f[0]===x.fam)||["",""])[1])} · acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br><span class="${x.left<=1?"late":""}">${x.left<0?`date estimée dépassée depuis ${-x.left} j`:x.left===0?"à consommer aujourd'hui":`à consommer d'ici ${x.left} j (${fmtD(x.end)})`}</span></div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|jete">Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
+  $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b> <small>${esc((FRESH_FAM.find(f=>f[0]===x.fam)||["",""])[1])} · acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br>${freshMsg(x)}</div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|jete">Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
   const soon=it.filter(x=>x.left<=2);
-  $("remind").innerHTML=soon.length?`<div class="rem"><span><b>À finir vite :</b> ${esc(soon.slice(0,4).map(x=>`${x.l.n||x.l.p} (acheté le ${fmtD(dOf(x.e.date))})`).join(", "))}${soon.length>4?" et d'autres":""}. Pas encore mangé ?</span><span class="links"><a href="#frigo">Voir les idées de plats</a></span></div>`:"";
-  $("ideas").disabled=!it.length||!sample;
+  $("remind").innerHTML=soon.length?`<div class="rem"><span><b>À finir vite :</b> ${esc(soon.slice(0,4).map(x=>`${x.l.n||x.l.p} (acheté le ${fmtD(dOf(x.e.date))})`).join(", "))}${soon.length>4?" et d'autres":""}. Pas encore mangé ?</span><span class="links"><a href="#frigo" onclick="setTimeout(()=>document.getElementById('cookSec').scrollIntoView({behavior:'smooth'}),300)">Voir les idées de plats</a></span></div>`:"";
+  try{renderCook()}catch(e){}
   // gaspillage du mois
   let jt=0,jn=0;for(const e of monthExps()){if(!e.used||!e.lines)continue;for(const [i,v] of Object.entries(e.used))if(v==="jete"&&e.lines[i]){jt+=e.lines[i].t;jn++}}
   $("waste").innerHTML=jn?`<div class="tip">Ce mois-ci : ${jn} produit${jn>1?"s":""} jeté${jn>1?"s":""}, soit ${eur(jt)} de gaspillage.</div>`:"";
@@ -1002,18 +1034,7 @@ document.addEventListener("click",async ev=>{
   b.disabled=true;
   try{await saveExp({...e,used:{...(e.used||{}),[i]:v}})}catch(err){b.disabled=false;alertNote(errTxt(err))}
 });
-let ideaCtl=null;
-$("ideas").onclick=async()=>{
-  const it=pantryItems().slice(0,20);if(!it.length||!sample)return;
-  ideaCtl=new AbortController();$("ideasStop").hidden=false;$("ideas").disabled=true;$("ideasOut").textContent="Je réfléchis à des plats…";
-  const list=it.map(x=>`- ${x.l.n||x.l.p} (${x.left<0?"date dépassée, vérifier avant":x.left+" jour(s) restant(s)"})`).join("\n");
-  try{
-    await sample(`Voici les aliments d'un couple à consommer en priorité, du plus urgent au moins urgent :\n${list}\n\nPropose 3 plats simples et économiques pour deux personnes qui utilisent d'abord les plus urgents. Pour chacun : le nom du plat, les aliments de la liste utilisés, ce qu'il faut en plus (ingrédients courants), et la préparation en 3 ou 4 étapes courtes. Termine par un conseil pour conserver plus longtemps ce qui ne sera pas utilisé (congélation, etc.). Rappelle de vérifier l'aspect et l'odeur de ce qui a dépassé sa date. Réponds en français, en texte simple sans Markdown.`,{signal:ideaCtl.signal,cache:false,onText:({text})=>{$("ideasOut").textContent=text}});
-  }catch(e){
-    if(e.code!=="cancelled")$("ideasOut").textContent=(e.text?e.text+"\n\n":"")+(e.code==="rate_limited"?"Trop de demandes pour le moment, réessayez plus tard.":e.code==="not_granted"?"L'accès à Claude a été refusé pour cette page.":"La demande a été interrompue, réessayez.");
-  }finally{$("ideasStop").hidden=true;$("ideas").disabled=false}
-};
-$("ideasStop").onclick=()=>ideaCtl&&ideaCtl.abort();
+
 
 /* ---------- promotions ---------- */
 const PROMO={"leclerc":["E.Leclerc","https://www.e.leclerc/"],"lidl":["Lidl","https://www.lidl.fr/"],"action":["Action","https://www.action.com/fr-fr/"],"carrefour":["Carrefour","https://www.carrefour.fr/"],"intermarch":["Intermarché","https://www.intermarche.com/"],"auchan":["Auchan","https://www.auchan.fr/"],"aldi":["Aldi","https://www.aldi.fr/"],"monoprix":["Monoprix","https://www.monoprix.fr/"],"super u":["Super U","https://www.coursesu.com/"],"franprix":["Franprix","https://www.franprix.fr/"],"picard":["Picard","https://www.picard.fr/"]};
@@ -1795,6 +1816,115 @@ document.addEventListener("click",ev=>{
 $("occN").oninput=()=>renderOcc();
 $("catQ").oninput=()=>renderCatalog();
 $("catBox").addEventListener("toggle",renderCatalog);
+/* ---------- qu'est-ce qu'on mange ? (plats et desserts avec photo) ---------- */
+const I=(l,r)=>[l,r];
+const R_HACHE=/haché|hache|steak/,R_PDT=/pomme de terre|pommes de terre|patate|purée|puree/,R_OEUF=/oeuf|œuf/,R_LARD=/lardon|bacon/,R_PATES=/pâtes|pates|spaghetti|penne|tagliatelle|coquillette|fusilli|macaroni/,R_FROM=/fromage|emmental|comté|comte|gruyère|gruyere|mozzarella|parmesan|râpé|rape|raclette|reblochon|cheddar/,R_CREME=/crème|creme/,R_TOM=/tomate|coulis|sauce tomate/,R_LAIT=/lait\b|lait /,R_FAR=/farine/,R_BEUR=/beurre/,R_CHOC=/chocolat/,R_POUL=/poulet|volaille|aiguillette|pilon|escalope|dinde/,R_RIZ=/\briz\b/,R_JAMB=/jambon/,R_PAIN=/pain|baguette|brioche/,R_COURG=/courgette/,R_SAL=/salade|sucrine|laitue|mâche|roquette/;
+const DISHES=[
+ {t:"plat",n:"Hachis parmentier",w:"Hachis Parmentier",e:"🥔",m:"45 min",i:[I("viande hachée",R_HACHE),I("pommes de terre",R_PDT),I("lait",R_LAIT),I("fromage râpé",R_FROM)],s:["Cuire les pommes de terre 20 min à l'eau salée, les écraser avec un peu de lait et de beurre.","Faire revenir la viande hachée avec un oignon, saler, poivrer.","Mettre la viande au fond d'un plat, la purée par-dessus, parsemer de fromage.","Gratiner 15 min au four à 200 °C."]},
+ {t:"plat",n:"Pâtes carbonara",w:"Spaghetti alla carbonara",e:"🍝",m:"20 min",i:[I("pâtes",R_PATES),I("lardons",R_LARD),I("œufs",R_OEUF),I("parmesan ou fromage",R_FROM)],s:["Cuire les pâtes.","Faire dorer les lardons à la poêle, sans matière grasse.","Battre 2 jaunes d'œufs avec le fromage râpé et du poivre.","Hors du feu, mélanger pâtes, lardons et œufs avec un peu d'eau de cuisson."]},
+ {t:"plat",n:"Omelette garnie",w:"Omelette",e:"🍳",m:"10 min",i:[I("œufs",R_OEUF),I("fromage",R_FROM),I("jambon",R_JAMB),I("champignons",/champignon/)],s:["Battre 3 œufs par personne avec sel et poivre.","Faire revenir la garniture coupée en dés.","Verser les œufs, cuire à feu moyen 3 à 4 min.","Plier en deux et servir avec une salade."]},
+ {t:"plat",n:"Quiche lorraine",w:"Quiche lorraine",e:"🥧",m:"50 min",i:[I("pâte brisée",/pâte brisée|pate brisee|pâte feuilletée|pate feuilletee/),I("lardons",R_LARD),I("œufs",R_OEUF),I("crème",R_CREME),I("fromage râpé",R_FROM)],s:["Étaler la pâte dans un moule.","Faire revenir les lardons.","Battre 3 œufs avec 20 cl de crème, sel, poivre, ajouter lardons et fromage.","Verser sur la pâte, cuire 35 min à 180 °C."]},
+ {t:"plat",n:"Poulet rôti et pommes de terre",w:"Poulet rôti",e:"🍗",m:"1 h",i:[I("poulet",R_POUL),I("pommes de terre",R_PDT),I("oignon",/oignon|échalote|echalote/)],s:["Mettre le poulet dans un plat avec les pommes de terre coupées en quartiers.","Arroser d'huile, saler, poivrer, ajouter herbes et oignon.","Cuire 50 min à 200 °C en arrosant de temps en temps."]},
+ {t:"plat",n:"Poulet au curry et riz",w:"Curry (plat)",e:"🍛",m:"30 min",i:[I("poulet",R_POUL),I("riz",R_RIZ),I("crème ou lait de coco",/crème|creme|coco/),I("oignon",/oignon/)],s:["Cuire le riz.","Faire dorer le poulet en morceaux avec l'oignon.","Ajouter 1 cuillère de curry, puis la crème ou le lait de coco.","Laisser mijoter 10 min, servir avec le riz."]},
+ {t:"plat",n:"Croque-monsieur",w:"Croque-monsieur",e:"🥪",m:"15 min",i:[I("pain de mie",/pain de mie|pain/),I("jambon",R_JAMB),I("fromage",R_FROM),I("beurre",R_BEUR)],s:["Beurrer les tranches de pain.","Garnir de jambon et de fromage.","Cuire 10 min au four à 200 °C ou à la poêle.","Servir avec une salade verte."]},
+ {t:"plat",n:"Salade niçoise",w:"Salade niçoise",e:"🥗",m:"20 min",i:[I("salade",R_SAL),I("tomates",/tomate/),I("thon",/thon/),I("œufs",R_OEUF),I("olives",/olive/)],s:["Cuire les œufs 9 min, les écaler.","Laver la salade, couper les tomates.","Ajouter thon, œufs et olives.","Assaisonner d'huile d'olive et de vinaigre."]},
+ {t:"plat",n:"Gratin de courgettes",w:"Gratin",e:"🧀",m:"40 min",i:[I("courgettes",R_COURG),I("crème",R_CREME),I("fromage râpé",R_FROM),I("œufs",R_OEUF)],s:["Couper les courgettes en rondelles et les faire revenir 5 min.","Battre crème et œufs, saler, poivrer.","Tout mettre dans un plat, couvrir de fromage.","Cuire 25 min à 200 °C."]},
+ {t:"plat",n:"Ratatouille",w:"Ratatouille",e:"🍆",m:"45 min",i:[I("courgettes",R_COURG),I("aubergine",/aubergine/),I("poivron",/poivron/),I("tomates",/tomate/),I("oignon",/oignon/)],s:["Couper tous les légumes en dés.","Faire revenir l'oignon puis le poivron et l'aubergine.","Ajouter courgettes et tomates, ail, herbes.","Laisser mijoter 30 min à couvert."]},
+ {t:"plat",n:"Pâtes bolognaise",w:"Sauce bolognaise",e:"🍝",m:"30 min",i:[I("viande hachée",R_HACHE),I("pâtes",R_PATES),I("sauce tomate",R_TOM),I("oignon",/oignon/),I("carotte",/carotte/)],s:["Faire revenir oignon et carotte hachés.","Ajouter la viande, la faire dorer.","Verser la sauce tomate, laisser mijoter 15 min.","Servir sur les pâtes avec du fromage râpé."]},
+ {t:"plat",n:"Chili con carne",w:"Chili con carne",e:"🌶️",m:"40 min",i:[I("viande hachée",R_HACHE),I("haricots rouges",/haricot rouge|haricots rouges/),I("sauce tomate",R_TOM),I("riz",R_RIZ)],s:["Faire revenir un oignon et la viande.","Ajouter tomates, haricots rouges égouttés, cumin et piment doux.","Laisser mijoter 25 min.","Servir avec du riz."]},
+ {t:"plat",n:"Burgers maison",w:"Hamburger",e:"🍔",m:"20 min",i:[I("steaks hachés",R_HACHE),I("pains à burger",/burger|bun|pain/),I("fromage",R_FROM),I("salade",R_SAL),I("tomate",/tomate/)],s:["Cuire les steaks à la poêle.","Poser le fromage dessus en fin de cuisson.","Toaster les pains.","Monter : sauce, salade, steak, tomate."]},
+ {t:"plat",n:"Saumon, riz et légumes",w:"Saumon atlantique",e:"🐟",m:"25 min",i:[I("saumon",/saumon/),I("riz",R_RIZ),I("légumes verts",/brocoli|haricot vert|courgette|épinard|epinard/),I("citron",/citron/)],s:["Cuire le riz.","Cuire les légumes à la vapeur ou à l'eau.","Cuire le saumon 4 min par face à la poêle.","Arroser de citron."]},
+ {t:"plat",n:"Soupe de légumes",w:"Soupe",e:"🥣",m:"35 min",i:[I("carottes",/carotte/),I("poireau",/poireau/),I("pommes de terre",R_PDT),I("courgette",R_COURG),I("crème",R_CREME)],s:["Éplucher et couper les légumes.","Les couvrir d'eau avec un cube de bouillon.","Cuire 25 min puis mixer.","Ajouter un peu de crème."]},
+ {t:"plat",n:"Tartiflette",w:"Tartiflette",e:"🧀",m:"50 min",i:[I("pommes de terre",R_PDT),I("lardons",R_LARD),I("reblochon ou fromage",/reblochon|raclette|fromage/),I("oignon",/oignon/),I("crème",R_CREME)],s:["Cuire les pommes de terre et les couper en rondelles.","Faire revenir oignons et lardons.","Mélanger dans un plat avec la crème, poser le fromage dessus.","Cuire 25 min à 200 °C."]},
+ {t:"plat",n:"Fajitas au poulet",w:"Fajita",e:"🌯",m:"25 min",i:[I("poulet",R_POUL),I("tortillas",/tortilla|wrap/),I("poivron",/poivron/),I("oignon",/oignon/),I("crème",R_CREME)],s:["Couper poulet, poivrons et oignon en lanières.","Faire sauter le tout avec des épices (paprika, cumin).","Chauffer les tortillas.","Garnir et ajouter une cuillère de crème."]},
+ {t:"plat",n:"Riz cantonais",w:"Riz cantonais",e:"🍚",m:"20 min",i:[I("riz",R_RIZ),I("œufs",R_OEUF),I("jambon",R_JAMB),I("petits pois",/petit pois|petits pois/)],s:["Utiliser du riz cuit (idéal : riz de la veille).","Faire une omelette fine et la couper en lanières.","Faire sauter le riz avec le jambon et les petits pois.","Ajouter l'omelette et un peu de sauce soja."]},
+ {t:"plat",n:"Pizza maison",w:"Pizza",e:"🍕",m:"30 min",i:[I("pâte à pizza",/pâte à pizza|pate a pizza|pâte/),I("sauce tomate",R_TOM),I("mozzarella ou fromage",R_FROM),I("jambon",R_JAMB),I("champignons",/champignon/)],s:["Étaler la pâte sur la plaque.","Étaler la sauce tomate.","Ajouter jambon, champignons et fromage.","Cuire 15 min à 220 °C."]},
+ {t:"plat",n:"Couscous merguez",w:"Couscous",e:"🥘",m:"45 min",i:[I("merguez",/merguez/),I("semoule",/semoule|couscous/),I("courgette",R_COURG),I("carottes",/carotte/),I("pois chiches",/pois chiche/)],s:["Cuire carottes et courgettes dans un bouillon avec des épices à couscous.","Ajouter les pois chiches en fin de cuisson.","Griller les merguez.","Préparer la semoule à l'eau bouillante et servir."]},
+ {t:"plat",n:"Salade de pâtes",w:"Salade de pâtes",e:"🥗",m:"20 min",i:[I("pâtes",R_PATES),I("tomates",/tomate/),I("mozzarella ou fromage",R_FROM),I("jambon ou thon",/jambon|thon/)],s:["Cuire les pâtes et les refroidir.","Couper tomates, fromage et jambon.","Mélanger avec huile d'olive et vinaigre.","Garder au frais jusqu'au repas."]},
+ {t:"plat",n:"Saucisses purée",w:"Purée de pommes de terre",e:"🌭",m:"30 min",i:[I("saucisses",/saucisse|knack|chipo|toulouse/),I("pommes de terre",R_PDT),I("lait",R_LAIT),I("beurre",R_BEUR)],s:["Cuire les pommes de terre 20 min.","Les écraser avec lait chaud et beurre.","Cuire les saucisses à la poêle.","Servir bien chaud."]},
+ {t:"plat",n:"Escalopes à la crème et champignons",w:"Escalope",e:"🍄",m:"25 min",i:[I("escalopes",/escalope|dinde|poulet/),I("champignons",/champignon/),I("crème",R_CREME),I("riz ou pâtes",/\briz\b|pâtes|pates/)],s:["Dorer les escalopes 4 min par face.","Ajouter les champignons émincés.","Verser la crème, laisser réduire 5 min.","Servir avec riz ou pâtes."]},
+ {t:"plat",n:"Wraps poulet crudités",w:"Wrap (cuisine)",e:"🌯",m:"15 min",i:[I("tortillas",/tortilla|wrap/),I("poulet",R_POUL),I("salade",R_SAL),I("tomate",/tomate/),I("fromage frais",/fromage|feta|cheddar/)],s:["Cuire ou réchauffer le poulet en lamelles.","Étaler un peu de fromage frais sur chaque wrap.","Ajouter salade, tomate et poulet.","Rouler bien serré."]},
+ {t:"dessert",n:"Crêpes",w:"Crêpe",e:"🥞",m:"30 min",i:[I("œufs",R_OEUF),I("lait",R_LAIT),I("farine",R_FAR),I("beurre",R_BEUR)],s:["Mélanger 250 g de farine, 3 œufs et 50 cl de lait petit à petit.","Ajouter 30 g de beurre fondu, laisser reposer 15 min.","Cuire dans une poêle chaude légèrement beurrée.","Garnir de sucre, confiture ou chocolat."]},
+ {t:"dessert",n:"Gâteau au yaourt",w:"Gâteau au yaourt",e:"🍰",m:"40 min",i:[I("yaourt",/yaourt|yogourt|skyr/),I("œufs",R_OEUF),I("farine",R_FAR),I("sucre",/sucre/)],s:["Vider le yaourt dans un saladier, garder le pot pour mesurer.","Ajouter 3 œufs, 2 pots de sucre, 3 pots de farine, 1/2 pot d'huile, 1 sachet de levure.","Verser dans un moule beurré.","Cuire 30 min à 180 °C."]},
+ {t:"dessert",n:"Banana bread",w:"Pain aux bananes",e:"🍌",m:"1 h",i:[I("bananes bien mûres",/banane/),I("œufs",R_OEUF),I("farine",R_FAR),I("beurre",R_BEUR)],s:["Écraser 3 bananes.","Ajouter 2 œufs, 80 g de beurre fondu, 80 g de sucre.","Incorporer 200 g de farine et 1 sachet de levure.","Cuire 50 min à 170 °C dans un moule à cake."]},
+ {t:"dessert",n:"Salade de fruits",w:"Salade de fruits",e:"🍓",m:"10 min",i:[I("fruits",/banane|fraise|pomme(?! de terre)|poire|orange|kiwi|mangue|ananas|raisin|clémentine|clementine|melon|pêche|peche|framboise|myrtille/),I("citron",/citron/),I("menthe",/menthe/)],s:["Couper les fruits en morceaux.","Arroser d'un peu de jus de citron.","Ajouter une pincée de sucre et quelques feuilles de menthe.","Servir bien frais."]},
+ {t:"dessert",n:"Crumble aux pommes",w:"Crumble",e:"🍏",m:"40 min",i:[I("pommes",/pomme(?! de terre)|poire/),I("beurre",R_BEUR),I("farine",R_FAR),I("sucre",/sucre/)],s:["Couper les fruits en dés dans un plat.","Sabler du bout des doigts 100 g de farine, 75 g de beurre, 75 g de sucre.","Répartir sur les fruits.","Cuire 30 min à 180 °C."]},
+ {t:"dessert",n:"Mousse au chocolat",w:"Mousse au chocolat",e:"🍫",m:"20 min + 3 h au frais",i:[I("chocolat",R_CHOC),I("œufs",R_OEUF)],s:["Faire fondre 200 g de chocolat.","Séparer 6 œufs, mélanger les jaunes au chocolat tiède.","Monter les blancs en neige avec une pincée de sel et les incorporer délicatement.","Laisser 3 h au frais."]},
+ {t:"dessert",n:"Pain perdu",w:"Pain perdu",e:"🍞",m:"15 min",i:[I("pain ou brioche",R_PAIN),I("œufs",R_OEUF),I("lait",R_LAIT),I("beurre",R_BEUR)],s:["Battre 2 œufs avec 20 cl de lait et du sucre.","Tremper les tranches de pain rassis.","Les dorer au beurre à la poêle.","Saupoudrer de sucre ou de cannelle."]},
+ {t:"dessert",n:"Riz au lait",w:"Riz au lait",e:"🍚",m:"45 min",i:[I("riz rond",R_RIZ),I("lait",R_LAIT),I("sucre",/sucre/),I("vanille",/vanille/)],s:["Porter 1 L de lait à ébullition avec la vanille.","Ajouter 100 g de riz, cuire 35 min à feu doux en remuant.","Ajouter 70 g de sucre en fin de cuisson.","Servir tiède ou froid."]},
+ {t:"dessert",n:"Fondant au chocolat",w:"Fondant au chocolat",e:"🍫",m:"35 min",i:[I("chocolat",R_CHOC),I("beurre",R_BEUR),I("œufs",R_OEUF),I("farine",R_FAR)],s:["Faire fondre 200 g de chocolat avec 150 g de beurre.","Ajouter 150 g de sucre puis 4 œufs un à un.","Ajouter 50 g de farine.","Cuire 20 min à 180 °C : le cœur doit rester fondant."]},
+ {t:"dessert",n:"Clafoutis aux fruits",w:"Clafoutis",e:"🍒",m:"45 min",i:[I("fruits",/cerise|abricot|prune|poire|pomme(?! de terre)|framboise|myrtille/),I("œufs",R_OEUF),I("lait",R_LAIT),I("farine",R_FAR)],s:["Disposer les fruits dans un plat beurré.","Mélanger 3 œufs, 80 g de sucre, 60 g de farine et 30 cl de lait.","Verser sur les fruits.","Cuire 35 min à 180 °C."]},
+ {t:"dessert",n:"Smoothie banane fraise",w:"Smoothie",e:"🥤",m:"5 min",i:[I("bananes",/banane/),I("fraises ou fruits rouges",/fraise|framboise|myrtille|fruits rouges/),I("yaourt ou lait",/yaourt|lait|skyr/)],s:["Mettre les fruits coupés dans le blender.","Ajouter le yaourt ou le lait.","Mixer 1 minute.","Servir tout de suite."]},
+ {t:"dessert",n:"Pancakes",w:"Pancake",e:"🥞",m:"25 min",i:[I("œufs",R_OEUF),I("lait",R_LAIT),I("farine",R_FAR),I("sucre",/sucre/)],s:["Mélanger 250 g de farine, 1 sachet de levure, 30 g de sucre.","Ajouter 2 œufs et 30 cl de lait.","Cuire de petites louches à la poêle, 1 à 2 min par face.","Servir avec du sirop d'érable ou des fruits."]},
+ {t:"dessert",n:"Tiramisu",w:"Tiramisu",e:"☕",m:"30 min + 4 h au frais",i:[I("mascarpone",/mascarpone/),I("œufs",R_OEUF),I("biscuits",/biscuit|boudoir|spéculoos|speculoos/),I("café",/café|cafe/)],s:["Battre 3 jaunes avec 80 g de sucre, ajouter 250 g de mascarpone.","Monter les blancs en neige et les incorporer.","Tremper les biscuits dans le café, alterner biscuits et crème.","Saupoudrer de cacao, 4 h au frais."]},
+ {t:"dessert",n:"Compote de pommes",w:"Compote",e:"🍎",m:"25 min",i:[I("pommes",/pomme(?! de terre)|poire/),I("cannelle",/cannelle/)],s:["Éplucher et couper les pommes.","Cuire à feu doux avec un fond d'eau 20 min.","Écraser à la fourchette.","Ajouter un peu de cannelle si vous aimez."]},
+ {t:"dessert",n:"Verrines yaourt, fruits et granola",w:"Parfait (dessert)",e:"🍨",m:"10 min",i:[I("yaourt",/yaourt|skyr|fromage blanc/),I("fruits",/fraise|framboise|myrtille|banane|mangue|kiwi|pomme(?! de terre)/),I("granola ou biscuits",/granola|céréale|cereale|biscuit|spéculoos|speculoos/)],s:["Couper les fruits.","Alterner dans des verres : yaourt, fruits, granola.","Finir par un filet de miel.","Servir frais."]},
+];
+const NOFOOD=new Set(["hygiene","entretien","bebe","boisson","autre"]);
+let ckSel=null,ckExtra=JSON.parse(localStorage.getItem("frais-cuisine")||"[]"),ckRes=null,ckTry=0;
+function cookStock(){
+  const m=new Map(),add=(n,urg,src)=>{const k=shopKey(n);if(!k||m.has(k)&&!urg)return;m.set(k,{k,n,urg:urg||(m.get(k)||{}).urg,src})};
+  for(const x of pantryItems())add(x.l.n||x.l.p,x.left<=2,"frigo");
+  const lim=isoD(new Date(Date.now()-30*DAY));
+  for(const e of exps){if(!e.lines||e.date<lim||e.cat&&e.cat!=="courses")continue;e.lines.forEach((l,i)=>{if((e.used||{})[i])return;const n=l.n||l.p;const f=famOf(n,e.cat);if(!NOFOOD.has(f)&&!freshInfo(l)&&!m.has(shopKey(n)))add(n,false,"placard")})}
+  for(const [k,v] of Object.entries(shop||{}))if(v&&v.st==="have"&&!NOFOOD.has(famOf(v.n||k)))add(v.n||k,false,"have");
+  for(const n of ckExtra)add(n,false,"moi");
+  return [...m.values()].sort((a,b)=>(b.urg-a.urg)||(a.src==="moi")-(b.src==="moi"));
+}
+function renderCook(){
+  const el=$("ckHave");if(!el)return;const S=cookStock();
+  if(!ckSel)ckSel=new Set(S.filter(x=>x.urg).map(x=>x.k));
+  el.innerHTML=S.slice(0,40).map(x=>`<button data-ck="${esc(x.k)}" class="${ckSel.has(x.k)?"on":""}" aria-pressed="${ckSel.has(x.k)}">${productIcon(x.n,"courses")}${esc(x.n)}${x.urg?'<span class="u" title="à finir vite"></span>':""}</button>`).join("")||'<div class="empty">Je ne vois encore rien dans votre frigo. Écrivez ci-dessous ce que vous avez.</div>';
+}
+function cookLocal(type,have){
+  const sel=have.filter(x=>ckSel.has(x.k)).map(x=>" "+x.n.toLowerCase()+" "),all=have.map(x=>" "+x.n.toLowerCase()+" ");
+  const sc=DISHES.filter(d=>d.t===type).map(d=>{let a=0,b=0;const hv=[],ms=[];for(const [lab,re] of d.i){const s=sel.some(t=>re.test(t)),o=all.some(t=>re.test(t));if(s)a++;if(s||o){b++;hv.push(lab)}else ms.push(lab)}return {...d,hv,ms,score:a*3+b*2-ms.length*1.5+(a?5:0)}}).filter(d=>d.hv.length).sort((x,y)=>y.score-x.score);
+  return sc;
+}
+async function dishPhoto(title){
+  const C=JSON.parse(localStorage.getItem("frais-photos")||"{}");if(title in C)return C[title];
+  const base="https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&redirects=1";
+  let r=null;
+  try{const j=await (await fetch(base+"&titles="+encodeURIComponent(title))).json();const p=Object.values(j.query?.pages||{})[0];if(p&&p.thumbnail)r={u:p.thumbnail.source,l:p.fullurl}}catch(e){return null}
+  if(!r)try{const j=await (await fetch(base+"&generator=search&gsrlimit=4&gsrsearch="+encodeURIComponent(title))).json();const p=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail);if(p)r={u:p.thumbnail.source,l:p.fullurl}}catch(e){return null}
+  C[title]=r;localStorage.setItem("frais-photos",JSON.stringify(C));return r;
+}
+function dishCard(d,i){
+  return `<article class="dish"><div class="ph" data-wiki="${esc(d.w||d.n)}">${esc(d.e||"🍽️")}<img alt="${esc(d.n)}" hidden>${d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:""}</div>
+   <div class="bd"><h4>${esc(d.n)}</h4>${d.hv.length?`<div class="hv">✓ Vous avez : ${esc(d.hv.join(", "))}</div>`:""}${d.ms.length?`<div class="ms">Il manque : ${esc(d.ms.join(", "))}</div>`:'<div class="hv"><b>Vous avez tout !</b></div>'}
+   ${d.s&&d.s.length?`<details><summary>Voir la préparation</summary><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
+   ${d.ms.length?`<div class="tools"><button data-ckmiss="${i}">🛒 Ajouter ce qui manque à la liste</button></div>`:""}</div></article>`;
+}
+function loadPhotos(){document.querySelectorAll("#ckOut .ph[data-wiki]").forEach(async ph=>{const r=await dishPhoto(ph.dataset.wiki);if(!r||!ph.isConnected)return;const im=ph.querySelector("img");im.onload=()=>im.classList.add("ok");im.src=r.u;im.hidden=false;ph.insertAdjacentHTML("beforeend",`<a class="cr" href="${esc(r.l||"https://fr.wikipedia.org")}" target="_blank" rel="noopener">Photo Wikipédia</a>`)})}
+async function cook(type,more){
+  const have=cookStock(),out=$("ckOut");if(!have.length&&!ckExtra.length){out.innerHTML='<div class="empty">Dites-moi d\'abord ce que vous avez.</div>';return}
+  ckTry=more?ckTry+1:0;
+  const chosen=have.filter(x=>ckSel.has(x.k)).map(x=>x.n),others=have.filter(x=>!ckSel.has(x.k)).map(x=>x.n);
+  const lbl=type==="dessert"?"dessert":"plat";
+  out.innerHTML=`<div class="assist" style="margin:14px 0 0"><span class="av">✦</span><div class="bub">${esc(thinkingTxt(lbl))}</div></div>`;
+  let list=null;
+  if(sample&&sample.json){
+    try{
+      const j=await sample.json(`Tu es l'assistant cuisine d'un foyer. Ingrédients choisis (à utiliser en priorité) : ${chosen.join(", ")||"aucun"}.\nAutres aliments disponibles à la maison : ${others.slice(0,40).join(", ")||"aucun"}.\nPropose 3 idées de ${type==="dessert"?"desserts":"plats"} simples et économiques pour 2 personnes, qui utilisent d'abord les ingrédients choisis${more?", différentes des idées classiques déjà proposées":""}. Le sel, le poivre, l'huile, l'eau et les épices courantes sont toujours disponibles.\nRéponds uniquement en JSON : {"idees":[{"nom":"nom du plat","wiki":"titre exact de l'article Wikipédia en français qui montre ce plat (le plat générique)","emoji":"un emoji","temps":"ex. 25 min","utilise":["ingrédients de la maison utilisés"],"manque":["ingrédients à acheter, au plus 3"],"etapes":["3 ou 4 étapes courtes"]}]}`);
+      const a=(j&&(j.idees||j.ideas))||[];
+      if(a.length)list=a.slice(0,3).map(x=>({n:String(x.nom||""),w:String(x.wiki||x.nom||""),e:x.emoji||"🍽️",m:x.temps||"",hv:(x.utilise||[]).map(String),ms:(x.manque||[]).map(String),s:(x.etapes||[]).map(String),ai:1}));
+    }catch(e){}
+  }
+  if(!list){const L=cookLocal(type,have);if(!L.length){out.innerHTML=`<div class="empty">Je n'ai pas trouvé de ${lbl} avec ces produits. Ajoutez un ou deux ingrédients (œufs, pâtes, farine…).</div>`;return}const st=(ckTry*3)%Math.max(3,L.length);list=L.slice(st,st+3);if(list.length<3)list=list.concat(L.slice(0,3-list.length))}
+  ckRes=list;
+  out.innerHTML=`<div class="assist" style="margin:14px 0 0"><span class="av">✦</span><div class="bub">${pick(type==="dessert"?["Une petite douceur ? Voici ce que je vous propose.","Pour le dessert, j'ai pensé à ceci."]:["Avec ce que vous avez, je vous propose :","Voici ce qu'on peut préparer ce soir."])}</div></div>
+   <div class="dishes">${list.map(dishCard).join("")}</div>
+   <div class="tools" style="margin-top:12px"><button data-cook="${type}" data-more="1">🔄 Autres idées</button></div>`;
+  loadPhotos();snd("other");
+}
+function thinkingTxt(l){return pick([`Je regarde ce qu'il y a dans votre frigo…`,`Je cherche un ${l} avec vos produits…`])}
+document.addEventListener("click",ev=>{
+  const c=ev.target.closest("[data-ck]");if(c){const k=c.dataset.ck;ckSel.has(k)?ckSel.delete(k):ckSel.add(k);renderCook();return}
+  const b=ev.target.closest("[data-cook]");if(b){cook(b.dataset.cook,!!b.dataset.more);return}
+  const mi=ev.target.closest("[data-ckmiss]");if(mi&&ckRes){const d=ckRes[+mi.dataset.ckmiss];if(!d)return;for(const n of d.ms){const k=shopKey(n);shopSet(k,{n:n.charAt(0).toUpperCase()+n.slice(1),st:"list",ck:false,q:(shop[k]&&shop[k].st==="list"&&shop[k].q)||1})}snd("done");toast(`🛒 ${d.ms.length} produit${d.ms.length>1?"s":""} ajouté${d.ms.length>1?"s":""} pour « ${esc(d.n)} »`);mi.disabled=true;mi.textContent="✓ Ajouté à la liste";return}
+});
+function ckAddIn(){const v=$("ckIn").value.trim();if(!v)return;for(const n of v.split(/[,;]+/).map(s=>s.trim()).filter(Boolean)){if(!ckExtra.includes(n))ckExtra.push(n);ckSel.add(shopKey(n))}ckExtra=ckExtra.slice(-20);localStorage.setItem("frais-cuisine",JSON.stringify(ckExtra));$("ckIn").value="";renderCook()}
+$("ckInB").onclick=ckAddIn;$("ckIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ckAddIn()}};
 $("catExport").onclick=async()=>{
   const C=catalog(),rows=[["Rayon","Produit","Nombre d'achats","Dernier achat","Magasin le moins cher","Prix unitaire (€)","Fréquence (jours)"]];
   for(const h of C.sort((a,b)=>famName(a.fam).localeCompare(famName(b.fam))||b.cnt-a.cnt))rows.push([famName(h.fam).replace(/^\S+\s/,""),h.n,h.cnt,h.last,h.stores[0]?h.stores[0][0]:"",h.stores[0]?(h.stores[0][1]/100).toFixed(2).replace(".",","):"",h.iv||""]);
