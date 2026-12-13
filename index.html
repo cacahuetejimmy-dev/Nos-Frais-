@@ -129,12 +129,40 @@ footer{padding-block:28px}
 .pcard{background:var(--recosoft);border-left:5px solid var(--reco);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
 .pcard .best{color:var(--reco);font-weight:700}
 #qrBox{position:fixed;inset:0;background:#1d1b2acc;z-index:80;display:grid;place-items:center;padding:16px}#qrBox[hidden]{display:none}.qrIn{background:#fff;color:#1e1b2e;border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center}.qrIn h2{margin-top:0}#qrImg svg{width:100%;height:auto;max-width:300px}.qrWarn{background:#fdecee;color:#a3121e;border-radius:12px;padding:10px;font-size:14px;text-align:left}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(150deg,#4a3cc9,#7b55f0 55%,#b866d0);color:#fff;transition:opacity .5s,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+.spIn{text-align:center;padding:24px}
+.spLogo{width:88px;height:88px;border-radius:24px;box-shadow:0 12px 40px #0004;animation:spPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.spName{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:44px;letter-spacing:.01em;margin-top:18px;animation:spUp .6s .15s both}
+.spHi{font-size:22px;margin-top:6px;animation:spUp .6s .3s both}
+.spSub{font-size:15px;opacity:.85;margin-top:4px;animation:spUp .6s .45s both;max-width:300px;margin-inline:auto}
+.dots{display:inline-flex;gap:6px;margin-top:28px}.dots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.4;animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@keyframes spPop{from{transform:scale(.6);opacity:0}}@keyframes spUp{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#splash *,.chk{animation:none!important}}
+.assist{display:flex;gap:12px;align-items:flex-start;margin:20px 0 8px}
+.assist .av{flex:0 0 44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #5b4bdb44}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:16px;line-height:1.45;box-shadow:0 2px 10px #1e1b2e0d;animation:spUp .4s both}
+.bub b{color:var(--acc)}.bub small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.think{display:flex;gap:12px;align-items:center;padding:14px 0}.think .bub{display:flex;gap:10px;align-items:center}.think .dots{margin:0;color:var(--acc)}
+#thanks{position:fixed;inset:0;z-index:85;background:#1d1b2a99;display:grid;place-items:center;padding:16px}#thanks[hidden]{display:none}
+.thIn{background:var(--card);color:var(--ink);border-radius:24px;padding:28px 22px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px #0005;animation:spPop .45s cubic-bezier(.2,1.3,.4,1) both}
+.chk{width:72px;height:72px;border-radius:50%;background:var(--reco);color:#fff;display:grid;place-items:center;font-size:38px;margin:0 auto 12px;animation:spPop .5s .1s cubic-bezier(.2,1.6,.4,1) both}
+.thIn h2{font-size:32px}.thIn .thMsg{font-size:18px;margin:6px 0 14px}.thIn .thSum{background:var(--soft);border-radius:14px;padding:12px;font-size:15px;margin-bottom:16px}
+.thIn .tools{justify-content:center}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(84px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spIn">
+  <img src="icon-192.png" alt="" class="spLogo">
+  <div class="spName">Notre budget</div>
+  <div class="spHi" id="spHi"></div>
+  <div class="spSub" id="spSub">Votre assistant budget du foyer</div>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div></div>
 <header class="w">
   <div>
     <h1>Notre budget</h1>
@@ -173,12 +201,13 @@ footer{padding-block:28px}
 
 
 <main class="w">
+  <div id="assist" class="assist"></div>
   <div id="welcome"></div>
   <div id="remind"></div>
   <section id="week" hidden></section>
   <section id="scanSec" class="scanbox">
-    <h2>Ajouter une dépense</h2>
-    <p class="note" id="scanNote">Une photo suffit : l'appli lit le ticket et range chaque article. Vous n'avez plus qu'à vérifier.</p>
+    <h2>Un nouveau ticket ?</h2>
+    <p class="note" id="scanNote">Prenez-le en photo, je m'occupe du reste : je lis chaque article et je le range au bon endroit.</p>
     <div class="tools" id="scanTools">
       <label class="filebtn"><input type="file" id="photoCam" accept="image/*" capture="environment"><span>📷 Prendre une photo</span></label>
       <label class="filebtn alt"><input type="file" id="photo" accept="image/*"><span>🖼️ Choisir une photo ou un fichier</span></label>
@@ -203,7 +232,7 @@ footer{padding-block:28px}
   </details>
   </section>
   <section class="grid2">
-    <div><h2>Le conseil du comptable</h2><div id="advice"></div>
+    <div><h2>Mes conseils pour vous</h2><div id="advice"></div>
       <div class="tools" style="margin-top:12px"><button id="more" hidden></button><button id="deep">Analyse détaillée du mois</button><button id="deepStop" hidden>Arrêter</button></div>
       <div id="deepOut" style="white-space:pre-wrap"></div></div>
     <div><h2>Où part l'argent</h2><div id="cats"></div><p class="note">Part de chaque catégorie dans le mois. <a href="#depenses">Tout le détail</a></p></div>
@@ -380,7 +409,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 26</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 27</p>
     </details>
     <details>
       <summary>Apparence</summary>
@@ -439,6 +468,13 @@ footer{padding-block:28px}
     </div>
   </form>
 </dialog>
+<div id="thanks" hidden role="dialog" aria-modal="true" aria-labelledby="thT"><div class="thIn">
+  <div class="chk">✓</div>
+  <h2 id="thT">Merci !</h2>
+  <p class="thMsg" id="thMsg"></p>
+  <div class="thSum" id="thSum"></div>
+  <div class="tools"><button class="p" id="thOk">Parfait</button><button id="thUndo">Annuler ce ticket</button></div>
+</div></div>
 <div id="qrBox" hidden role="dialog" aria-modal="true" aria-labelledby="qrT"><div class="qrIn">
   <h2 id="qrT"></h2>
   <p id="qrTxt"></p>
@@ -575,7 +611,7 @@ function render(){
    const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
    $("dupWarn").innerHTML=d.length?`<div class="hyp" style="border-left-color:var(--red);background:var(--redsoft)">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
-  renderSearchCard(q);renderWeek();
+  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -606,7 +642,7 @@ $("addf").addEventListener("submit",async ev=>{
   if(!$("fd").value){$("addmsg").textContent="Indiquez la date du ticket ou de l'achat.";$("fd").focus();return}
   const split=$("fs").value;
   const e={id:newId(),label:$("fl").value.trim(),amount,date:$("fd").value,cat:$("fc").value,place:$("fw").value.trim(),city:$("fv").value.trim(),items:+$("fn").value||0,payer:$("fp").value,pctA:pctFor(split),kind:"expense",ts:Date.now()};
-  try{await saveExp(e);$("addmsg").textContent=`Ajouté : ${e.label}, ${eur(amount)}.`;toast(`Ajouté : ${esc(e.label)}, ${eur(amount)}`,async()=>{await delExp(e.id);$("addmsg").textContent="Ajout annulé."});$("fl").value="";$("fa").value="";$("fn").value="";$("fl").focus();
+  try{await saveExp(e);$("addmsg").textContent=`Ajouté : ${e.label}, ${eur(amount)}.`;toast(`C'est noté : ${esc(e.label)}, ${eur(amount)}`,async()=>{await delExp(e.id);$("addmsg").textContent="Ajout annulé."});$("fl").value="";$("fa").value="";$("fn").value="";$("fl").focus();
     const d=new Date(e.date+"T12:00");if(mkey(d)!==mkey(cur)){cur=new Date(d.getFullYear(),d.getMonth(),1);render()}}
   catch(err){$("addmsg").textContent=errTxt(err)}
 });
@@ -757,7 +793,7 @@ const onPhoto=async ev=>{
   const f=await grabFile(ev.target);if(!f)return;if(f.error){alert("La photo n'a pas pu être lue. Réessayez.");return}
   if(!sample){await ocrScan(f);return}
   scanCtl=new AbortController();$("scanStop").hidden=false;
-  $("scanOut").innerHTML=`<div class="empty">Lecture du ticket en cours… cela peut prendre jusqu'à une minute.</div>`;
+  thinking(["Je regarde votre ticket…","Je lis chaque article…","Je range tout par catégorie…","Encore un instant, je vérifie les prix…"]);
   try{
     const r=await sample.json(PROMPT,{images:[f],signal:scanCtl.signal});
     if(!r||r.erreur||!Array.isArray(r.lignes))throw{code:"not_receipt"};
@@ -769,7 +805,7 @@ const onPhoto=async ev=>{
     if(e&&["network","rate_limited","upstream_error","bad_key","no_key","invalid_json"].includes(e.code)){await ocrScan(f);$("scanOut").insertAdjacentHTML("afterbegin",`<p class="note warn">${ERRMSG[e.code]||"L'IA ne répond pas."}${e.message?" (Détail : "+esc(String(e.message).slice(0,160))+")":""} Le ticket a été lu sans IA.</p>`);return}
     const m={...ERRMSG,cancelled:"Lecture arrêtée.",not_granted:"La lecture automatique a été refusée. Vous pouvez saisir la dépense à la main ci-dessous.",rate_limited:"Trop de demandes pour le moment, réessayez dans quelques minutes.",image_rejected:"Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG, bien cadrée.",invalid_json:"Le ticket n'a pas pu être lu correctement. Réessayez avec une photo plus nette.",not_receipt:"Cette image ne ressemble pas à un ticket de caisse."};
     $("scanOut").innerHTML=`<div class="empty">${m[e&&e.code]||"La lecture a échoué. Réessayez avec une photo plus nette et bien éclairée."}</div>`;
-  }finally{$("scanStop").hidden=true}
+  }finally{$("scanStop").hidden=true;stopThinking()}
 };
 $("photo").onchange=onPhoto;$("photoCam").onchange=onPhoto;
 $("scanStop").onclick=()=>scanCtl&&scanCtl.abort();
@@ -810,8 +846,8 @@ $("scanOut").addEventListener("click",async ev=>{
   try{
     if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};try{await saveCfg()}catch(e){}}}
     for(const x of groups)await saveExp({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()});
-    {const tt=groups.reduce((s,x)=>s+x.amt,0);toast(`Ticket enregistré : ${esc(d.place||"sans enseigne")}, ${eur(tt)}`,async()=>{for(const x of exps.filter(z=>z.ticket===tid))await delExp(x.id);$("scanOut").innerHTML='<div class="empty">Ticket annulé.</div>'})}
-    $("scanOut").innerHTML=`<div class="empty">Ticket enregistré : ${esc(d.place)}, ${eur(groups.reduce((s,x)=>s+x.amt,0))}, réparti en ${groups.length} catégorie${groups.length>1?"s":""}.</div>`;draft=null;
+    {const tt=groups.reduce((s,x)=>s+x.amt,0);thanks(d,tt,groups,tid)}
+    $("scanOut").innerHTML=`<div class="assist"><span class="av">✦</span><div class="bub">C'est noté : <b>${eur(groups.reduce((s,x)=>s+x.amt,0))}</b> chez ${esc(d.place||"ce magasin")}, rangé en ${groups.length} catégorie${groups.length>1?"s":""}. Un autre ticket ? Je suis là.</div></div>`;draft=null;
     const dd=new Date(d.date+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
   }catch(err){ev.target.disabled=false;$("dtot").textContent=errTxt(err)}
 });
@@ -1041,7 +1077,7 @@ function modeNote(){
   const m=getMode()||"local",man=m==="manual";
   $("scanTools").hidden=man;
   if(man){$("scanNote").textContent="Vous avez choisi la saisie à la main. Vous pouvez activer la lecture des tickets dans Réglages.";document.querySelector(".manual").open=true;return}
-  $("scanNote").textContent=m==="foyer"&&!sample?"L'IA du foyer fonctionne quand ce téléphone a rejoint l'espace commun (Réglages › Partage à deux). En attendant, le ticket est lu sans IA.":sample?`Une photo suffit : ${m==="foyer"?"l'IA du foyer":PROV[m].n.split(" (")[0]} lit le ticket et range chaque article. Vous n'avez plus qu'à vérifier.`:PROV[m]?"Ajoutez votre clé d'IA dans Réglages. En attendant, le ticket est lu sur votre appareil, sans IA.":"Une photo suffit : le texte du ticket est lu directement sur votre appareil, sans IA. Vérifiez bien avant d'enregistrer.";
+  $("scanNote").textContent=m==="foyer"&&!sample?"L'IA du foyer fonctionne quand ce téléphone a rejoint l'espace commun (Réglages › Partage à deux). En attendant, le ticket est lu sans IA.":sample?"Prenez-le en photo, je m'occupe du reste : je lis chaque article et je le range au bon endroit. Vous n'aurez qu'à jeter un œil.":PROV[m]?"Ajoutez votre clé d'IA dans Réglages. En attendant, le ticket est lu sur votre appareil, sans IA.":"Une photo suffit : le texte du ticket est lu directement sur votre appareil, sans IA. Vérifiez bien avant d'enregistrer.";
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $("readMode").onchange=()=>setMode($("readMode").value);
@@ -1106,8 +1142,8 @@ function parseReceipt(txt){
   return {place:place||storeFromAddr(addr),city,addr,time,cb,date,read:total,lines};
 }
 async function ocrScan(f){
-  $("scanOut").innerHTML=`<div class="empty" id="ocrMsg">Préparation de la lecture… (la première fois, l'outil de lecture se télécharge, environ 5 Mo)</div>`;
-  ocrProg=p=>{const m=$("ocrMsg");if(m)m.textContent=`Lecture du ticket… ${Math.round(p*100)} %`};
+  $("scanOut").innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub"><span id="ocrMsg">Je prépare ma loupe… (la première fois, l'outil de lecture se télécharge, environ 5 Mo)</span><span class="dots"><i></i><i></i><i></i></span></div></div>`;
+  ocrProg=p=>{const m=$("ocrMsg");if(m)m.textContent=`Je lis votre ticket… ${Math.round(p*100)} %`};
   try{
     const w=await loadTess();const r=await w.recognize(f);
     const d=parseReceipt(r.data.text||"");
@@ -1473,12 +1509,54 @@ function iaCheckLink(){
 }
 addEventListener("hashchange",iaCheckLink);
 
+/* ---------- ton d'assistant personnel ---------- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function myName(){const n=(typeof sy!=="undefined"&&sy.me)||(cfg.names&&cfg.names.a!=="Personne 1"?cfg.names.a:"");return String(n||"").trim().split(/\s+/)[0]}
+function hello(){const h=new Date().getHours(),n=myName();return (h<5||h>=18?"Bonsoir":"Bonjour")+(n?" "+n:"")}
+let thinkT=null;
+function thinking(steps){let i=0;$("scanOut").innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub"><span id="thinkTxt">${steps[0]}</span><span class="dots"><i></i><i></i><i></i></span></div></div>`;
+  clearInterval(thinkT);thinkT=setInterval(()=>{const t=$("thinkTxt");if(!t){clearInterval(thinkT);return}i=Math.min(i+1,steps.length-1);t.textContent=steps[i]},2600)}
+function stopThinking(){clearInterval(thinkT)}
+function thanks(d,tt,groups,tid){
+  $("thT").textContent=pick(["Merci !","Merci 🙏","Bien reçu !","Parfait, merci !"]);
+  $("thMsg").textContent=pick(["Je m'occupe du reste.","Je comptabilise tout ça pour vous.","C'est rangé, vous pouvez souffler.","Je classe tout, rien ne se perd."]);
+  const arts=groups.reduce((s,x)=>s+x.ls.length,0);
+  $("thSum").innerHTML=`${storeLogo(d.place,1)}<b>${eur(tt)}</b> chez ${esc(d.place||"ce magasin")} le ${fmtD(dOf(d.date))}<br>${arts} article${arts>1?"s":""}, rangé${arts>1?"s":""} en ${groups.map(x=>catEmoji(x.cat)+" "+esc(catName(x.cat).split(" (")[0])).join(", ")}`;
+  $("thanks").hidden=false;$("thOk").focus();
+  const close=()=>{$("thanks").hidden=true;clearTimeout(t)};const t=setTimeout(close,7000);
+  $("thOk").onclick=close;
+  $("thUndo").onclick=async()=>{close();for(const x of exps.filter(z=>z.ticket===tid))await delExp(x.id);$("scanOut").innerHTML='<div class="assist"><span class="av">✦</span><div class="bub">Ticket annulé, je n\'ai rien gardé.</div></div>'};
+}
+function renderAssist(){
+  const el=$("assist");if(!el)return;
+  if(!exps.length){el.innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${hello()} ! Je suis là pour tenir vos comptes. Envoyez-moi une photo de ticket avec le bouton <b>+</b>, je fais le reste.</div>`;return}
+  const me=monthExps().filter(e=>e.kind!=="settle"),tot=me.reduce((s,e)=>s+e.amount,0);
+  const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),ptot=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((s,e)=>s+e.amount,0);
+  const isNow=mkey(cur)===mkey(new Date()),parts=[];
+  parts.push(isNow?`${hello()}. ${pick(["Voici où vous en êtes","Petit point sur votre mois","Je veille sur votre budget"])} : <b>${eur(tot)}</b> dépensés ce mois-ci`:`En ${cur.toLocaleDateString("fr-FR",{month:"long"})}, vous avez dépensé <b>${eur(tot)}</b>`);
+  if(ptot&&tot){const d=Math.round((tot-ptot)/ptot*100);parts[0]+=d<=-5?`, ${-d} % de moins que le mois d'avant. Bravo 👏`:d>=5?`, ${d} % de plus que le mois d'avant.`:", comme le mois d'avant."}else parts[0]+=".";
+  const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0);
+  if(mb&&isNow){const r=mb-tot;parts.push(r>=0?`Il vous reste ${eur(r)} sur votre budget.`:`⚠️ Le budget est dépassé de ${eur(-r)}, je vous aide à freiner ?`)}
+  const soon=pantryItems().filter(x=>x.left<=2).length;
+  if(soon&&isNow)parts.push(`${soon} aliment${soon>1?"s":""} à finir vite : <a href="#frigo">je vous propose des plats</a>.`);
+  el.innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${parts.join(" ")}</div>`;
+}
+function splash(){
+  const sp=$("splash");if(!sp)return;
+  if(sessionStorage.getItem("nf-splash")){sp.remove();return}
+  try{sessionStorage.setItem("nf-splash","1")}catch(e){}
+  $("spHi").textContent=hello();
+  const t=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(new Date())).reduce((s,e)=>s+e.amount,0);
+  if(exps.length)$("spSub").textContent=`Ce mois-ci : ${eur(t)}. Je m'occupe de vos comptes.`;
+  const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,2200);
+}
+
 /* ---------- apparence ---------- */
 $("theme").value=localStorage.getItem("frais-theme")||"light";
 $("theme").onchange=()=>{localStorage.setItem("frais-theme",$("theme").value);document.documentElement.dataset.theme=$("theme").value};
 
 /* ---------- démarrage ---------- */
-local=true;lsLoad();refreshAI();render();
+local=true;lsLoad();refreshAI();render();splash();
 iaCheckLink();
 $("status").textContent="";
 syInit();
