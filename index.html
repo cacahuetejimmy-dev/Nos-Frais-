@@ -337,7 +337,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 15</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 16</p>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -483,9 +483,9 @@ function render(){
   // liste
   const q=$("q").value.trim().toLowerCase(),qc=$("qc").value;
   const lst=me.filter(e=>(!qc||e.cat===qc)&&(!q||(e.label||"").toLowerCase().includes(q))).sort((x,y)=>(y.date||"").localeCompare(x.date||"")||(y.ts||0)-(x.ts||0));
-  {const tk={};for(const e of me){if(e.kind==="settle"||e.fixedId)continue;const k=e.ticket||e.id;tk[k]=tk[k]||{date:e.date,amt:0,place:e.place||"",ids:[]};tk[k].amt+=e.amount;tk[k].ids.push(e.id)}
-   const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(L[i].date===L[j].date&&Math.abs(L[i].amt-L[j].amt)<=1)d.push([L[i],L[j]]);
-   $("dupWarn").innerHTML=d.length?`<div class="hyp">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} et ${esc(b.place||"sans enseigne")} le ${esc(a.date.split("-").reverse().join("/"))}, ${eur(a.amt)} chacun`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
+  {const tk={};for(const e of me){if(e.kind==="settle"||e.fixedId)continue;const k=e.ticket||e.id;tk[k]=tk[k]||{date:e.date,amt:0,place:e.place||"",city:(e.city||"").toLowerCase().split(/[\s(]/)[0],ids:[]};tk[k].amt+=e.amount;tk[k].ids.push(e.id)}
+   const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
+   $("dupWarn").innerHTML=d.length?`<div class="hyp">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}"><div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${esc(e.lines.slice(0,4).map(l=>l.n||l.p).join(", "))}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
