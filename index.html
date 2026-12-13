@@ -291,7 +291,13 @@ footer{padding-block:28px}
     </details>
     <details open>
       <summary>Lecture des tickets et IA</summary>
-      <label>Comment lire vos tickets<select id="readMode"><option value="gemini">Gemini (Google), offre gratuite</option><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="mistral">Mistral</option><option value="local">Sans IA, sur mon appareil</option><option value="manual">À la main uniquement</option></select></label>
+      <label>Comment lire vos tickets<select id="readMode"><option value="foyer">IA du foyer (aucune clé à saisir)</option><option value="gemini">Gemini (Google), offre gratuite</option><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="mistral">Mistral</option><option value="local">Sans IA, sur mon appareil</option><option value="manual">À la main uniquement</option></select></label>
+      <div id="foyerBox" class="hyp" style="margin:10px 0;border-left-color:var(--reco);background:var(--recosoft)">
+        <b>IA du foyer : une seule clé pour toute la famille</b>
+        <p class="note" id="foyerInfo">La clé d'IA est gardée sur votre serveur Supabase. Les autres téléphones du foyer lisent les tickets sans rien saisir.</p>
+        <div class="tools"><button id="foyerSql">1. Copier le script IA</button><button class="p" id="foyerOn">2. Activer pour tout le foyer</button><button id="foyerOff">Désactiver</button></div>
+        <p class="note" id="foyerMsg"></p>
+      </div>
       <div id="iaBox" hidden>
         <p class="note" id="iaHelp"></p>
         <div class="row" style="margin:8px 0">
@@ -346,7 +352,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 22</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 23</p>
     </details>
     <details>
       <summary>Alertes du frigo</summary>
@@ -918,7 +924,17 @@ async function toB64(blob){
   return btoa(s);
 }
 async function callAI(prompt,{images,signal,json}={}){
-  const c=iaCfg(),p=c.mode,key=(c.keys||{})[p],model=(c.models||{})[p]||PROV[p].m;
+  const c=iaCfg(),p=c.mode;
+  if(p==="foyer"){
+    if(!syOn())throw {code:"no_key",message:"rejoignez l'espace commun"};
+    const img=images&&images.length?await toB64(images[0]):null;
+    const body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:json?{responseMimeType:"application/json"}:{}};
+    let out;try{out=await syRpc("nf_ai",{p_foyer:sy.f,p_body:body})}catch(e){throw {code:/404|PGRST202|nf_ai/.test(String(e.message))?"no_key":"network",message:/404|PGRST202/.test(String(e.message))?"le script IA n'est pas encore installé dans Supabase":String(e.message||"").slice(0,120)}}
+    const st=out&&out.status,r=(out&&out.body)||{};
+    if(st!==200){const msg=r.error?.message||"";throw {code:msg==="no_key"?"no_key":st===401||st===403||st===400&&/key/i.test(JSON.stringify(r))?"bad_key":st===429?"rate_limited":"upstream_error",message:msg==="no_key"?"l'IA du foyer n'est pas encore activée":msg}}
+    return (r.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+  }
+  const key=(c.keys||{})[p],model=(c.models||{})[p]||PROV[p].m;
   if(!key)throw {code:"no_key"};
   const img=images&&images.length?await toB64(images[0]):null;
   let url,headers={"Content-Type":"application/json"},body,pick;
@@ -946,6 +962,8 @@ const ERRMSG={no_key:"Aucune clé n'est enregistrée pour cette IA. Ajoutez-la d
 function setMode(m){const c=iaCfg();c.mode=m;iaSave(c);refreshAI();$("readMode").value=m;if($("onb").open)$("onb").close();if(PROV[m]&&!(c.keys||{})[m]){location.hash="#reglages";setTimeout(()=>$("iaKey").focus(),200)}}
 function refreshAI(){
   const c=iaCfg(),m=c.mode||"local";
+  if($("readMode")&&c.mode)$("readMode").value=c.mode;
+  if(m==="foyer"){sample=syOn()?makeSample():null;$("iaBox").hidden=true;modeNote();if(typeof render==="function"&&exps)render();return}
   if($("iaShare"))$("iaShare").checked=!!c.share;if($("readMode")&&c.mode)$("readMode").value=c.mode;
   sample=PROV[m]&&(c.keys||{})[m]?makeSample():null;
   $("iaBox").hidden=!PROV[m];
@@ -956,7 +974,7 @@ function modeNote(){
   const m=getMode()||"local",man=m==="manual";
   $("scanTools").hidden=man;
   if(man){$("scanNote").textContent="Vous avez choisi la saisie à la main. Vous pouvez activer la lecture des tickets dans Réglages.";document.querySelector(".manual").open=true;return}
-  $("scanNote").textContent=sample?`Une photo suffit : ${PROV[m].n.split(" (")[0]} lit le ticket et range chaque article. Vous n'avez plus qu'à vérifier.`:PROV[m]?"Ajoutez votre clé d'IA dans Réglages. En attendant, le ticket est lu sur votre appareil, sans IA.":"Une photo suffit : le texte du ticket est lu directement sur votre appareil, sans IA. Vérifiez bien avant d'enregistrer.";
+  $("scanNote").textContent=m==="foyer"&&!sample?"L'IA du foyer fonctionne quand ce téléphone a rejoint l'espace commun (Réglages › Partage à deux). En attendant, le ticket est lu sans IA.":sample?`Une photo suffit : ${m==="foyer"?"l'IA du foyer":PROV[m].n.split(" (")[0]} lit le ticket et range chaque article. Vous n'avez plus qu'à vérifier.`:PROV[m]?"Ajoutez votre clé d'IA dans Réglages. En attendant, le ticket est lu sur votre appareil, sans IA.":"Une photo suffit : le texte du ticket est lu directement sur votre appareil, sans IA. Vérifiez bien avant d'enregistrer.";
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $("readMode").onchange=()=>setMode($("readMode").value);
@@ -1080,7 +1098,7 @@ async function syncNow(){
     }
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
-    syLast=new Date();syErr="";
+    syLast=new Date();syErr="";foyerCheck();
   }catch(e){syErr=String(e.message||e)}
   finally{syBusy=false;syPaint();if(syAgain){syAgain=false;setTimeout(syncNow,300)}}
 }
@@ -1264,6 +1282,28 @@ async function onImportSheet(f){
 /* Safari : lire le fichier AVANT de vider le champ, sinon « The I/O read operation failed » */
 async function grabFile(inp){const f=inp.files&&inp.files[0];if(!f)return null;try{const buf=await f.arrayBuffer();return new File([buf],f.name,{type:f.type})}catch(e){return {error:e,name:f.name}}finally{inp.value=""}}
 const grabErr=g=>`Le fichier « ${esc(g.name)} » n'a pas pu être ouvert par le navigateur. Déplacez-le sur le Bureau (ou enregistrez-en une copie), puis réessayez. Vous pouvez aussi le glisser dans le cadre ci-dessous.`;
+
+/* ---------- IA du foyer (clé gardée sur le serveur Supabase) ---------- */
+const IA_SQL="-- Notre budget : IA du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\n-- La cl\u00e9 d'IA est gard\u00e9e sur votre serveur : les t\u00e9l\u00e9phones du foyer lisent les tickets sans cl\u00e9.\ncreate extension if not exists http with schema extensions;\ncreate table if not exists nf_secrets(\n  foyer text primary key,\n  provider text not null default 'gemini',\n  api_key text not null,\n  model text\n);\nalter table nf_secrets enable row level security;\nrevoke all on nf_secrets from anon, authenticated;\ncreate or replace function nf_set_key(p_foyer text, p_key text, p_model text default null)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  if coalesce(p_key,'')='' then delete from nf_secrets where foyer=p_foyer; return false; end if;\n  insert into nf_secrets(foyer,api_key,model) values(p_foyer,p_key,nullif(p_model,''))\n  on conflict(foyer) do update set api_key=excluded.api_key, model=excluded.model;\n  return true;\nend $$;\ncreate or replace function nf_has_key(p_foyer text)\nreturns boolean language sql security definer set search_path=public as $$\n  select exists(select 1 from nf_secrets where foyer=p_foyer)\n$$;\ncreate or replace function nf_ai(p_foyer text, p_body jsonb)\nreturns jsonb language plpgsql security definer set search_path=public, extensions as $$\ndeclare k text; m text; r extensions.http_response;\nbegin\n  select api_key, coalesce(model,'gemini-3.6-flash') into k, m from nf_secrets where foyer=p_foyer;\n  if k is null then return jsonb_build_object('status',401,'body',jsonb_build_object('error',jsonb_build_object('message','no_key'))); end if;\n  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS','90000');\n  r := extensions.http((\n    'POST',\n    'https://generativelanguage.googleapis.com/v1beta/models/'||m||':generateContent',\n    array[('x-goog-api-key',k)::extensions.http_header],\n    'application/json',\n    p_body::text\n  )::extensions.http_request);\n  return jsonb_build_object('status',r.status,'body',case when r.content is null or r.content='' then '{}'::jsonb else r.content::jsonb end);\nend $$;\nrevoke all on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) from public;\ngrant execute on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) to anon, authenticated;\n-- la lecture d'un ticket peut prendre 20 secondes : on laisse 60 secondes au lieu de 3\nalter role anon set statement_timeout = '60s';\nalter role authenticated set statement_timeout = '60s';\nnotify pgrst, 'reload config';\n";
+let foyerChecked=false;
+async function foyerCheck(){
+  if(foyerChecked||!syOn())return;foyerChecked=true;
+  try{const has=await syRpc("nf_has_key",{p_foyer:sy.f});const c=iaCfg();
+    $("foyerInfo").textContent=has?"✅ L'IA du foyer est active : tous les téléphones de l'espace commun lisent les tickets sans clé.":"La clé d'IA est gardée sur votre serveur Supabase. Les autres téléphones du foyer lisent les tickets sans rien saisir.";
+    if(has&&!(PROV[c.mode]&&(c.keys||{})[c.mode])&&c.mode!=="foyer"){c.mode="foyer";iaSave(c);refreshAI()}
+  }catch(e){foyerChecked=false}
+}
+$("foyerSql").onclick=async()=>{try{await navigator.clipboard.writeText(IA_SQL);$("foyerMsg").textContent="Script copié. Dans Supabase : SQL Editor › New query › collez › Run. Puis revenez appuyer sur « 2. Activer »."}catch(e){prompt("Copiez ce script :",IA_SQL)}};
+$("foyerOn").onclick=async()=>{
+  if(!syOn()){$("foyerMsg").textContent="Créez ou rejoignez d'abord l'espace commun (Réglages › Partage à deux).";return}
+  const c=iaCfg(),k=(c.keys||{}).gemini;
+  if(!k){$("foyerMsg").textContent="Choisissez d'abord « Gemini » ci-dessus et enregistrez votre clé une fois sur ce téléphone.";return}
+  $("foyerMsg").textContent="Activation…";
+  try{await syRpc("nf_set_key",{p_foyer:sy.f,p_key:k,p_model:(c.models||{}).gemini||""});c.mode="foyer";iaSave(c);refreshAI();foyerChecked=false;await foyerCheck();
+    const t=await callAI("Réponds seulement : OK");$("foyerMsg").textContent=/ok/i.test(t)?"✅ C'est activé et testé : sur l'autre téléphone, rien à faire, l'IA du foyer s'active toute seule.":"Activé. Réponse de l'IA : "+t.slice(0,60)}
+  catch(e){const m=String(e.message||e.code||e);$("foyerMsg").textContent=/404|PGRST202|nf_set_key|script/.test(m)?"Le script IA n'est pas encore dans Supabase : appuyez sur « 1. Copier le script IA » et suivez l'étape.":(ERRMSG[e.code]||"Erreur.")+(e.message?" Détail : "+m.slice(0,160):"")}
+};
+$("foyerOff").onclick=async()=>{if(!syOn())return;if(!confirm("Désactiver l'IA du foyer ? Les autres téléphones n'auront plus l'IA."))return;try{await syRpc("nf_set_key",{p_foyer:sy.f,p_key:"",p_model:""});const c=iaCfg();if(c.mode==="foyer"){c.mode=(c.keys||{}).gemini?"gemini":"local";iaSave(c);refreshAI()}foyerChecked=false;$("foyerMsg").textContent="IA du foyer désactivée."}catch(e){$("foyerMsg").textContent="Erreur : "+String(e.message||e).slice(0,120)}};
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
