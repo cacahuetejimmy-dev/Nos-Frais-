@@ -1180,6 +1180,7 @@ async function onImportSheet(f){
       for(const t of add){const tid=newId(),groups={};
         if(t.lines.length){for(const l of t.lines){(groups[l.cat]=groups[l.cat]||[]).push(l)}}
         else groups[impCat(t.place)]=[];
+        {const sum=ls=>ls.reduce((s,l)=>s+l.t,0),ks=Object.keys(groups);if(ks.length>1){const main=ks.reduce((a,b)=>sum(groups[a])>=sum(groups[b])?a:b);for(const k of ks)if(k!==main&&sum(groups[k])<=0){groups[main].push(...groups[k]);delete groups[k]}}}
         for(const [cat,ls] of Object.entries(groups)){
           const amt=ls.length?ls.reduce((s,l)=>s+l.t,0):t.amount;
           exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:t.addr||"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
