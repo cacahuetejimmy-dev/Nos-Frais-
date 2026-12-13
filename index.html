@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nos frais à deux</title>
+<title>Notre budget</title>
+<meta name="apple-mobile-web-app-title" content="Notre budget">
+<meta name="application-name" content="Notre budget">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff4a1c">
 <link rel="icon" href="icon-192.png">
@@ -56,6 +58,7 @@ h3{font-size:18px;margin:0 0 10px}
 .filebtn{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:16px!important;min-height:52px!important;padding:0 18px!important}.filebtn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .draft{background:var(--card);border-radius:12px;padding:16px;display:grid;gap:12px}.draft table input,.draft table select{min-height:38px;padding:4px 8px;font-size:15px}
 @media(max-width:600px){.dl thead{display:none}.dl tr{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;grid-template-areas:"a a a" "q p x" "c c c";gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.dl td{border:0;padding:0;width:auto!important}.dl td:nth-child(1){grid-area:a}.dl td:nth-child(2){grid-area:q}.dl td:nth-child(3){grid-area:p}.dl td:nth-child(4){grid-area:c}.dl td:nth-child(5){grid-area:x}}
+.logo{flex:none;position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-weight:700;font-size:15px;overflow:hidden;vertical-align:middle}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}.logo.s{width:24px;height:24px;border-radius:6px;font-size:12px;margin-inline-end:6px}.xrow{display:flex;gap:10px;align-items:flex-start}
 .xr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.xr small{display:block;color:var(--mute);font-size:13px}.xr>div:first-child{flex:1 1 0}.xa{flex:none;display:grid;justify-items:end;gap:6px;text-align:end;white-space:nowrap}.xa button{min-height:36px;padding:0 10px;font-size:14px;border-width:1.5px}.xr.settle b{font-style:italic;color:var(--mute)}
 .onb{max-width:min(520px,94vw)}.onb p{margin:8px 0 16px}.opt{display:grid;gap:4px;width:100%;text-align:start;padding:14px 16px;margin-bottom:10px;border:2px solid var(--line);background:var(--card);height:auto;font-weight:400}.opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}.opt:hover,.opt:focus-visible{border-color:var(--acc)}
 .warn{color:var(--acc);font-weight:600}.best{color:var(--acc);font-weight:600}
@@ -109,7 +112,7 @@ footer{padding-block:28px}
 <body>
 <header class="w">
   <div>
-    <h1>Nos frais à deux</h1>
+    <h1>Notre budget</h1>
     <div class="status" id="status">Connexion à vos données…</div>
   </div>
   <div class="month">
@@ -343,7 +346,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 20</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 21</p>
     </details>
     <details>
       <summary>Alertes du frigo</summary>
@@ -445,6 +448,18 @@ function balance(){ // >0 : B doit à A
 const mkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
 const monthExps=()=>exps.filter(e=>(e.date||"").slice(0,7)===mkey(cur));
 
+/* ---------- logos des enseignes ---------- */
+const LOGOS=[[/lidl/,"lidl.fr"],[/leclerc/,"e.leclerc"],[/^action\b|\baction\b/,"action.com"],[/super ?u\b|hyper ?u\b|u express|magasins? u\b|^u\b/,"magasins-u.com"],[/carrefour/,"carrefour.fr"],[/auchan/,"auchan.fr"],[/intermarch/,"intermarche.com"],[/monoprix/,"monoprix.fr"],[/franprix/,"franprix.fr"],[/naturalia/,"naturalia.fr"],[/picard/,"picard.fr"],[/aldi/,"aldi.fr"],[/netto/,"netto.fr"],[/casino/,"supercasino.fr"],[/grand frais/,"grandfrais.com"],[/biocoop/,"biocoop.fr"],[/darty/,"darty.com"],[/fnac/,"fnac.com"],[/decathlon/,"decathlon.fr"],[/kiabi/,"kiabi.com"],[/primark/,"primark.com"],[/leroy ?merlin/,"leroymerlin.fr"],[/castorama/,"castorama.fr"],[/ikea/,"ikea.com"],[/totalenergies|^total\b/,"totalenergies.fr"],[/esso/,"esso.fr"],[/burger king/,"burgerking.fr"],[/mc ?donald/,"mcdonalds.fr"],[/kfc/,"kfc.fr"],[/vevor/,"vevor.fr"],[/amazon/,"amazon.fr"],[/sephora/,"sephora.fr"],[/zara/,"zara.com"],[/h&m|h & m/,"hm.com"],[/gifi/,"gifi.fr"],[/la poste/,"laposte.fr"],[/sncf/,"sncf-connect.com"],[/ratp/,"ratp.fr"]];
+const LOGO_COL=["#e4572e","#1b998b","#2e86ab","#a23b72","#f18f01","#3b8b5a","#6c5ce7","#c0392b"];
+function storeLogo(name,small){
+  const n=String(name||"").trim(),t=n.toLowerCase();if(!n)return "";
+  const m=LOGOS.find(([re])=>re.test(t)),key=m?m[1]:t.split(/[\s(,]/)[0];
+  let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;
+  const ini=/pharma/.test(t)?"✚":esc(n.replace(/^(l'|la |le )/i,"").charAt(0).toUpperCase());
+  const bg=/pharma/.test(t)?"#2e9d5b":LOGO_COL[h%LOGO_COL.length];
+  const img=m?`<img src="https://www.google.com/s2/favicons?domain=${m[1]}&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"";
+  return `<span class="logo${small?" s":""}" style="background:${bg}" aria-hidden="true">${ini}${img}</span>`;
+}
 /* ---------- rendu ---------- */
 function fillSelects(){
   const co=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
@@ -480,7 +495,7 @@ function render(){
   // lieux
   const pl={};for(const e of real){const k=(e.place||"").trim();if(!k)continue;const c=(e.city||"").trim(),key=(k+"|"+c).toLowerCase();const o=pl[key]||(pl[key]={n:c?k+" ("+c+")":k,t:0,a:0,v:new Set()});o.t+=e.amount;o.a+=+e.items||0;o.v.add(e.ticket||e.date+"|"+e.id)}
   const pls=Object.values(pl).sort((a,b)=>b.t-a.t),pmax=Math.max(1,...pls.map(p=>p.t));
-  $("places2").innerHTML=pls.length?pls.map(p=>`<div class="cat"><span>${esc(p.n)}<small> · ${p.v.size} passage${p.v.size>1?"s":""}${p.a?` · ${p.a} articles`:""}</small></span><div class="track"><i style="width:${p.t/pmax*100}%"></i></div><span class="n">${eur(p.t)} <small>moy. ${eur(Math.round(p.t/p.v.size))}</small></span></div>`).join(""):`<div class="empty">Indiquez l'enseigne de chaque dépense pour voir où part l'argent et combien de fois vous y allez.</div>`;
+  $("places2").innerHTML=pls.length?pls.map(p=>`<div class="cat"><span>${storeLogo(p.n,1)}${esc(p.n)}<small> · ${p.v.size} passage${p.v.size>1?"s":""}${p.a?` · ${p.a} articles`:""}</small></span><div class="track"><i style="width:${p.t/pmax*100}%"></i></div><span class="n">${eur(p.t)} <small>moy. ${eur(Math.round(p.t/p.v.size))}</small></span></div>`).join(""):`<div class="empty">Indiquez l'enseigne de chaque dépense pour voir où part l'argent et combien de fois vous y allez.</div>`;
   $("places").innerHTML=[...new Set(exps.map(e=>(e.place||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
   $("cities").innerHTML=[...new Set(exps.map(e=>(e.city||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
   const tk=new Set(real.map(e=>e.ticket||e.id)).size,days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
@@ -498,7 +513,7 @@ function render(){
   {const tk={};for(const e of me){if(e.kind==="settle"||e.fixedId)continue;const k=e.ticket||e.id;tk[k]=tk[k]||{date:e.date,amt:0,place:e.place||"",city:(e.city||"").toLowerCase().split(/[\s(]/)[0],ids:[]};tk[k].amt+=e.amount;tk[k].ids.push(e.id)}
    const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
    $("dupWarn").innerHTML=d.length?`<div class="hyp">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
-  $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}"><div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${esc(e.lines.slice(0,4).map(l=>l.n||l.p).join(", "))}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
+  $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${esc(e.lines.slice(0,4).map(l=>l.n||l.p).join(", "))}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
 }
@@ -1096,8 +1111,8 @@ function syInit(){window.__syReady=true;
     syStart({u,k,f},"Espace commun créé, vos dépenses y sont. Appuyez sur « Inviter mon conjoint ».");
   };
   $("syJoinBtn").onclick=()=>{const o=syDecode($("syCode").value);if(!o){$("syMsg").textContent="Cette invitation n'est pas reconnue. Copiez le lien en entier.";return}syStart({...o,join:true},"Vous avez rejoint l'espace commun : les dépenses du foyer sont maintenant sur ce téléphone.")};
-  $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Nos frais : ouvre ce lien sur ton téléphone puis appuie sur « Rejoindre ».";
-    if(navigator.share){try{await navigator.share({title:"Nos frais",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
+  $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Notre budget : ouvre ce lien sur ton téléphone puis appuie sur « Rejoindre ».";
+    if(navigator.share){try{await navigator.share({title:"Notre budget",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
     try{await navigator.clipboard.writeText(txt+"\n"+link);$("syMsg").textContent="Lien d'invitation copié : collez-le dans un SMS ou WhatsApp."}catch(e){prompt("Envoyez ce lien à votre conjoint :",link)}};
   $("syNow").onclick=()=>{$("syMsg").textContent="";syncNow()};
   $("syQuit").onclick=()=>{if(!confirm("Quitter l'espace commun ? Les dépenses restent sur ce téléphone mais ne seront plus partagées."))return;sy={me:sy.me};sySave();$("status").textContent="";syPaint()};
