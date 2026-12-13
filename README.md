@@ -14,5 +14,5 @@ Licences : Tesseract.js et tesseract.js-core sous licence Apache 2.0 ; données 
 Les deux téléphones partagent un même budget grâce à une base Supabase gratuite.
 1. Créer un projet sur supabase.com, coller `supabase.sql` dans SQL Editor puis Run.
 2. Dans l'appli : Réglages › Partage à deux › Créer notre espace commun (adresse du projet + clé publishable).
-3. « Inviter mon conjoint » envoie un lien ; l'autre téléphone l'ouvre puis appuie sur « Rejoindre ».
-Le code foyer (dans le lien) est la clé de l'espace : ne le partager qu'avec son conjoint.
+3. « Inviter mon ou ma partenaire » envoie un lien ; l'autre téléphone l'ouvre puis appuie sur « Rejoindre ».
+Le code foyer (dans le lien) est la clé de l'espace : ne le partager qu'avec son ou sa partenaire.
