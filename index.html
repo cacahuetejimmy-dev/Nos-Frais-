@@ -150,6 +150,16 @@ footer{padding-block:28px}
 .chk{width:72px;height:72px;border-radius:50%;background:var(--reco);color:#fff;display:grid;place-items:center;font-size:38px;margin:0 auto 12px;animation:spPop .5s .1s cubic-bezier(.2,1.6,.4,1) both}
 .thIn h2{font-size:32px}.thIn .thMsg{font-size:18px;margin:6px 0 14px}.thIn .thSum{background:var(--soft);border-radius:14px;padding:12px;font-size:15px;margin-bottom:16px}
 .thIn .tools{justify-content:center}
+.shopAdd{display:flex;gap:8px;margin:12px 0 6px}.shopAdd input{flex:1}
+.shopGrp{display:flex!important;flex-direction:row;grid-template-columns:none;gap:10px;align-items:center;margin:6px 0 10px;font-size:15px;color:var(--ink)}.shopGrp input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--acc)}
+.sl{display:grid;gap:8px}.sl h4{margin:10px 0 0;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.si{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.si input[type=checkbox]{width:24px;height:24px;accent-color:var(--reco)}
+.si .nm{font-size:16px}.si small{display:block;color:var(--mute);font-size:13px}
+.si.ck .nm{text-decoration:line-through;color:var(--mute)}
+.si .act{display:flex;gap:6px}.si .act button{font-size:13px;padding:6px 10px;border-radius:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:20px;padding:8px 12px;font-size:14px;background:var(--card)}
+.chips button.on{background:var(--recosoft);border-color:var(--reco);color:var(--reco)}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(84px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 </style>
@@ -177,7 +187,7 @@ footer{padding-block:28px}
 
 
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <a href="#accueil" data-t="accueil">Accueil</a><a href="#depenses" data-t="depenses">Dépenses</a><a href="#frigo" data-t="frigo">Frigo</a><a href="#economies" data-t="economies">Économies</a><a href="#reglages" data-t="reglages">Réglages</a>
+  <a href="#accueil" data-t="accueil">Accueil</a><a href="#depenses" data-t="depenses">Dépenses</a><a href="#frigo" data-t="frigo">Courses</a><a href="#economies" data-t="economies">Économies</a><a href="#reglages" data-t="reglages">Réglages</a>
 </nav>
 <div class="view" data-v="accueil">
 <div class="hero">
@@ -266,6 +276,19 @@ footer{padding-block:28px}
   </section>
 </div>
 <div class="view w" data-v="frigo" hidden>
+  <section id="shopSec">
+    <h2>Ma liste de courses</h2>
+    <div class="assist" id="shopAssist"></div>
+    <div class="shopAdd"><input id="shopIn" list="shopKnown" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
+    <datalist id="shopKnown"></datalist>
+    <label class="note shopGrp"><input type="checkbox" id="shopByStore"> Ranger par magasin le moins cher</label>
+    <div id="shopList"></div>
+    <div class="tools shopTools"><button class="p" id="shopShare">📤 Envoyer la liste (SMS, WhatsApp…)</button><button id="shopCopy">Copier</button><button id="shopClear">Retirer les produits cochés</button></div>
+    <p class="note" id="shopMsg"></p>
+    <h3>Vos produits habituels</h3>
+    <p class="note">Touchez un produit quand il est fini : je l'ajoute à la liste.</p>
+    <div id="shopHabits" class="chips"></div>
+  </section>
   <section id="pantrySec">
     <h2>Frigo : produits frais</h2>
     <p class="note">Seuls les produits qui s'abîment vite sont suivis : viandes, volaille, poisson, charcuterie, yaourts et laitages frais, légumes et fruits. Chaque produit a sa propre durée (viande hachée 1 jour, yaourts 12 jours…), donc les rappels arrivent au fil des jours. Durées réglables dans Réglages › Alertes du frigo. Marquez « mangé » ou « jeté » pour garder la liste à jour.</p>
@@ -409,7 +432,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 27</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 28</p>
     </details>
     <details>
       <summary>Apparence</summary>
@@ -486,7 +509,7 @@ footer{padding-block:28px}
 
 <button id="fab" aria-expanded="false" aria-label="Ajouter une dépense">+</button>
 <div id="fabDim" hidden></div>
-<div id="fabMenu" hidden><button id="fabCam">📷 Scanner un ticket</button><button id="fabPhoto">🖼️ Photo ou fichier</button><button id="fabManual">✏️ Saisie à la main</button></div>
+<div id="fabMenu" hidden><button id="fabCam">📷 Scanner un ticket</button><button id="fabPhoto">🖼️ Photo ou fichier</button><button id="fabManual">✏️ Saisie à la main</button><button id="fabShop">🛒 Ma liste de courses</button></div>
 
 <script>
 {
@@ -506,6 +529,8 @@ let editing=null;
 
 /* ---------- stockage ---------- */
 const LS="frais-couple-v1";
+let shop={};try{shop=JSON.parse(localStorage.getItem("frais-courses")||"{}")||{}}catch(e){}
+function shopStore(){try{localStorage.setItem("frais-courses",JSON.stringify(shop))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){cfg={...DEF,...o.cfg};exps=o.exps||[]}}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}if(typeof syQueue==="function")syQueue()}
 async function saveExp(e){
@@ -611,7 +636,7 @@ function render(){
    const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
    $("dupWarn").innerHTML=d.length?`<div class="hyp" style="border-left-color:var(--red);background:var(--redsoft)">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
-  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}
+  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop()}catch(e){}
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -938,7 +963,7 @@ function renderPromos(me){
 const VIEWS=["accueil","depenses","frigo","economies","reglages"];
 function route(){
   if(window.__syReady&&/^#rejoindre=/.test(location.hash)&&syCheckInvite())return;
-  let v=location.hash.slice(1);if(v==="pantrySec")v="frigo";if(!VIEWS.includes(v))v="accueil";
+  let v=location.hash.slice(1);if(v==="pantrySec"||v==="courses")v="frigo";if(!VIEWS.includes(v))v="accueil";
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);
   document.querySelectorAll("#tabs a").forEach(a=>{a.classList.toggle("on",a.dataset.t===v);a.toggleAttribute("aria-current",a.dataset.t===v)});
   window.scrollTo(0,0);
@@ -1172,7 +1197,7 @@ async function syRpc(fn,body){
   return r.json();
 }
 let syBusy=false,syAgain=false,syTimer=null,syLast=null,syErr="";
-function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;const ia=iaCfg();if(ia.share&&Object.values(ia.keys||{}).some(Boolean))m.__ia={keys:ia.keys,models:ia.models||{},mode:ia.mode};return m}
+function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;for(const [k,v] of Object.entries(shop))m["__shop:"+k]=v;const ia=iaCfg();if(ia.share&&Object.values(ia.keys||{}).some(Boolean))m.__ia={keys:ia.keys,models:ia.models||{},mode:ia.mode};return m}
 async function syncNow(){
   if(!syOn())return;if(syBusy){syAgain=true;return}
   syBusy=true;
@@ -1189,11 +1214,12 @@ async function syncNow(){
       if(!sy.since||r.updated_at>sy.since)sy.since=r.updated_at;
       const h=r.deleted?"x":hsh(JSON.stringify(r.data));
       if(sy.known[r.id]===h)continue;
-      const cur=r.id==="__cfg"?cfg:exps.find(x=>x.id===r.id);
+      const isShop=r.id.startsWith("__shop:"),cur=r.id==="__cfg"?cfg:isShop?shop[r.id.slice(7)]:exps.find(x=>x.id===r.id);
       const curH=cur?hsh(JSON.stringify(cur)):"x";
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
+      if(isShop){const k=r.id.slice(7);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
       if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de l'autre téléphone : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
@@ -1538,6 +1564,7 @@ function renderAssist(){
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0);
   if(mb&&isNow){const r=mb-tot;parts.push(r>=0?`Il vous reste ${eur(r)} sur votre budget.`:`⚠️ Le budget est dépassé de ${eur(-r)}, je vous aide à freiner ?`)}
   const soon=pantryItems().filter(x=>x.left<=2).length;
+  try{const SL=shopItems().filter(o=>!o.ck&&o.auto&&o.h);if(SL.length&&isNow){const t2=SL.slice(0,2).map(o=>o.n.toLowerCase());parts.push(`Il vous reste sûrement peu de ${t2.join(" et de ")} : je ${SL.length>1?"les ai ajoutés":"l'ai ajouté"} à <a href="#frigo">votre liste de courses</a>${SL.length>2?` (${SL.length} produits en tout)`:""}.`)}}catch(e){}
   if(soon&&isNow)parts.push(`${soon} aliment${soon>1?"s":""} à finir vite : <a href="#frigo">je vous propose des plats</a>.`);
   el.innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${parts.join(" ")}</div>`;
 }
@@ -1550,6 +1577,75 @@ function splash(){
   if(exps.length)$("spSub").textContent=`Ce mois-ci : ${eur(t)}. Je m'occupe de vos comptes.`;
   const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,2200);
 }
+
+/* ---------- liste de courses ---------- */
+const SHOP_CATS=["courses","hygiene","enfants","maison"];
+const isoD=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const shopKey=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+function shopHabits(){
+  const H={};
+  for(const e of exps){if(!e.lines||e.kind==="settle"||!SHOP_CATS.includes(e.cat)||!e.date)continue;
+    for(const l of e.lines){if(!(l.t>0))continue;const nm=l.n||l.p,k=shopKey(nm);if(!k||k.length<3)continue;
+      const o=H[k]||(H[k]={k,n:nm,cat:e.cat,dates:new Set(),cnt:0,st:{}});o.dates.add(e.date);o.cnt++;
+      const q=+l.q>0?+l.q:1,u=l.u||Math.round(l.t/q),so=o.st[e.place||"?"]||(o.st[e.place||"?"]={s:0,n:0});so.s+=u;so.n++}}
+  const t=dOf(today());
+  return Object.values(H).map(o=>{const ds=[...o.dates].sort(),last=ds[ds.length-1],since=Math.round((t-dOf(last))/DAY);
+    const iv=ds.length>1?Math.max(3,Math.round((dOf(last)-dOf(ds[0]))/DAY/(ds.length-1))):null;
+    const stores=Object.entries(o.st).map(([k,v])=>[k,Math.round(v.s/v.n)]).sort((a,b)=>a[1]-b[1]);
+    return {...o,nd:ds.length,last,since,iv,stores,due:iv?since/iv:0}}).filter(o=>o.nd>=1);
+}
+function shopItems(){
+  const H=shopHabits(),byK=Object.fromEntries(H.map(h=>[h.k,h])),td=today(),out=[];
+  const cand=H.filter(h=>h.nd>=3||(h.nd===2&&h.iv<=21)).filter(h=>h.due>=0.85&&h.due<=2.5).sort((a,b)=>b.nd-a.nd).slice(0,15);
+  for(const h of cand){const sv=shop[h.k];
+    if(sv&&(sv.st==="no"||(sv.st==="have"&&sv.until>=td)))continue;
+    if(sv&&sv.st==="list"&&sv.ts&&isoD(new Date(sv.ts))<=h.last&&!sv.ck)continue; // déjà racheté
+    out.push({k:h.k,n:h.n,auto:true,h,ck:!!(sv&&sv.ck&&sv.st==="list")})}
+  for(const [k,v] of Object.entries(shop)){if(v.st!=="list"||out.some(o=>o.k===k))continue;const h=byK[k];
+    if(h&&v.ts&&isoD(new Date(v.ts))<h.last&&!v.ck)continue; // acheté depuis l'ajout
+    out.push({k,n:v.n,auto:false,h,ck:!!v.ck})}
+  return out.sort((a,b)=>(a.ck-b.ck)||((b.h?b.h.due:9)-(a.h?a.h.due:9)));
+}
+function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}}
+function shopDel(k){delete shop[k];shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}}
+function why(h){if(!h)return "Ajouté à la main";if(!h.iv)return `Acheté le ${fmtD(dOf(h.last))}`;return `Tous les ${h.iv} j environ · dernier achat il y a ${h.since} j`}
+function renderShop(){
+  if(!$("shopList"))return;
+  const L=shopItems(),byStore=$("shopByStore").checked;
+  const row=o=>{const best=o.h&&o.h.stores[0];return `<div class="si${o.ck?" ck":""}"><input type="checkbox" data-sck="${esc(o.k)}"${o.ck?" checked":""} aria-label="Acheté : ${esc(o.n)}"><div><span class="nm">${productIcon(o.n,o.h&&o.h.cat)}${esc(o.n)}</span><small>${esc(why(o.h))}${best&&o.h.stores.length>1?` · moins cher chez ${esc(best[0])} (${eur(best[1])})`:best?` · ${esc(best[0])} ${eur(best[1])}`:""}</small></div><div class="act">${o.ck?"":`<button data-shave="${esc(o.k)}" title="Il m'en reste">J'en ai</button>`}<button data-sdel="${esc(o.k)}" aria-label="Retirer ${esc(o.n)}">✕</button></div></div>`};
+  let html="";
+  if(!L.length)html=`<div class="empty">Rien à acheter pour l'instant d'après vos habitudes. Ajoutez ce qui manque ci-dessus.</div>`;
+  else if(byStore){const g={};for(const o of L){const s=o.h&&o.h.stores[0]?o.h.stores[0][0]:"Où vous voulez";(g[s]=g[s]||[]).push(o)}
+    html=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([s,l])=>`<h4>${s==="Où vous voulez"?"🛒":storeLogo(s,1)}${esc(s)} · ${l.length}</h4>${l.map(row).join("")}`).join("")}
+  else html=L.map(row).join("");
+  $("shopList").innerHTML=`<div class="sl">${html}</div>`;
+  const left=L.filter(o=>!o.ck).length,est=L.filter(o=>!o.ck&&o.h&&o.h.stores[0]).reduce((s,o)=>s+o.h.stores[0][1],0);
+  $("shopAssist").innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${L.length?`J'ai préparé votre liste d'après vos habitudes : <b>${left} produit${left>1?"s":""}</b> à acheter${est?`, environ ${eur(est)}`:""}. Dites-moi si vous en avez encore (« J'en ai ») ou ce qui manque.`:"Votre liste est vide pour l'instant. Je la remplis au fil de vos tickets, selon ce que vous achetez souvent."}</div>`;
+  const H=shopHabits().filter(h=>h.nd>=2).sort((a,b)=>b.nd-a.nd).slice(0,18),inL=new Set(L.map(o=>o.k));
+  $("shopHabits").innerHTML=H.map(h=>`<button data-sfin="${esc(h.k)}" class="${inL.has(h.k)?"on":""}">${productIcon(h.n,h.cat)}${esc(h.n)}${inL.has(h.k)?" ✓":""}</button>`).join("")||'<span class="note">Vos produits habituels apparaîtront après quelques tickets.</span>';
+  $("shopKnown").innerHTML=[...new Set(shopHabits().map(h=>h.n))].slice(0,300).map(n=>`<option value="${esc(n)}">`).join("");
+  $("shopClear").disabled=!L.some(o=>o.ck);
+}
+function shopText(){
+  const L=shopItems().filter(o=>!o.ck),g={};
+  for(const o of L){const s=$("shopByStore").checked&&o.h&&o.h.stores[0]?o.h.stores[0][0]:"";(g[s]=g[s]||[]).push(o)}
+  return `🛒 Liste de courses du ${fmtD(new Date())}\n`+Object.entries(g).map(([s,l])=>(s?`\n${s}\n`:"\n")+l.map(o=>"☐ "+o.n).join("\n")).join("\n");
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("[data-shave],[data-sdel],[data-sfin]");if(!t)return;
+  if(t.dataset.shave){const k=t.dataset.shave,h=shopHabits().find(x=>x.k===k),d=new Date(Date.now()+Math.max(3,Math.round((h&&h.iv||7)/2))*DAY);shopSet(k,{n:(h&&h.n)||(shop[k]||{}).n||k,st:"have",until:isoD(d),ck:false});$("shopMsg").textContent=`D'accord, je vous le reproposerai vers le ${fmtD(d)}`}
+  else if(t.dataset.sdel){const k=t.dataset.sdel,h=shopHabits().find(x=>x.k===k);if(h&&h.nd>=2){shopSet(k,{n:h.n,st:"have",until:isoD(new Date(Date.now()+Math.max(7,h.iv||7)*DAY)),ck:false})}else shopDel(k);$("shopMsg").textContent="Retiré de la liste."}
+  else if(t.dataset.sfin){const k=t.dataset.sfin,h=shopHabits().find(x=>x.k===k);shopSet(k,{n:h?h.n:k,st:"list",ck:false});$("shopMsg").textContent=`C'est noté, ${h?h.n:k} est sur la liste.`}
+});
+document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked})});
+$("shopByStore").onchange=()=>{try{localStorage.setItem("frais-courses-mag",$("shopByStore").checked?"1":"")}catch(e){}renderShop()};
+$("shopByStore").checked=!!localStorage.getItem("frais-courses-mag");
+const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent=`C'est noté, ${v} est sur la liste.`;$("shopIn").focus()};
+$("shopAddBtn").onclick=shopAdd;$("shopIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();shopAdd()}});
+$("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=o.h;if(h&&h.nd>=2)shop[o.k]={n:o.n,st:"have",until:isoD(new Date(Date.now()+Math.max(3,h.iv||7)*DAY)),ck:false,ts:Date.now()};else delete shop[o.k]}shopStore();if(typeof syQueue==="function")syQueue();renderShop();$("shopMsg").textContent="Produits cochés retirés. Je les reproposerai le moment venu."};
+$("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
+$("shopCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Liste copiée."}catch(e){prompt("Copiez la liste :",shopText())}};
+$("fabShop").onclick=()=>{fabClose();location.hash="#frigo"};
 
 /* ---------- apparence ---------- */
 $("theme").value=localStorage.getItem("frais-theme")||"light";
