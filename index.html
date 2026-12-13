@@ -330,10 +330,12 @@ footer{padding-block:28px}
     <details>
       <summary>Sauvegarde</summary>
       <p class="note">Les données sont gardées sur cet appareil. Exportez-les régulièrement, ou pour les transférer sur un autre téléphone.</p>
-      <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp" accept="application/json,.json"><span>Importer une sauvegarde</span></label></div>
+      <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp"><span>Importer une sauvegarde</span></label></div>
       <p class="note" id="impMsg"></p>
       <p class="note" style="margin-top:14px"><b>Dépenses des mois précédents</b> : importez un tableau Excel (.xlsx) ou CSV avec au moins Date, Enseigne et Montant. Avec une feuille de détail (une ligne par article), chaque article est classé. Les tickets déjà présents sont ignorés.</p>
       <div class="tools"><label class="filebtn alt"><input type="file" id="xls"><span>Importer un fichier Excel ou CSV</span></label></div>
+      <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
+      <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
     </details>
     <details>
@@ -901,7 +903,7 @@ $("iaDel").onclick=()=>{const c=iaCfg();if(c.keys)delete c.keys[c.mode];iaSave(c
 $("readMode").value=getMode()||"local";
 /* export / import */
 $("exp").onclick=()=>{const blob=new Blob([JSON.stringify({app:"nos-frais",v:1,date:new Date().toISOString(),cfg,exps},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`nos-frais-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$("imp").onchange=async()=>{const f=$("imp").files[0];$("imp").value="";if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.exps))throw 0;const ids=new Set(exps.map(e=>e.id));let n=0;for(const e of o.exps)if(e&&e.id&&!ids.has(e.id)){exps.push(e);n++}if(o.cfg&&!exps.length)cfg={...DEF,...o.cfg};lsSave();render();$("impMsg").textContent=`${n} dépense${n>1?"s":""} ajoutée${n>1?"s":""}.`}catch(e){$("impMsg").textContent="Ce fichier n'est pas une sauvegarde de l'appli."}};
+$("imp").onchange=async()=>{const f=$("imp").files[0];$("imp").value="";if(!f)return;const head=(await f.slice(0,200).text()).trim();if(!head.startsWith("{")){onImportSheet(f);return}try{const o=JSON.parse(await f.text());if(!Array.isArray(o.exps))throw 0;const ids=new Set(exps.map(e=>e.id));let n=0;for(const e of o.exps)if(e&&e.id&&!ids.has(e.id)){exps.push(e);n++}if(o.cfg&&!exps.length)cfg={...DEF,...o.cfg};lsSave();render();$("impMsg").textContent=`${n} dépense${n>1?"s":""} ajoutée${n>1?"s":""}.`}catch(e){$("impMsg").textContent="Ce fichier n'est pas une sauvegarde de l'appli."}};
 
 /* ---------- lecture locale (sans IA) ---------- */
 let tessP=null,tessW=null;
@@ -1198,6 +1200,8 @@ local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
 syInit();
 $("xls").onchange=()=>{const f=$("xls").files[0];$("xls").value="";if(f)onImportSheet(f)};
+{const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(f)onImportSheet(f)};
+$("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol==="https:"){let hadCtl=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
 }
