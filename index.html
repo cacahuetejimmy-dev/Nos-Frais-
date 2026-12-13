@@ -1107,7 +1107,7 @@ function readCsv(txt){
   return [{name:"CSV",rows}];
 }
 const nrm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
-const IMP_COLS={nart:/nombre.*article|nbarticle|^articles$|nblignes|^lignes$/,date:/^date/,place:/enseigne|magasin|commerce|marchand/,city:/^(lieu|ville|localite|commune)/,art:/article|produit|libelle|designation/,qty:/^(qte|quantite|qty|nb$)/,unit:/prixunit|^pu$|unitaire/,amt:/^(montant|total|prix|ttc|depense)/,fine:/^(souscategorie|categorie|cat$|rayon|famille)/,pole:/pole|typedepense|^type$/,tick:/^(ticket|nticket|numeroticket|idticket|passage|idpassage)/};
+const IMP_COLS={nart:/nombre.*article|nbarticle|^articles$|nblignes|^lignes$/,date:/^date/,place:/enseigne|magasin|commerce|marchand/,city:/^(lieu|ville|localite|commune)/,addr:/^adresse/,art:/article|produit|libelle|designation/,qty:/^(qte|quantite|qty|nb$)/,unit:/prixunit|^pu$|unitaire/,amt:/^(montant|total|prix|ttc|depense)/,fine:/^(souscategorie|categorie|cat$|rayon|famille)/,pole:/pole|typedepense|^type$/,tick:/^(ticket|nticket|numeroticket|idticket|passage|idpassage)/};
 function mapHeader(rows){
   let best=null;
   for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[],m={};let sc=0;
@@ -1145,7 +1145,7 @@ function buildImport(sheets){
       if(/^(total|moyenne)\b/i.test(place)||/^(total|moyenne)\b/i.test(String(r[m.date])))continue;
       if(isDetail){detailRows++;
         const key=(m.tick!==undefined&&r[m.tick]!==undefined&&r[m.tick]!=="")?"t:"+r[m.tick]:`${date}|${nrm(place)}|${nrm(city)}`;
-        if(!tickets.has(key))tickets.set(key,{date,place,city,lines:[]});
+        if(!tickets.has(key))tickets.set(key,{date,place,city,addr:m.addr!==undefined?String(r[m.addr]??"").trim():"",lines:[]});
         const q=impNum(r[m.qty]);const name=String(r[m.art]??"Article").trim();
         tickets.get(key).lines.push({p:name,n:name,q:isFinite(q)&&q>0?q:1,t:Math.round(amt*100),u:isFinite(impNum(r[m.unit]))?impNum(r[m.unit]):undefined,cat:impCat(r[m.fine],r[m.pole],name,place),d:null,k:null});
       }else{histSheet=sh.name;fromHist.push({date,place,city,amount:Math.round(amt*100),n:+impNum(r[m.nart])||0})}
@@ -1156,7 +1156,7 @@ function buildImport(sheets){
   // doublons avec l'appli
   const ex=new Map();for(const e of exps){if(e.kind==="settle")continue;const k=e.ticket||e.id;const o=ex.get(k)||{date:e.date,place:e.place||"",amount:0};o.amount+=e.amount;ex.set(k,o)}
   const exl=[...ex.values()];
-  const same=(o,t)=>o.date===t.date&&placeKey(o.place)&&placeKey(o.place)===placeKey(t.place);
+  const same=(o,t)=>o.date===t.date&&(placeKey(o.place)?placeKey(o.place)===placeKey(t.place):Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.02));
   for(const t of list){const i=exl.findIndex(o=>same(o,t)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.02));t.dup=i>=0;if(i>=0)exl.splice(i,1)}
   for(const t of list){if(t.dup)continue;const i=exl.findIndex(o=>same(o,t)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.15));if(i>=0){t.dup=true;t.diff=exl[i].amount;exl.splice(i,1)}}
   list.sort((a,b)=>a.date.localeCompare(b.date));
@@ -1182,7 +1182,7 @@ async function onImportSheet(f){
         else groups[impCat(t.place)]=[];
         for(const [cat,ls] of Object.entries(groups)){
           const amt=ls.length?ls.reduce((s,l)=>s+l.t,0):t.amount;
-          exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
+          exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:t.addr||"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
         }n++}
       lsSave();render();impPlan=null;box.innerHTML=`<p class="note">✅ ${n} tickets ajoutés. Retrouvez-les mois par mois avec les flèches ‹ › en haut.</p>`};
   }catch(e){box.innerHTML=`<div class="empty">Ce fichier n'a pas pu être lu. Enregistrez-le au format .xlsx ou .csv et réessayez.</div>`}
