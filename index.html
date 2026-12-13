@@ -129,17 +129,42 @@ footer{padding-block:28px}
 .pcard{background:var(--recosoft);border-left:5px solid var(--reco);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
 .pcard .best{color:var(--reco);font-weight:700}
 #qrBox{position:fixed;inset:0;background:#1d1b2acc;z-index:80;display:grid;place-items:center;padding:16px}#qrBox[hidden]{display:none}.qrIn{background:#fff;color:#1e1b2e;border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center}.qrIn h2{margin-top:0}#qrImg svg{width:100%;height:auto;max-width:300px}.qrWarn{background:#fdecee;color:#a3121e;border-radius:12px;padding:10px;font-size:14px;text-align:left}
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(150deg,#4a3cc9,#7b55f0 55%,#b866d0);color:#fff;transition:opacity .5s,visibility .5s}
-#splash.out{opacity:0;visibility:hidden}
-.spIn{text-align:center;padding:24px}
-.spLogo{width:88px;height:88px;border-radius:24px;box-shadow:0 12px 40px #0004;animation:spPop .6s cubic-bezier(.2,1.4,.4,1) both}
-.spName{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:44px;letter-spacing:.01em;margin-top:18px;animation:spUp .6s .15s both}
-.spHi{font-size:22px;margin-top:6px;animation:spUp .6s .3s both}
-.spSub{font-size:15px;opacity:.85;margin-top:4px;animation:spUp .6s .45s both;max-width:300px;margin-inline:auto}
 .dots{display:inline-flex;gap:6px;margin-top:28px}.dots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.4;animation:dot 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 @keyframes spPop{from{transform:scale(.6);opacity:0}}@keyframes spUp{from{transform:translateY(12px);opacity:0}}
-@media(prefers-reduced-motion:reduce){#splash *,.chk{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chk{animation:none!important}}
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#4a3cc9,#7b55f0 55%,#b866d0);color:#fff;overflow:hidden;transition:opacity .5s,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .spT{position:absolute;left:0;right:0;top:20%;text-align:center;padding:0 20px}
+#splash .spName{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:48px;line-height:1;opacity:0;animation:spUp .6s 2.3s forwards}
+#splash .spHi{font-size:21px;margin-top:10px;opacity:0;animation:spUp .6s 2.55s forwards}
+#splash .spSub{font-size:15px;opacity:0;margin-top:6px;animation:spUp .6s 2.75s forwards}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#splash .sky{position:absolute;left:0;right:0;bottom:250px;height:150px}
+#splash .shops{position:absolute;bottom:0;left:0;display:flex;gap:16px;align-items:flex-end;animation:spScroll 3.4s cubic-bezier(.2,.5,.5,1) forwards;will-change:transform}
+@keyframes spScroll{from{transform:translateX(400px)}to{transform:translateX(-640px)}}
+#splash .shop{width:118px;height:118px;border-radius:12px 12px 0 0;position:relative;background:#fff;box-shadow:0 -4px 16px #0002;flex:0 0 auto}
+#splash .shop .sg{position:absolute;left:8px;right:8px;top:10px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:.02em;text-align:center;line-height:1}
+#splash .shop .dr{position:absolute;left:50%;bottom:0;width:34px;height:44px;margin-left:-17px;border-radius:5px 5px 0 0;background:#d9d3fb}
+#splash .shop .wd{position:absolute;bottom:52px;width:26px;height:20px;border-radius:4px;background:#e9e6fb}
+#splash .shop .wd.l{left:12px}#splash .shop .wd.r{right:12px}
+#splash .shop.ph{width:96px;height:100px}
+#splash .road{position:absolute;left:0;right:0;bottom:0;height:250px;background:#2b2366}
+#splash .road:before{content:"";position:absolute;left:0;right:0;top:118px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 68px);opacity:.8;animation:spDash .4s linear infinite}
+@keyframes spDash{to{background-position:-68px 0}}
+#splash .cart{position:absolute;bottom:112px;left:-150px;width:140px;animation:spDrive 2.3s cubic-bezier(.3,.75,.3,1) forwards}
+@keyframes spDrive{0%{left:-150px}75%{left:calc(50% - 70px)}85%{transform:rotate(-4deg)}100%{left:calc(50% - 70px);transform:none}}
+#splash .whl{transform-origin:center;transform-box:fill-box;animation:spSpin .35s linear 6}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+#splash .it{position:absolute;font-size:30px;top:-60px;left:50%;opacity:0}
+#splash .it:nth-child(1){margin-left:-38px;animation:spFall .7s 1.6s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .it:nth-child(2){margin-left:-4px;animation:spFall .7s 1.8s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .it:nth-child(3){margin-left:24px;animation:spFall .7s 2.0s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .it:nth-child(4){margin-left:-24px;animation:spFall .7s 2.2s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .it:nth-child(5){margin-left:8px;animation:spFall .7s 2.4s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .it:nth-child(6){margin-left:-12px;animation:spFall .7s 2.6s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes spFall{0%{top:calc(100% - 520px);opacity:1;transform:rotate(-20deg)}100%{top:calc(100% - 226px);opacity:1;transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .assist{display:flex;gap:12px;align-items:flex-start;margin:20px 0 8px}
 .assist .av{flex:0 0 44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #5b4bdb44}
 .bub{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:16px;line-height:1.45;box-shadow:0 2px 10px #1e1b2e0d;animation:spUp .4s both}
@@ -172,13 +197,22 @@ footer{padding-block:28px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="spIn">
-  <img src="icon-192.png" alt="" class="spLogo">
-  <div class="spName">Notre budget</div>
-  <div class="spHi" id="spHi"></div>
-  <div class="spSub" id="spSub">Votre assistant budget du foyer</div>
-  <div class="dots"><i></i><i></i><i></i></div>
-</div></div>
+<div id="splash" aria-hidden="true">
+  <div class="spT"><div class="spName">Notre budget</div><div class="spHi" id="spHi">Bonjour</div><div class="spSub" id="spSub">Votre assistant budget du foyer</div></div>
+  <div class="sky"><div class="shops">
+    <div class="shop"><div class="sg" style="background:#0050aa;color:#fff100">LIDL</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#e2001a;color:#fff">INTERMARCHÉ</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop ph"><div class="sg" style="background:#fff;color:#16a34a;font-size:36px">✚</div><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#004e9e;color:#fff">CARREFOUR</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#f39200;color:#fff">MASTER<br>POULET</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#f5ebdc;color:#d62300">BURGER<br>KING</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#da291c;color:#ffc72c">McDONALD'S</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+    <div class="shop"><div class="sg" style="background:#0070c0;color:#fff">E.LECLERC</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
+  </div></div>
+  <div class="road"></div>
+  <div class="items"><span class="it">🍎</span><span class="it">🍌</span><span class="it">🥚</span><span class="it">🥓</span><span class="it">🥖</span><span class="it">🧀</span></div>
+  <svg class="cart" viewBox="0 0 140 112"><path d="M6 14h20l14 60h70l16-44H34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30h84l-14 38H46z" fill="#ffffff2e"/><circle class="whl" cx="52" cy="96" r="11" fill="#fff" stroke="#2b2366" stroke-width="4" stroke-dasharray="6 4"/><circle class="whl" cx="104" cy="96" r="11" fill="#fff" stroke="#2b2366" stroke-width="4" stroke-dasharray="6 4"/></svg>
+</div>
 <header class="w">
   <div>
     <h1>Notre budget</h1>
@@ -441,7 +475,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 29</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 30</p>
     </details>
     <details>
       <summary>Apparence</summary>
@@ -1584,7 +1618,7 @@ function splash(){
   $("spHi").textContent=hello();
   const t=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(new Date())).reduce((s,e)=>s+e.amount,0);
   if(exps.length)$("spSub").textContent=`Ce mois-ci : ${eur(t)}. Je m'occupe de vos comptes.`;
-  const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,2200);
+  const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)};sp.onclick=go;setTimeout(go,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:3900);
 }
 
 /* ---------- liste de courses ---------- */
