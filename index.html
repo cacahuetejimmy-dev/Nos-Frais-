@@ -23,12 +23,12 @@ h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(26px,4vw,34px);margin-botto
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:22px}
 .month{display:flex;align-items:center;gap:6px}
 .month b{min-width:9em;text-align:center;font-size:18px;text-transform:capitalize}
-button,input,select{font:inherit;font-size:16px;color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
 button.p{background:var(--ink);color:var(--bg)}
 button.ic{padding:0;width:44px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .hero{background:var(--acc);color:var(--on)}
 .hero .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;padding-block:32px 36px}
@@ -300,6 +300,33 @@ footer{padding-block:28px}
         <p class="note">Chaque IA garde sa clé : vous pouvez passer de l'une à l'autre à tout moment. Les clés restent sur cet appareil et ne sont envoyées qu'à l'IA choisie. Si l'IA ne répond pas, la lecture sans IA prend le relais.</p>
       </div>
     </details>
+    <details id="syncBox">
+      <summary>Partage à deux (Madame et Monsieur)</summary>
+      <p class="note">Chacun scanne ses tickets sur son téléphone : tout apparaît chez l'autre en quelques secondes, dans un seul budget du foyer.</p>
+      <label>Mon prénom (affiché sur les tickets que j'ajoute)<input id="syMe" autocomplete="off" placeholder="Ex. Elodie"></label>
+      <div id="syOff">
+        <div class="tools" style="margin:10px 0"><button class="p" id="syShowNew">Créer notre espace commun</button><button id="syShowJoin">Rejoindre avec une invitation</button></div>
+        <div id="syNew" hidden>
+          <p class="note"><b>À faire une seule fois, sur un seul téléphone.</b> 1. Créez un compte gratuit sur <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> (bouton « Continue with GitHub ») puis un projet « nos-frais », région Europe. 2. Dans le menu de gauche « SQL Editor », collez le script ci-dessous et appuyez sur « Run ». 3. Bouton « Connect » en haut du projet (ou Project Settings › API Keys) : copiez l'adresse du projet et la clé « publishable », collez-les ici.</p>
+          <div class="tools" style="margin:8px 0"><button id="sySql">Copier le script</button></div>
+          <div class="row">
+            <label>Adresse du projet<input id="syUrl" autocomplete="off" inputmode="url" placeholder="https://xxxx.supabase.co"></label>
+            <label>Clé publishable<input id="syKey" autocomplete="off" placeholder="sb_publishable_…"></label>
+          </div>
+          <button class="p" id="syCreate">Créer l'espace et y mettre mes dépenses</button>
+        </div>
+        <div id="syJoin" hidden>
+          <label>Invitation reçue (lien ou code)<textarea id="syCode" rows="3" placeholder="Collez ici le lien reçu par SMS ou WhatsApp"></textarea></label>
+          <button class="p" id="syJoinBtn">Rejoindre l'espace commun</button>
+        </div>
+      </div>
+      <div id="syOn" hidden>
+        <p class="note" id="syInfo"></p>
+        <div class="tools" style="margin:8px 0"><button class="p" id="syInvite">Inviter mon conjoint</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
+        <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre conjoint. Il l'ouvre sur son téléphone et appuie sur « Rejoindre ».</p>
+      </div>
+      <p class="note" id="syMsg"></p>
+    </details>
     <details>
       <summary>Sauvegarde</summary>
       <p class="note">Les données sont gardées sur cet appareil. Exportez-les régulièrement, ou pour les transférer sur un autre téléphone.</p>
@@ -370,8 +397,9 @@ let editing=null;
 /* ---------- stockage ---------- */
 const LS="frais-couple-v1";
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){cfg={...DEF,...o.cfg};exps=o.exps||[]}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}if(typeof syQueue==="function")syQueue()}
 async function saveExp(e){
+  if(!e.by&&typeof sy!=="undefined"&&sy.me)e.by=sy.me;
   if(local){const i=exps.findIndex(x=>x.id===e.id);if(i<0)exps.push(e);else exps[i]=e;lsSave();render();return}
   const {id,...body}=e;await db.doc("expenses/"+id).set(body);
 }
@@ -449,7 +477,7 @@ function render(){
   // liste
   const q=$("q").value.trim().toLowerCase(),qc=$("qc").value;
   const lst=me.filter(e=>(!qc||e.cat===qc)&&(!q||(e.label||"").toLowerCase().includes(q))).sort((x,y)=>(y.date||"").localeCompare(x.date||"")||(y.ts||0)-(x.ts||0));
-  $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}"><div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${esc(e.lines.slice(0,4).map(l=>l.n||l.p).join(", "))}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
+  $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}"><div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${esc(e.lines.slice(0,4).map(l=>l.n||l.p).join(", "))}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}">Modifier</button></div></div>`).join("")}</div>`:`<div class="empty">${me.length?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
 }
@@ -736,6 +764,7 @@ function renderPromos(me){
 /* ---------- onglets ---------- */
 const VIEWS=["accueil","depenses","frigo","economies","reglages"];
 function route(){
+  if(window.__syReady&&/^#rejoindre=/.test(location.hash)&&syCheckInvite())return;
   let v=location.hash.slice(1);if(v==="pantrySec")v="frigo";if(!VIEWS.includes(v))v="accueil";
   document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.v!==v);
   document.querySelectorAll("#tabs a").forEach(a=>{a.classList.toggle("on",a.dataset.t===v);a.toggleAttribute("aria-current",a.dataset.t===v)});
@@ -933,9 +962,107 @@ async function ocrScan(f){
   }catch(e){$("scanOut").innerHTML=`<div class="empty">La lecture sur l'appareil n'a pas pu démarrer. Réessayez, ou saisissez la dépense à la main.</div>`}
   finally{ocrProg=null}
 }
+/* ---------- partage à deux (Supabase) ---------- */
+const SYNC_SQL="-- Nos frais : espace commun du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\ncreate table if not exists nf_items(\n  foyer text not null,\n  id text not null,\n  data jsonb,\n  deleted boolean not null default false,\n  updated_at timestamptz not null default clock_timestamp(),\n  primary key(foyer,id)\n);\nalter table nf_items enable row level security;\nrevoke all on nf_items from anon, authenticated;\ncreate or replace function nf_pull(p_foyer text, p_since timestamptz)\nreturns setof nf_items language sql security definer set search_path=public as $$\n  select * from nf_items\n  where foyer=p_foyer and length(p_foyer)>=20 and updated_at>coalesce(p_since,'epoch'::timestamptz)\n  order by updated_at\n$$;\ncreate or replace function nf_push(p_foyer text, p_items jsonb)\nreturns timestamptz language plpgsql security definer set search_path=public as $$\ndeclare it jsonb;\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  for it in select * from jsonb_array_elements(p_items) loop\n    insert into nf_items(foyer,id,data,deleted,updated_at)\n    values(p_foyer,it->>'id',it->'data',coalesce((it->>'deleted')::boolean,false),clock_timestamp())\n    on conflict(foyer,id) do update set data=excluded.data,deleted=excluded.deleted,updated_at=clock_timestamp();\n  end loop;\n  return clock_timestamp();\nend $$;\nrevoke all on function nf_pull(text,timestamptz), nf_push(text,jsonb) from public;\ngrant execute on function nf_pull(text,timestamptz), nf_push(text,jsonb) to anon, authenticated;\n";
+const SYK="frais-sync";
+let sy=(()=>{try{return JSON.parse(localStorage.getItem(SYK)||"{}")}catch(e){return {}}})();
+const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(sy))}catch(e){}};
+const syOn=()=>!!(sy.u&&sy.k&&sy.f);
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+"."+s.length};
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+function syInviteCode(){return b64u(JSON.stringify({u:sy.u,k:sy.k,f:sy.f}))}
+function syInviteLink(){return location.origin+location.pathname+"#rejoindre="+syInviteCode()}
+function syDecode(txt){const m=String(txt).trim().match(/(?:rejoindre=)?([A-Za-z0-9_-]{40,})\s*$/);if(!m)return null;try{const o=JSON.parse(unb64u(m[1]));return o.u&&o.k&&o.f?o:null}catch(e){return null}}
+async function syRpc(fn,body){
+  const h={"Content-Type":"application/json",apikey:sy.k};if(/^eyJ/.test(sy.k))h.Authorization="Bearer "+sy.k;
+  const r=await fetch(sy.u.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body)});
+  if(!r.ok){let t="";try{t=await r.text()}catch(e){}throw new Error(r.status+" "+t.slice(0,200))}
+  return r.json();
+}
+let syBusy=false,syAgain=false,syTimer=null,syLast=null,syErr="";
+function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;return m}
+async function syncNow(){
+  if(!syOn())return;if(syBusy){syAgain=true;return}
+  syBusy=true;
+  try{
+    sy.known=sy.known||{};
+    const loc=syLocalItems(),push=[];
+    for(const [id,d] of Object.entries(loc)){if(id==="__cfg"&&sy.join)continue;const h=hsh(JSON.stringify(d));if(sy.known[id]!==h)push.push({id,data:d,h})}
+    for(const id of Object.keys(sy.known))if(!(id in loc)&&sy.known[id]!=="x")push.push({id,deleted:true,data:null,h:"x"});
+    if(push.length){await syRpc("nf_push",{p_foyer:sy.f,p_items:push.map(({id,data,deleted})=>({id,data,deleted:!!deleted}))});for(const p of push)sy.known[p.id]=p.h;sySave()}
+    const since=sy.since?new Date(new Date(sy.since).getTime()-10000).toISOString():null;
+    const rows=await syRpc("nf_pull",{p_foyer:sy.f,p_since:since});
+    let changed=false;
+    for(const r of rows){
+      if(!sy.since||r.updated_at>sy.since)sy.since=r.updated_at;
+      const h=r.deleted?"x":hsh(JSON.stringify(r.data));
+      if(sy.known[r.id]===h)continue;
+      const cur=r.id==="__cfg"?cfg:exps.find(x=>x.id===r.id);
+      const curH=cur?hsh(JSON.stringify(cur)):"x";
+      if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
+      sy.known[r.id]=h;
+      if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
+      const i=exps.findIndex(x=>x.id===r.id);
+      if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
+      else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
+    }
+    delete sy.join;sySave();
+    if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
+    syLast=new Date();syErr="";
+  }catch(e){syErr=String(e.message||e)}
+  finally{syBusy=false;syPaint();if(syAgain){syAgain=false;setTimeout(syncNow,300)}}
+}
+function syQueue(){if(!syOn())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,1200)}
+function syPaint(){
+  $("syMe").value=sy.me||"";
+  $("syOff").hidden=syOn();$("syOn").hidden=!syOn();
+  const t=syLast?syLast.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
+  $("syInfo").textContent=syOn()?(syErr?"Synchro en attente : pas de connexion au serveur. Vos tickets restent sur ce téléphone et partiront dès que possible.":"Espace commun actif"+(t?` · dernière synchro à ${t}`:"")+"."):"";
+  if(syOn())$("status").textContent=syErr?"⚠️ Partage hors ligne, réessai automatique":(t?`🔄 Partagé · ${t}`:"🔄 Partagé");
+}
+async function syStart(cfgObj,msg){
+  sy={...sy,...cfgObj,known:{},since:null};sySave();syLast=null;
+  $("syMsg").textContent="Connexion…";
+  await syncNow();
+  $("syMsg").textContent=syErr?"La connexion a échoué. Vérifiez l'adresse, la clé et que le script a bien été lancé. ("+syErr+")":msg;
+  if(syErr){sy={me:sy.me};sySave();syPaint()}
+}
+function syInit(){window.__syReady=true;
+  $("syMe").onchange=()=>{sy.me=$("syMe").value.trim();sySave()};
+  $("syShowNew").onclick=()=>{$("syNew").hidden=false;$("syJoin").hidden=true};
+  $("syShowJoin").onclick=()=>{$("syJoin").hidden=false;$("syNew").hidden=true};
+  $("sySql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL);$("syMsg").textContent="Script copié. Collez-le dans SQL Editor puis appuyez sur Run."}catch(e){prompt("Copiez ce script :",SYNC_SQL)}};
+  $("syCreate").onclick=()=>{
+    const u=$("syUrl").value.trim().replace(/\/+$/,""),k=$("syKey").value.trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u)){$("syMsg").textContent="L'adresse doit ressembler à https://xxxx.supabase.co";return}
+    if(k.length<20){$("syMsg").textContent="Collez la clé publishable complète.";return}
+    const a=new Uint8Array(18);crypto.getRandomValues(a);const f=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
+    syStart({u,k,f},"Espace commun créé, vos dépenses y sont. Appuyez sur « Inviter mon conjoint ».");
+  };
+  $("syJoinBtn").onclick=()=>{const o=syDecode($("syCode").value);if(!o){$("syMsg").textContent="Cette invitation n'est pas reconnue. Copiez le lien en entier.";return}syStart({...o,join:true},"Vous avez rejoint l'espace commun : les dépenses du foyer sont maintenant sur ce téléphone.")};
+  $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Nos frais : ouvre ce lien sur ton téléphone puis appuie sur « Rejoindre ».";
+    if(navigator.share){try{await navigator.share({title:"Nos frais",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(txt+"\n"+link);$("syMsg").textContent="Lien d'invitation copié : collez-le dans un SMS ou WhatsApp."}catch(e){prompt("Envoyez ce lien à votre conjoint :",link)}};
+  $("syNow").onclick=()=>{$("syMsg").textContent="";syncNow()};
+  $("syQuit").onclick=()=>{if(!confirm("Quitter l'espace commun ? Les dépenses restent sur ce téléphone mais ne seront plus partagées."))return;sy={me:sy.me};sySave();$("status").textContent="";syPaint()};
+  syCheckInvite();syPaint();
+  if(syOn()){syncNow();setInterval(()=>{if(document.visibilityState==="visible")syncNow()},20000)}
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow()});
+  addEventListener("online",syncNow);
+}
+function syCheckInvite(){
+  const m=location.hash.match(/^#rejoindre=(.+)$/);if(!m)return false;
+  $("syCode").value=location.href;$("syJoin").hidden=false;$("syNew").hidden=true;$("syncBox").open=true;
+  $("syMsg").textContent=syOn()?"Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.":"Invitation reçue. Indiquez votre prénom puis appuyez sur « Rejoindre l'espace commun ».";
+  history.replaceState(null,"",location.pathname+"#reglages");route();
+  setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth"}),100);
+  return true;
+}
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
+syInit();
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

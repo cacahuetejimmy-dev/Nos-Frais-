@@ -9,3 +9,10 @@ Application web (PWA) de suivi des dépenses du foyer : scan des tickets de cais
 Mise en ligne : n'importe quel hébergement statique en HTTPS (Cloudflare Pages, Netlify, GitHub Pages).
 
 Licences : Tesseract.js et tesseract.js-core sous licence Apache 2.0 ; données de langue fra (tessdata_best_int) sous Apache 2.0. `ocr/worker.min.js` est patché (langues passées en objet : `t.data` → `t.code`).
+
+## Partage à deux (synchronisation)
+Les deux téléphones partagent un même budget grâce à une base Supabase gratuite.
+1. Créer un projet sur supabase.com, coller `supabase.sql` dans SQL Editor puis Run.
+2. Dans l'appli : Réglages › Partage à deux › Créer notre espace commun (adresse du projet + clé publishable).
+3. « Inviter mon conjoint » envoie un lien ; l'autre téléphone l'ouvre puis appuie sur « Rejoindre ».
+Le code foyer (dans le lien) est la clé de l'espace : ne le partager qu'avec son conjoint.
