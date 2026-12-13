@@ -297,6 +297,12 @@ footer{padding-block:28px}
         </div>
         <div class="tools"><button class="p" id="iaSave">Enregistrer</button><button id="iaTest">Tester</button><button id="iaDel">Effacer la clé</button></div>
         <p class="note" id="iaMsg"></p>
+        <div class="hyp" style="margin-top:8px">
+          <b>Partager ma clé avec mon conjoint</b>
+          <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="iaShare" style="width:auto;min-height:0"> Envoyer mes clés d'IA à l'autre téléphone par notre espace commun</label>
+          <p class="note">Il n'aura rien à saisir : la clé arrive toute seule sur son téléphone (il doit avoir rejoint l'espace commun). Attention : la clé est alors gardée dans votre base Supabase, et toute personne qui a votre lien d'invitation peut l'utiliser. Décochez pour arrêter le partage.</p>
+          <div class="tools"><button id="iaCopy">Copier ma clé</button></div>
+        </div>
         <p class="note">Chaque IA garde sa clé : vous pouvez passer de l'une à l'autre à tout moment. Les clés restent sur cet appareil et ne sont envoyées qu'à l'IA choisie. Si l'IA ne répond pas, la lecture sans IA prend le relais.</p>
       </div>
     </details>
@@ -337,7 +343,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 17</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 18</p>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -852,7 +858,7 @@ const PROV={
   mistral:{n:"Mistral (français)",m:"mistral-small-latest",help:"https://console.mistral.ai/api-keys",free:"Offre d'essai gratuite selon conditions Mistral"}
 };
 function iaCfg(){try{return JSON.parse(localStorage.getItem("frais-ia")||"{}")}catch(e){return {}}}
-function iaSave(c){try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}}
+function iaSave(c){try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(typeof syQueue==="function")try{syQueue()}catch(e){}}
 function getMode(){return iaCfg().mode||""}
 async function toB64(blob){
   const img=await createImageBitmap(blob).catch(()=>null);
@@ -889,6 +895,7 @@ const ERRMSG={no_key:"Aucune clé n'est enregistrée pour cette IA. Ajoutez-la d
 function setMode(m){const c=iaCfg();c.mode=m;iaSave(c);refreshAI();$("readMode").value=m;if($("onb").open)$("onb").close();if(PROV[m]&&!(c.keys||{})[m]){location.hash="#reglages";setTimeout(()=>$("iaKey").focus(),200)}}
 function refreshAI(){
   const c=iaCfg(),m=c.mode||"local";
+  if($("iaShare"))$("iaShare").checked=!!c.share;if($("readMode")&&c.mode)$("readMode").value=c.mode;
   sample=PROV[m]&&(c.keys||{})[m]?makeSample():null;
   $("iaBox").hidden=!PROV[m];
   if(PROV[m]){$("iaKey").value=(c.keys||{})[m]||"";$("iaModel").value=(c.models||{})[m]||PROV[m].m;$("iaHelp").innerHTML=`${esc(PROV[m].free)}. <a href="${PROV[m].help}" target="_blank" rel="noopener">Obtenir une clé ${esc(PROV[m].n)}</a>`}
@@ -902,6 +909,8 @@ function modeNote(){
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $("readMode").onchange=()=>setMode($("readMode").value);
+$("iaShare").onchange=()=>{const c=iaCfg();c.share=$("iaShare").checked;iaSave(c);$("iaMsg").textContent=c.share?(syOn()?"Partage activé : la clé part vers l'autre téléphone.":"Partage activé. Il fonctionnera dès que l'espace commun sera créé (Réglages › Partage à deux)."):"Partage arrêté.";if(typeof syQueue==="function")syQueue()};
+$("iaCopy").onclick=async()=>{const c=iaCfg(),k=(c.keys||{})[c.mode];if(!k){$("iaMsg").textContent="Aucune clé enregistrée pour cette IA.";return}try{await navigator.clipboard.writeText(k);$("iaMsg").textContent="Clé copiée. Collez-la dans Réglages › Lecture des tickets et IA sur l'autre téléphone."}catch(e){prompt("Copiez la clé :",k)}};
 $("iaSave").onclick=()=>{const c=iaCfg(),m=c.mode;c.keys={...(c.keys||{}),[m]:$("iaKey").value.trim()};c.models={...(c.models||{}),[m]:$("iaModel").value.trim()||PROV[m].m};iaSave(c);refreshAI();$("iaMsg").textContent="Enregistré."};
 $("iaTest").onclick=async()=>{$("iaSave").click();$("iaMsg").textContent="Test en cours…";try{const t=await callAI("Réponds seulement : OK");$("iaMsg").textContent=/ok/i.test(t)?"Ça marche ! L'IA répond.":"L'IA répond : "+t.slice(0,80)}catch(e){$("iaMsg").textContent=ERRMSG[e.code]||("Erreur : "+(e.message||e.code))}};
 $("iaDel").onclick=()=>{const c=iaCfg();if(c.keys)delete c.keys[c.mode];iaSave(c);refreshAI();$("iaMsg").textContent="Clé effacée de cet appareil."};
@@ -991,7 +1000,7 @@ async function syRpc(fn,body){
   return r.json();
 }
 let syBusy=false,syAgain=false,syTimer=null,syLast=null,syErr="";
-function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;return m}
+function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;const ia=iaCfg();if(ia.share&&Object.values(ia.keys||{}).some(Boolean))m.__ia={keys:ia.keys,models:ia.models||{},mode:ia.mode};return m}
 async function syncNow(){
   if(!syOn())return;if(syBusy){syAgain=true;return}
   syBusy=true;
@@ -1013,6 +1022,7 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
+      if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&!keys[k]){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de votre conjoint : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
