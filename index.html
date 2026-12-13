@@ -160,12 +160,15 @@ footer{padding-block:28px}
 #splash .road{position:absolute;left:0;right:0;bottom:0;height:250px;background:#2b2366}
 #splash .road:before{content:"";position:absolute;left:0;right:0;top:118px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 68px);opacity:.8;animation:spDash .4s linear infinite}
 @keyframes spDash{to{background-position:-68px 0}}
-#splash .cart{position:absolute;bottom:112px;left:-150px;width:140px;animation:spDrive .8s cubic-bezier(.3,.75,.3,1) forwards;z-index:2}
-@keyframes spDrive{0%{left:-150px}100%{left:calc(50% - 70px)}}
-#splash .whl{transform-origin:center;transform-box:fill-box;animation:spSpin .35s linear 13}
-@keyframes spSpin{to{transform:rotate(360deg)}}
-#splash .it{position:absolute;font-size:28px;top:0;left:50%;opacity:0;z-index:1;animation:spFall .4s cubic-bezier(.5,0,.9,.5) forwards}
-@keyframes spFall{0%{top:calc(100% - 400px);opacity:1;transform:rotate(-25deg) scale(.8)}100%{top:var(--y);opacity:1;transform:rotate(var(--r)) scale(1)}}
+#splash .car{position:absolute;bottom:100px;left:-260px;width:210px;height:137px;z-index:2;animation:spDrive .9s cubic-bezier(.3,.75,.3,1) forwards,spLeave .55s cubic-bezier(.5,0,.8,.4) 4.2s forwards}
+#splash .car svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes spDrive{0%{left:-260px}100%{left:calc(50% - 105px)}}@keyframes spLeave{from{left:calc(50% - 105px)}to{left:110%}}
+#splash .whl{transform-origin:center;transform-box:fill-box;animation:spSpin .35s linear infinite}
+#splash .car .hatch{transform-origin:27px 15px;transform:rotate(105deg);animation:spClose .5s cubic-bezier(.5,0,.4,1.3) 3.7s forwards}
+@keyframes spClose{to{transform:rotate(0)}}
+#splash .its{position:absolute;left:0;top:0;width:100%;height:100%}
+#splash .it{position:absolute;font-size:19px;top:-340px;opacity:0;animation:spFall .45s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes spFall{0%{top:-340px;opacity:1;transform:rotate(-25deg) scale(.8)}100%{top:var(--y);opacity:1;transform:rotate(var(--r)) scale(1)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .assist{display:flex;gap:12px;align-items:flex-start;margin:20px 0 8px}
 .assist .av{flex:0 0 44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #5b4bdb44}
@@ -245,8 +248,26 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
     <div class="shop"><div class="sg" style="background:#0050aa;color:#fff100;"><img src="https://www.google.com/s2/favicons?domain=lidl.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">LIDL</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#e2001a;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=intermarche.com&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">INTERMARCHÉ</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop ph"><div class="sg" style="background:#fff;color:#16a34a;font-size:36px;">✚</div><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#004e9e;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=carrefour.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">CARREFOUR</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#f39200;color:#fff;">MASTER<br>POULET</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#f5ebdc;color:#d62300;"><img src="https://www.google.com/s2/favicons?domain=burgerking.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">BURGER<br>KING</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#da291c;color:#ffc72c;"><img src="https://www.google.com/s2/favicons?domain=mcdonalds.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">McDONALD'S</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#0070c0;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=e.leclerc&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">E.LECLERC</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
   </div></div>
   <div class="road"></div>
-  <div class="items"><span class="it" style="margin-left:-36px;--y:calc(100% - 236px);--r:-12deg;animation-delay:0.45s">🍌</span><span class="it" style="margin-left:-10px;--y:calc(100% - 240px);--r:8deg;animation-delay:0.88s">🥚</span><span class="it" style="margin-left:16px;--y:calc(100% - 236px);--r:-6deg;animation-delay:1.32s">💊</span><span class="it" style="margin-left:-24px;--y:calc(100% - 226px);--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="margin-left:4px;--y:calc(100% - 224px);--r:-10deg;animation-delay:2.19s">🍗</span><span class="it" style="margin-left:28px;--y:calc(100% - 228px);--r:6deg;animation-delay:2.62s">🍔</span><span class="it" style="margin-left:-14px;--y:calc(100% - 214px);--r:-4deg;animation-delay:3.05s">🍟</span><span class="it" style="margin-left:12px;--y:calc(100% - 212px);--r:12deg;animation-delay:3.49s">🧀</span></div>
-  <svg class="cart" viewBox="0 0 140 112"><path d="M6 14h20l14 60h70l16-44H34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30h84l-14 38H46z" fill="#ffffff2e"/><circle class="whl" cx="52" cy="96" r="11" fill="#fff" stroke="#2b2366" stroke-width="4" stroke-dasharray="6 4"/><circle class="whl" cx="104" cy="96" r="11" fill="#fff" stroke="#2b2366" stroke-width="4" stroke-dasharray="6 4"/></svg>
+  <div class="car" aria-hidden="true">
+    <svg class="cb" viewBox="0 0 200 130"><path d="M14 20h48v60H14z" fill="#3b3456"/></svg>
+    <div class="its"><span class="it" style="left:20px;--y:30px;--r:-12deg;animation-delay:.55s">🍌</span><span class="it" style="left:38px;--y:31px;--r:8deg;animation-delay:.95s">🥚</span><span class="it" style="left:28px;--y:26px;--r:-6deg;animation-delay:1.35s">💊</span><span class="it" style="left:42px;--y:24px;--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="left:18px;--y:24px;--r:-10deg;animation-delay:2.15s">🍗</span><span class="it" style="left:32px;--y:22px;--r:6deg;animation-delay:2.55s">🥖</span><span class="it" style="left:22px;--y:21px;--r:-4deg;animation-delay:2.95s">🧀</span><span class="it" style="left:41px;--y:21px;--r:12deg;animation-delay:3.3s">🥛</span></div>
+    <svg class="cf" viewBox="0 0 200 130">
+      <ellipse cx="100" cy="114" rx="94" ry="7" fill="#0003"/>
+      <path fill-rule="evenodd" fill="#f8f9fb" d="M12 60 L13 24 Q14 14 25 14 L118 13 Q127 13 132 20 L148 44 L180 50 Q192 53 193 66 L194 92 Q194 100 186 100 L18 100 Q10 100 10 92 Z M20 46 L20 26 Q21 21 27 21 L58 21 L58 46 Z"/>
+      <path d="M20 46 L20 26 Q21 21 27 21 L58 21 L58 46 Z" fill="#9fb3d1" fill-opacity=".22" stroke="#25282e" stroke-width="2.5"/>
+      <path d="M21 25 L40 22 L22 38 Z" fill="#fff" opacity=".25"/>
+      <path d="M58 19h10v28H58z" fill="#25282e"/><path d="M60 24l4 -3M60 30l4 -3M60 36l4 -3" stroke="#f8f9fb" stroke-width="1.6"/>
+      <path d="M70 21 L116 21 Q124 21 128 27 L142 46 L70 46 Z" fill="#33404f"/><path d="M74 23 L96 23 L78 41 L74 41 Z" fill="#fff" opacity=".18"/>
+      <path d="M102 48 L102 84 M138 48 L140 84" stroke="#d3d7de" stroke-width="1.5"/><rect x="88" y="54" width="9" height="3" rx="1.5" fill="#c5cad2"/><rect x="124" y="54" width="9" height="3" rx="1.5" fill="#c5cad2"/>
+      <path d="M140 44 l9 -2 l2 6 l-8 2 z" fill="#25282e"/>
+      <path d="M176 53 L191 58 L190 65 L175 60 Z" fill="#ffe7a0"/><path d="M180 72 h14 v7 h-14z" fill="#25282e" opacity=".75"/>
+      <path d="M10 80 L194 80 L194 92 Q194 100 186 100 L18 100 Q10 100 10 92 Z" fill="#25282e"/>
+      <circle cx="46" cy="98" r="24" fill="#25282e"/><circle cx="154" cy="98" r="24" fill="#25282e"/>
+      <g class="whl"><circle cx="46" cy="98" r="18" fill="#17191d"/><circle cx="46" cy="98" r="10" fill="#cfd4db"/><path d="M46 88v20M36 98h20M39 91l14 14M53 91l-14 14" stroke="#8b929c" stroke-width="2"/></g>
+      <g class="whl"><circle cx="154" cy="98" r="18" fill="#17191d"/><circle cx="154" cy="98" r="10" fill="#cfd4db"/><path d="M154 88v20M144 98h20M147 91l14 14M161 91l-14 14" stroke="#8b929c" stroke-width="2"/></g>
+      <g class="hatch"><path d="M26 14 Q15 15 14 25 L12 60 L11 80 L19 80 L20 60 L21 27 Q22 21 28 20 Z" fill="#f1f3f6" stroke="#cfd3da" stroke-width="1"/><path d="M15 28 L19 28 L18 46 L14 46 Z" fill="#33404f"/><path d="M11 52 h6 v12 h-6z" fill="#e2403a"/></g>
+    </svg>
+  </div>
 </div>
 <header class="w">
   <div>
@@ -523,7 +544,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 43</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 44</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
