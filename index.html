@@ -343,7 +343,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 18</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 19</p>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -675,7 +675,7 @@ const onPhoto=async ev=>{
       lines:r.lignes.map(l=>({p:String(l.produit||l.generique||"Article"),n:String(l.generique||l.produit||""),q:num(l.quantite)||1,t:Math.round(num(l.prix)*100),cat:CATS.some(c=>c[0]===l.categorie)?l.categorie:"autres",d:+l.conservation>0?Math.round(+l.conservation):null,k:l.type?String(l.type):null}))};
     renderDraft();
   }catch(e){
-    if(e&&["network","rate_limited","upstream_error","bad_key","no_key","invalid_json"].includes(e.code)){await ocrScan(f);$("scanOut").insertAdjacentHTML("afterbegin",`<p class="note warn">${ERRMSG[e.code]||"L'IA ne répond pas."} Le ticket a été lu sans IA.</p>`);return}
+    if(e&&["network","rate_limited","upstream_error","bad_key","no_key","invalid_json"].includes(e.code)){await ocrScan(f);$("scanOut").insertAdjacentHTML("afterbegin",`<p class="note warn">${ERRMSG[e.code]||"L'IA ne répond pas."}${e.message?" (Détail : "+esc(String(e.message).slice(0,160))+")":""} Le ticket a été lu sans IA.</p>`);return}
     const m={...ERRMSG,cancelled:"Lecture arrêtée.",not_granted:"La lecture automatique a été refusée. Vous pouvez saisir la dépense à la main ci-dessous.",rate_limited:"Trop de demandes pour le moment, réessayez dans quelques minutes.",image_rejected:"Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG, bien cadrée.",invalid_json:"Le ticket n'a pas pu être lu correctement. Réessayez avec une photo plus nette.",not_receipt:"Cette image ne ressemble pas à un ticket de caisse."};
     $("scanOut").innerHTML=`<div class="empty">${m[e&&e.code]||"La lecture a échoué. Réessayez avec une photo plus nette et bien éclairée."}</div>`;
   }finally{$("scanStop").hidden=true}
@@ -912,7 +912,7 @@ $("readMode").onchange=()=>setMode($("readMode").value);
 $("iaShare").onchange=()=>{const c=iaCfg();c.share=$("iaShare").checked;iaSave(c);$("iaMsg").textContent=c.share?(syOn()?"Partage activé : la clé part vers l'autre téléphone.":"Partage activé. Il fonctionnera dès que l'espace commun sera créé (Réglages › Partage à deux)."):"Partage arrêté.";if(typeof syQueue==="function")syQueue()};
 $("iaCopy").onclick=async()=>{const c=iaCfg(),k=(c.keys||{})[c.mode];if(!k){$("iaMsg").textContent="Aucune clé enregistrée pour cette IA.";return}try{await navigator.clipboard.writeText(k);$("iaMsg").textContent="Clé copiée. Collez-la dans Réglages › Lecture des tickets et IA sur l'autre téléphone."}catch(e){prompt("Copiez la clé :",k)}};
 $("iaSave").onclick=()=>{const c=iaCfg(),m=c.mode;c.keys={...(c.keys||{}),[m]:$("iaKey").value.trim()};c.models={...(c.models||{}),[m]:$("iaModel").value.trim()||PROV[m].m};iaSave(c);refreshAI();$("iaMsg").textContent="Enregistré."};
-$("iaTest").onclick=async()=>{$("iaSave").click();$("iaMsg").textContent="Test en cours…";try{const t=await callAI("Réponds seulement : OK");$("iaMsg").textContent=/ok/i.test(t)?"Ça marche ! L'IA répond.":"L'IA répond : "+t.slice(0,80)}catch(e){$("iaMsg").textContent=ERRMSG[e.code]||("Erreur : "+(e.message||e.code))}};
+$("iaTest").onclick=async()=>{$("iaSave").click();$("iaMsg").textContent="Test en cours…";try{const t=await callAI("Réponds seulement : OK");$("iaMsg").textContent=/ok/i.test(t)?"Ça marche ! L'IA répond.":"L'IA répond : "+t.slice(0,80)}catch(e){$("iaMsg").textContent=(ERRMSG[e.code]||"Erreur.")+(e.message?" Détail : "+String(e.message).slice(0,200):"")}};
 $("iaDel").onclick=()=>{const c=iaCfg();if(c.keys)delete c.keys[c.mode];iaSave(c);refreshAI();$("iaMsg").textContent="Clé effacée de cet appareil."};
 $("readMode").value=getMode()||"local";
 /* export / import */
@@ -1022,7 +1022,7 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
-      if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&!keys[k]){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de votre conjoint : la lecture des tickets par l'IA est prête."}}}continue}
+      if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de votre conjoint : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
