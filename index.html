@@ -203,6 +203,11 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .tkG{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
 .tkG header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.tkG header b{font-size:16px}.tkG header button{padding:6px 14px;border-radius:18px;font-size:14px}
 .tkL{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.tkL:first-of-type{border-top:0}.tkL small{grid-column:1;color:var(--mute);font-size:13px}.tkL .n{font-weight:600;white-space:nowrap}.tkL.neg .n{color:var(--reco)}
+.qb{color:var(--acc);font-weight:800}
+.qs{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden}.qs button{border:0!important;border-radius:0!important;padding:6px 10px!important;min-width:32px;font-weight:700}
+.catF{margin:14px 0 4px;font-size:15px;display:flex;justify-content:space-between;color:var(--ink)}.catF span{color:var(--mute);font-weight:400;font-size:13px}
+.catI{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.catI small{color:var(--mute);font-size:13px;grid-column:1}.catI button{grid-row:1/3;grid-column:2;width:40px;height:40px;border-radius:50%;padding:0;font-size:22px;font-weight:700}.catI button.on{background:var(--recosoft);border-color:var(--reco);color:var(--reco)}
+.occR{background:var(--soft);border-radius:14px;padding:12px;margin:10px 0}.occR .catI{border-top-color:#0001}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 </style>
@@ -334,6 +339,17 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
     <h3>Vos produits habituels</h3>
     <p class="note">Touchez un produit quand il est fini : je l'ajoute à la liste.</p>
     <div id="shopHabits" class="chips"></div>
+    <h3>Je prévois un repas</h3>
+    <p class="note">Choisissez l'occasion et le nombre de personnes : je vous propose vos produits habituels pour ce repas, avec les quantités.</p>
+    <div class="chips" id="occ"><button data-occ="bbq">🔥 Barbecue</button><button data-occ="apero">🥂 Apéro</button><button data-occ="famille">🍝 Repas de famille</button><button data-occ="brunch">🥐 Brunch</button><button data-occ="raclette">🧀 Raclette</button></div>
+    <label class="shopGrp" style="margin-top:10px">Nombre de personnes <input id="occN" type="number" min="1" max="40" value="6" style="width:80px!important;height:40px;flex:0 0 80px"></label>
+    <div id="occOut"></div>
+    <details id="catBox" style="margin-top:16px"><summary>📦 Tous nos produits (catalogue)</summary>
+      <p class="note">Tout ce que vous avez déjà acheté, rangé par rayon, avec le dernier prix et le magasin le moins cher. Touchez + pour l'ajouter à la liste.</p>
+      <input id="catQ" type="search" placeholder="Chercher : steak, yaourt, couches…" aria-label="Chercher un produit">
+      <div id="catList"></div>
+      <div class="tools" style="margin:12px 0"><button id="catExport">📤 Exporter tous nos produits</button></div>
+    </details>
   </section>
   <section id="pantrySec">
     <h2>Frigo : produits frais</h2>
@@ -480,7 +496,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 38</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 39</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -687,7 +703,7 @@ function render(){
    const L=Object.values(tk),d=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dd=Math.abs(new Date(A.date)-new Date(B.date))/864e5,diff=Math.abs(A.amt-B.amt),near=(A.city&&A.city===B.city)||(placeKey(A.place)&&placeKey(A.place)===placeKey(B.place));if((dd===0&&diff<=1)||(dd<=1&&near&&diff<=Math.max(A.amt,B.amt)*.05))d.push([A,B])}
    $("dupWarn").innerHTML=d.length?`<div class="hyp" style="border-left-color:var(--red);background:var(--redsoft)">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   $("list").innerHTML=lst.length?`<div class="xl">${lst.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}" data-tk="${esc(e.id)}" role="button" tabindex="0" aria-label="Voir le détail : ${esc(e.label)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}" hidden>Modifier</button><span class="chev" aria-hidden="true">›</span></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
-  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop()}catch(e){}if(typeof routesLater==="function")routesLater();
+  renderSearchCard(q);renderWeek();if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc()}catch(e){}if(typeof routesLater==="function")routesLater();
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -1675,10 +1691,10 @@ function shopItems(){
   for(const h of cand){const sv=shop[h.k];
     if(sv&&(sv.st==="no"||(sv.st==="have"&&sv.until>=td)))continue;
     if(sv&&sv.st==="list"&&sv.ts&&isoD(new Date(sv.ts))<=h.last&&!sv.ck)continue; // déjà racheté
-    out.push({k:h.k,n:h.n,auto:true,h,ck:!!(sv&&sv.ck&&sv.st==="list")})}
+    out.push({k:h.k,n:h.n,auto:true,h,ck:!!(sv&&sv.ck&&sv.st==="list"),q:(sv&&sv.st==="list"&&sv.q)||1})}
   for(const [k,v] of Object.entries(shop)){if(v.st!=="list"||out.some(o=>o.k===k))continue;const h=byK[k];
     if(h&&v.ts&&isoD(new Date(v.ts))<h.last&&!v.ck)continue; // acheté depuis l'ajout
-    out.push({k,n:v.n,auto:false,h,ck:!!v.ck})}
+    out.push({k,n:v.n,auto:false,h,ck:!!v.ck,q:v.q||1})}
   return out.sort((a,b)=>(a.ck-b.ck)||((b.h?b.h.due:9)-(a.h?a.h.due:9)));
 }
 function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,by:myName()||"",ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();try{renderAssist()}catch(e){}routesLater()}
@@ -1687,7 +1703,7 @@ function why(h){if(!h)return "Ajouté à la main";if(!h.iv)return `Acheté le ${
 function renderShop(){
   if(!$("shopList"))return;
   const L=shopItems(),byStore=$("shopByStore").checked;
-  const row=o=>{const best=o.h&&o.h.stores[0];return `<div class="si${o.ck?" ck":""}"><input type="checkbox" data-sck="${esc(o.k)}"${o.ck?" checked":""} aria-label="Acheté : ${esc(o.n)}"><div><span class="nm">${productIcon(o.n,o.h&&o.h.cat)}${esc(o.n)}</span><small>${esc(why(o.h))}${best&&o.h.stores.length>1?` · moins cher chez ${esc(best[0])} (${eur(best[1])})`:best?` · ${esc(best[0])} ${eur(best[1])}`:""}</small></div><div class="act">${o.ck?"":`<button data-shave="${esc(o.k)}" title="Il m'en reste">J'en ai</button>`}<button data-sdel="${esc(o.k)}" aria-label="Retirer ${esc(o.n)}">✕</button></div></div>`};
+  const row=o=>{const best=o.h&&o.h.stores[0];return `<div class="si${o.ck?" ck":""}"><input type="checkbox" data-sck="${esc(o.k)}"${o.ck?" checked":""} aria-label="Acheté : ${esc(o.n)}"><div><span class="nm">${productIcon(o.n,o.h&&o.h.cat)}${esc(o.n)}${o.q>1?` <b class="qb">×${o.q}</b>`:""}</span><small>${esc(why(o.h))}${best&&o.h.stores.length>1?` · moins cher chez ${esc(best[0])} (${eur(best[1])})`:best?` · ${esc(best[0])} ${eur(best[1])}`:""}</small></div><div class="act">${o.ck?"":`<span class="qs"><button data-sq="${esc(o.k)}|-1" aria-label="Moins">−</button><button data-sq="${esc(o.k)}|1" aria-label="Plus">+</button></span><button data-shave="${esc(o.k)}" title="Il m'en reste">J'en ai</button>`}<button data-sdel="${esc(o.k)}" aria-label="Retirer ${esc(o.n)}">✕</button></div></div>`};
   let html="";
   if(!L.length)html=`<div class="empty">Rien à acheter pour l'instant d'après vos habitudes. Ajoutez ce qui manque ci-dessus.</div>`;
   else if(byStore){const g={};for(const o of L){const s=o.h&&o.h.stores[0]?o.h.stores[0][0]:"Où vous voulez";(g[s]=g[s]||[]).push(o)}
@@ -1704,7 +1720,7 @@ function renderShop(){
 function shopText(){
   const L=shopItems().filter(o=>!o.ck),g={};
   for(const o of L){const s=$("shopByStore").checked&&o.h&&o.h.stores[0]?o.h.stores[0][0]:"";(g[s]=g[s]||[]).push(o)}
-  return `🛒 Liste de courses du ${fmtD(new Date())}\n`+Object.entries(g).map(([s,l])=>(s?`\n${s}\n`:"\n")+l.map(o=>"☐ "+o.n).join("\n")).join("\n");
+  return `🛒 Liste de courses du ${fmtD(new Date())}\n`+Object.entries(g).map(([s,l])=>(s?`\n${s}\n`:"\n")+l.map(o=>"☐ "+o.n+(o.q>1?" ×"+o.q:"")).join("\n")).join("\n");
 }
 document.addEventListener("click",ev=>{
   const t=ev.target.closest("[data-shave],[data-sdel],[data-sfin]");if(!t)return;
@@ -1721,6 +1737,72 @@ $("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=
 $("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
 $("shopCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Liste copiée."}catch(e){prompt("Copiez la liste :",shopText())}};
 $("fabShop").onclick=()=>{fabClose();location.hash="#frigo"};
+
+/* ---------- catalogue de tous nos produits et repas prévus ---------- */
+const FAMS=[
+ ["bebe","🍼 Bébé",/couche|lingette|bébé|bebe|biberon|nestl|blédina|bledina|guigoz|coupelle|petit pot|\d+ ?mois|ptit brass|\bssa\b/],
+ ["boisson","🧃 Boissons",/\beau\b|eaux|cristaline|jus|soda|coca|limonade|sirop|champomy|boisson|café|cafe|thé|the |vin|bière|biere|champagne|cidre/],
+ ["viande","🥩 Viandes et volailles",/steak|boeuf|bœuf|veau|agneau|viande|entrec|bavette|côte|cote de|porc|sauté|haché|hache|merguez|chipo|brochette|poulet|dinde|volaille|canard|nugget|pilon|aiguillette|escalope|cordon/],
+ ["poisson","🐟 Poissons",/saumon|poisson|cabillaud|colin|thon|crevette|sushi|surimi|moule|sardine|maquereau/],
+ ["charcut","🥓 Charcuterie",/jambon|lardon|bacon|saucisson|chorizo|charcut|saucisse|knack|pâté|terrine|rillette|rosette/],
+ ["cremerie","🧀 Crèmerie et fromages",/yaourt|yogourt|skyr|fromage|petit suisse|crème|creme|beurre|lait\b|lait |kéfir|emmental|comté|mozzarella|camembert|chèvre|raclette|parmesan|feta|burrata|oeuf|œuf|danette|liégeois/],
+ ["legume","🥦 Légumes",/tomate|carotte|salade|sucrine|laitue|mâche|épinard|epinard|roquette|chou|brocoli|courgette|haricot|poireau|légume|legume|poivron|concombre|aubergine|potiron|champignon|avocat|oignon|ail\b|pomme de terre|patate/],
+ ["fruit","🍎 Fruits",/banane|fraise|framboise|myrtille|cerise|raisin|orange|clémentine|clementine|mandarine|citron|pamplemousse|poire|melon|pastèque|mangue|ananas|kiwi|pêche|abricot|prune|figue|pomme(?! de terre)|fruit/],
+ ["pain","🥖 Boulangerie",/pain|baguette|brioche|croissant|viennois|chausson|madeleine|gâteau|gateau|pâtisserie/],
+ ["surgele","🧊 Surgelés",/surgel|glace|congel/],
+ ["epicerie","🥫 Épicerie",/pâtes|pates|spaghetti|riz|semoule|couscous|quinoa|lentille|conserve|sauce|purée|puree|ketchup|moutarde|mayonnaise|huile|vinaigre|épice|epice|sel\b|sucre|farine|chips|biscuit|cookie|cracker|céréale|cereale|chocolat|bonbon|confiture|miel|tuc|apéritif|aperitif|flakes|granola|barre/],
+ ["hygiene","🧴 Hygiène",/shampo|gel douche|savon|dentifrice|brosse|déodorant|deodorant|coton|rasoir|hygiène|hygiene|papier toilette|mouchoir/],
+ ["entretien","🧽 Entretien",/lessive|vaisselle|éponge|eponge|nettoyant|javel|poubelle|essuie|sopalin|pastille|entretien/],
+];
+function famOf(n,cat){const t=" "+String(n||"").toLowerCase()+" ";for(const f of FAMS)if(f[2].test(t))return f[0];return cat==="hygiene"?"hygiene":cat==="enfants"?"bebe":"autre"}
+const famName=k=>(FAMS.find(f=>f[0]===k)||["","📦 Autres"])[1];
+function catalog(){return shopHabits().map(h=>({...h,fam:famOf(h.n,h.cat)}))}
+function renderCatalog(){
+  if(!$("catList")||!$("catBox").open)return;
+  const q=$("catQ").value.trim().toLowerCase(),C=catalog().filter(h=>!q||h.n.toLowerCase().includes(q)),inL=new Set(shopItems().filter(o=>!o.ck).map(o=>o.k));
+  const g={};for(const h of C)(g[h.fam]=g[h.fam]||[]).push(h);
+  const order=["viande","poisson","charcut","cremerie","legume","fruit","pain","boisson","surgele","epicerie","bebe","hygiene","entretien","autre"];
+  $("catList").innerHTML=order.filter(k=>g[k]).map(k=>`<div class="catF"><b>${famName(k)}</b><span>${g[k].length} produit${g[k].length>1?"s":""}</span></div>${g[k].sort((a,b)=>b.cnt-a.cnt).map(h=>`<div class="catI"><span>${productIcon(h.n,h.cat)}${esc(h.n)}</span><small>${h.cnt} achat${h.cnt>1?"s":""} · dernier le ${fmtD(dOf(h.last))}${h.stores[0]?` · ${esc(h.stores[0][0])} ${eur(h.stores[0][1])}`:""}</small><button data-cadd="${esc(h.k)}" class="${inL.has(h.k)?"on":""}" aria-label="Ajouter ${esc(h.n)} à la liste">${inL.has(h.k)?"✓":"+"}</button></div>`).join("")}`).join("")||'<div class="empty">Aucun produit ne correspond.</div>';
+}
+const OCC={
+ bbq:{n:"barbecue",f:[["viande",/merguez|chipo|saucisse|brochette|steak|haché|hache|côte|cote|poulet|aiguillette|travers|ribs/,0.6],["pain",/pain|baguette/,0.34],["legume",/tomate|salade|sucrine|poivron|courgette|maïs|mais/,0.3],["epicerie",/chips|ketchup|moutarde|mayonnaise|sauce/,0.25],["boisson",/soda|coca|jus|eau|bière|biere|limonade/,0.5],["fruit",/melon|pastèque|pasteque|fraise|pêche|peche/,0.25]]},
+ apero:{n:"apéro",f:[["epicerie",/chips|tuc|cracker|croustillant|cacahu|olive|biscuit|apéritif|aperitif/,0.5],["charcut",/saucisson|chorizo|jambon|rosette/,0.25],["cremerie",/fromage|emmental|comté|feta|mozzarella/,0.2],["legume",/tomate cerise|carotte|concombre|radis/,0.2],["boisson",/soda|jus|champomy|eau|bière|vin/,0.5]]},
+ famille:{n:"repas de famille",f:[["viande",/poulet|rôti|roti|boeuf|bœuf|porc|sauté|steak/,0.5],["legume",/pomme de terre|carotte|haricot|courgette|salade/,0.3],["epicerie",/pâtes|pates|riz|semoule|sauce/,0.25],["pain",/pain|baguette/,0.25],["cremerie",/fromage|yaourt|crème|creme/,0.25],["boisson",/eau|jus|soda/,0.4]]},
+ brunch:{n:"brunch",f:[["pain",/pain|baguette|brioche|croissant|viennois/,0.6],["cremerie",/oeuf|œuf|yaourt|beurre|lait|fromage/,0.4],["fruit",/banane|orange|fraise|pomme|kiwi/,0.4],["charcut",/jambon|bacon/,0.25],["boisson",/jus|café|cafe|thé|lait/,0.4],["epicerie",/confiture|miel|granola|céréale|cereale/,0.2]]},
+ raclette:{n:"raclette",f:[["cremerie",/raclette|fromage/,0.6],["charcut",/jambon|saucisson|rosette|bacon|lardon|charcut/,0.6],["legume",/pomme de terre|patate|salade|cornichon/,0.5],["boisson",/vin|jus|eau|soda/,0.4]]},
+};
+let occCur=null;
+function renderOcc(){
+  const el=$("occOut");if(!el)return;if(!occCur){el.innerHTML="";return}
+  const o=OCC[occCur],n=Math.max(1,+$("occN").value||4),C=catalog(),inL=new Set(shopItems().filter(x=>!x.ck).map(x=>x.k)),picks=[];
+  for(const [fam,re,per] of o.f){const c=C.filter(h=>h.fam===fam&&re.test(" "+h.n.toLowerCase()+" ")).sort((a,b)=>b.cnt-a.cnt).slice(0,3);for(const h of c)if(!picks.some(p=>p.k===h.k))picks.push({...h,q:Math.max(1,Math.ceil(n*per/Math.max(1,c.length)))})}
+  document.querySelectorAll("#occ button").forEach(b=>b.classList.toggle("on",b.dataset.occ===occCur));
+  if(!picks.length){el.innerHTML=`<div class="empty">Je n'ai pas encore assez d'achats pour un ${o.n}. Ajoutez vos produits à la main ci-dessus.</div>`;return}
+  el.innerHTML=`<div class="occR"><div class="assist" style="margin:0 0 6px"><span class="av">✦</span><div class="bub">Pour un ${o.n} à ${n}, voici ce que vous prenez d'habitude, avec des quantités. Pensez à vérifier ce que vous avez déjà (par exemple des steaks au congélateur).</div></div>
+   ${picks.map(h=>`<div class="catI"><span>${productIcon(h.n,h.cat)}${esc(h.n)} <b class="qb">×${h.q}</b></span><small>${h.stores[0]?`${esc(h.stores[0][0])} ${eur(h.stores[0][1])} l'unité · ≈ ${eur(h.stores[0][1]*h.q)}`:""}</small><button data-cadd="${esc(h.k)}" data-cq="${h.q}" class="${inL.has(h.k)?"on":""}" aria-label="Ajouter">${inL.has(h.k)?"✓":"+"}</button></div>`).join("")}
+   <div class="tools" style="margin-top:10px"><button class="p" id="occAll">Tout ajouter à la liste</button></div>
+   <p class="note" style="margin:6px 0 0">Budget estimé : ${eur(picks.reduce((s,h)=>s+(h.stores[0]?h.stores[0][1]*h.q:0),0))}.</p></div>`;
+  $("occAll").onclick=()=>{for(const h of picks){const sv=shop[h.k];shop[h.k]={...(sv||{}),n:h.n,st:"list",ck:false,q:Math.max(h.q,(sv&&sv.st==="list"&&sv.q)||0),by:myName()||"",ts:Date.now()}}shopStore();if(typeof syQueue==="function")syQueue(true);snd("done");toast(`🛒 ${picks.length} produits ajoutés pour le ${o.n}`);renderShop();renderOcc();routesLater()};
+}
+document.addEventListener("click",ev=>{
+  const oc=ev.target.closest("[data-occ]");if(oc){occCur=occCur===oc.dataset.occ?null:oc.dataset.occ;renderOcc();return}
+  const ca=ev.target.closest("[data-cadd]");if(ca){const k=ca.dataset.cadd,h=catalog().find(x=>x.k===k),sv=shop[k],inl=shopItems().some(o=>o.k===k&&!o.ck);
+    if(inl&&!ca.dataset.cq){shopSet(k,{n:h?h.n:k,st:"have",until:isoD(new Date(Date.now()+7*DAY)),ck:false});snd("del");toast(`${esc(h?h.n:k)} retiré de la liste`)}
+    else{const q=+ca.dataset.cq||((sv&&sv.st==="list"&&sv.q)||1);shopSet(k,{n:h?h.n:k,st:"list",ck:false,q});snd("add");toast(`🛒 ${esc(h?h.n:k)}${q>1?" ×"+q:""} ajouté à la liste`)}
+    renderCatalog();renderOcc();return}
+  const sq=ev.target.closest("[data-sq]");if(sq){const [k,d]=sq.dataset.sq.split("|"),o=shopItems().find(x=>x.k===k);const q=Math.max(1,((o&&o.q)||1)+(+d));shopSet(k,{n:o?o.n:k,st:"list",ck:false,q});snd(+d>0?"add":"check");return}
+});
+$("occN").oninput=()=>renderOcc();
+$("catQ").oninput=()=>renderCatalog();
+$("catBox").addEventListener("toggle",renderCatalog);
+$("catExport").onclick=async()=>{
+  const C=catalog(),rows=[["Rayon","Produit","Nombre d'achats","Dernier achat","Magasin le moins cher","Prix unitaire (€)","Fréquence (jours)"]];
+  for(const h of C.sort((a,b)=>famName(a.fam).localeCompare(famName(b.fam))||b.cnt-a.cnt))rows.push([famName(h.fam).replace(/^\S+\s/,""),h.n,h.cnt,h.last,h.stores[0]?h.stores[0][0]:"",h.stores[0]?(h.stores[0][1]/100).toFixed(2).replace(".",","):"",h.iv||""]);
+  const csv="\ufeff"+rows.map(r=>r.map(v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(";")).join("\n");
+  const f=new File([csv],`nos-produits-${today()}.csv`,{type:"text/csv"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Tous nos produits"});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`Fichier ${f.name} téléchargé (${C.length} produits)`);
+};
 
 /* ---------- trajets réels : géocodage et itinéraires (Géoplateforme IGN) ---------- */
 let routeCache={};
