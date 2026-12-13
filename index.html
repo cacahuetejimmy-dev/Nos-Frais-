@@ -337,7 +337,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 13</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 14</p>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -1194,7 +1194,7 @@ async function onImportSheet(f){
           exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:t.addr||"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
         }n++}
       lsSave();render();impPlan=null;box.innerHTML=`<p class="note">✅ ${n} tickets ajoutés. Retrouvez-les mois par mois avec les flèches ‹ › en haut.</p>`};
-  }catch(e){const m=String(e&&e.message||e);box.innerHTML=`<div class="empty">${m==="numbers"?"C'est un fichier Numbers : ouvrez-le puis Fichier › Exporter vers › CSV, et importez ce CSV.":m==="xls"?"C'est un ancien format Excel (.xls) : enregistrez-le en .xlsx ou en .csv.":m==="old"?"Ce navigateur est trop ancien pour lire les fichiers Excel : utilisez le fichier .csv.":"Ce fichier n'a pas pu être lu ("+esc(f.name)+", "+esc(m.slice(0,80))+"). Envoyez-moi ce message."}</div>`;console.error(e)}
+  }catch(e){const m=String(e&&e.message||e);box.innerHTML=`<div class="empty">${m==="numbers"?"C'est un fichier Numbers : ouvrez-le puis Fichier › Exporter vers › CSV, et importez ce CSV.":m==="xls"?"C'est un ancien format Excel (.xls) : enregistrez-le en .xlsx ou en .csv.":m==="old"?"Ce navigateur est trop ancien pour lire les fichiers Excel : utilisez le fichier .csv.":/I\/O|NotReadable/i.test(m+(e&&e.name))?grabErr({name:f.name})+" Sinon, ouvrez le fichier avec TextEdit, copiez tout et collez-le dans « Ou collez le tableau ».":"Ce fichier n'a pas pu être lu ("+esc(f.name)+", "+esc(m.slice(0,80))+"). Envoyez-moi ce message."}</div>`;console.error(e)}
 }
 /* Safari : lire le fichier AVANT de vider le champ, sinon « The I/O read operation failed » */
 async function grabFile(inp){const f=inp.files&&inp.files[0];if(!f)return null;try{const buf=await f.arrayBuffer();return new File([buf],f.name,{type:f.type})}catch(e){return {error:e,name:f.name}}finally{inp.value=""}}
@@ -1204,7 +1204,7 @@ local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
 syInit();
 $("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.error){$("xlsOut").innerHTML=`<div class="empty">${grabErr(f)}</div>`;return}onImportSheet(f)};
-{const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(f)onImportSheet(f)};
+{const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(!f)return;f.arrayBuffer().then(b=>onImportSheet(new File([b],f.name,{type:f.type}))).catch(()=>{$("xlsOut").innerHTML=`<div class="empty">${grabErr({name:f.name})}</div>`})};
 $("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol==="https:"){let hadCtl=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
