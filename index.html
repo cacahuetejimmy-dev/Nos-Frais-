@@ -70,7 +70,7 @@ h3{font-size:18px;margin:0 0 10px}
 @media(max-width:600px){.dl thead{display:none}.dl tr{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;grid-template-areas:"a a a" "q p x" "c c c";gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.dl td{border:0;padding:0;width:auto!important}.dl td:nth-child(1){grid-area:a}.dl td:nth-child(2){grid-area:q}.dl td:nth-child(3){grid-area:p}.dl td:nth-child(4){grid-area:c}.dl td:nth-child(5){grid-area:x}}
 .logo{flex:none;position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-weight:700;font-size:15px;overflow:hidden;vertical-align:middle}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}.logo.s{width:24px;height:24px;border-radius:6px;font-size:12px;margin-inline-end:6px}.xrow{display:flex;gap:10px;align-items:flex-start}
 .xr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.xr small{display:block;color:var(--mute);font-size:13px}.xr>div:first-child{flex:1 1 0}.xa{flex:none;display:grid;justify-items:end;gap:6px;text-align:end;white-space:nowrap}.xa button{min-height:36px;padding:0 10px;font-size:14px;border-width:1.5px}.xr.settle b{font-style:italic;color:var(--mute)}
-.onb{max-width:min(520px,94vw)}.onb p{margin:8px 0 16px}.opt{display:grid;gap:4px;width:100%;text-align:start;padding:14px 16px;margin-bottom:10px;border:2px solid var(--line);background:var(--card);height:auto;font-weight:400}.opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}.opt:hover,.opt:focus-visible{border-color:var(--acc)}
+.onb{max-width:min(520px,94vw)}.lnkOpt{border-color:var(--acc)!important;background:var(--soft)!important}#lnkVid{width:100%;max-height:50vh;border-radius:14px;background:#000;margin-top:10px;object-fit:cover}.onb p{margin:8px 0 16px}.opt{display:grid;gap:4px;width:100%;text-align:start;padding:14px 16px;margin-bottom:10px;border:2px solid var(--line);background:var(--card);height:auto;font-weight:400}.opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}.opt:hover,.opt:focus-visible{border-color:var(--acc)}
 .warn{color:var(--red);font-weight:600}.best{color:var(--acc);font-weight:600}
 .pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pi .act button{min-height:38px}.pi small{color:var(--mute)}.late{color:var(--red);font-weight:600}
 .rem{margin-top:16px;padding:14px 16px;border:2px solid var(--red);background:var(--redsoft);border-radius:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -486,7 +486,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
           <label>Modèle (laisser par défaut)<input id="iaModel" autocomplete="off"></label>
         </div>
         <div class="tools"><button class="p" id="iaSave">Enregistrer</button><button id="iaTest">Tester</button><button id="iaDel">Effacer la clé</button></div>
-        <div class="tools" style="margin-top:8px"><button class="p" id="iaQr">📱 Afficher le QR de ma clé</button></div>
+        <div class="tools" style="margin-top:8px"><button class="p" id="iaQr">📱 Afficher le QR de ma clé</button><button data-lnk="1">📲 J'ai reçu un lien ou un QR</button></div>
         <p class="note">L'autre téléphone scanne ce code avec son appareil photo : l'appli s'ouvre et la clé s'installe toute seule.</p>
         <p class="note" id="iaMsg"></p>
         <div class="hyp" style="margin-top:8px">
@@ -503,7 +503,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <p class="note">Chacun scanne ses tickets sur son téléphone : tout apparaît chez l'autre en quelques secondes, dans un seul budget du foyer.</p>
       <label>Mon prénom (affiché sur les tickets que j'ajoute)<input id="syMe" autocomplete="off" placeholder="Ex. Elodie"></label>
       <div id="syOff">
-        <div class="tools" style="margin:10px 0"><button class="p" id="syShowNew">Créer notre espace commun</button><button id="syShowJoin">Rejoindre avec une invitation</button></div>
+        <div class="tools" style="margin:10px 0"><button class="p" id="syShowNew">Créer notre espace commun</button><button id="syShowJoin">Rejoindre avec une invitation</button><button data-lnk="1">📷 Scanner le QR de l'invitation</button></div>
         <div id="syNew" hidden>
           <p class="note"><b>À faire une seule fois, sur un seul téléphone.</b> 1. Créez un compte gratuit sur <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> (bouton « Continue with GitHub ») puis un projet « nos-frais », région Europe. 2. Dans le menu de gauche « SQL Editor », collez le script ci-dessous et appuyez sur « Run ». 3. Bouton « Connect » en haut du projet (ou Project Settings › API Keys) : copiez l'adresse du projet et la clé « publishable », collez-les ici.</p>
           <div class="tools" style="margin:8px 0"><button id="sySql">Copier le script</button></div>
@@ -535,7 +535,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 50</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 51</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -565,11 +565,21 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 
 <dialog id="onb" class="onb">
   <h2>Bienvenue</h2>
-  <p>Comment voulez-vous lire vos tickets de caisse ? Vous pourrez changer à tout moment dans Réglages.</p>
+  <button class="opt lnkOpt" data-lnk="1"><b>📲 J'ai un lien ou un QR code de ma partenaire</b><span>Pour retrouver ici vos dépenses communes et l'IA déjà installées sur l'autre téléphone.</span></button>
+  <p>Sinon, comment voulez-vous lire vos tickets de caisse ? Vous pourrez changer à tout moment dans Réglages.</p>
   <button class="opt" data-mode="gemini"><b>Avec Gemini, gratuit (recommandé)</b><span>Le plus précis sans payer : il suffit d'un compte Google pour créer une clé gratuite. Je vous guide.</span></button>
   <button class="opt" data-mode="claude"><b>J'ai déjà une IA (Claude, ChatGPT, Mistral)</b><span>Collez votre clé dans Réglages et choisissez votre IA.</span></button>
   <button class="opt" data-mode="local"><b>Sans IA, sur mon appareil</b><span>Aucun compte : le texte du ticket est lu sur votre téléphone. Moins précis, à vérifier.</span></button>
   <button class="opt" data-mode="manual"><b>À la main</b><span>Vous tapez l'enseigne et le montant, sans photo.</span></button>
+</dialog>
+<dialog id="lnkDlg" class="sheet" aria-labelledby="lnkT">
+  <h2 id="lnkT" style="margin:0 0 6px">Relier ce téléphone</h2>
+  <p class="note">Scannez le QR code affiché sur l'autre téléphone, ou collez le lien reçu (invitation à l'espace commun ou clé d'IA).</p>
+  <div class="tools"><button class="p" id="lnkScan">📷 Scanner le QR code</button><button id="lnkPaste">📋 Coller le lien</button></div>
+  <div id="lnkCam" hidden><video id="lnkVid" playsinline muted autoplay></video><p class="note" style="text-align:center">Visez le QR code de l'autre téléphone…</p></div>
+  <textarea id="lnkTxt" rows="3" placeholder="…ou collez le lien ici" style="margin-top:10px"></textarea>
+  <p class="note" id="lnkMsg" style="color:var(--red)"></p>
+  <div class="tools"><button class="p" id="lnkGo">Valider</button><button id="lnkClose">Fermer</button></div>
 </dialog>
 <dialog id="tkDlg" class="sheet" aria-labelledby="tkT"><div id="tkBody"></div><div class="tools" style="margin-top:16px"><button class="p" id="tkClose">Fermer</button></div></dialog>
 <dialog id="dlg">
@@ -1392,7 +1402,7 @@ function syInit(){window.__syReady=true;
 function syCheckInvite(){
   const m=location.hash.match(/^#rejoindre=(.+)$/);if(!m)return false;
   $("syCode").value=location.href;$("syJoin").hidden=false;$("syNew").hidden=true;$("syncBox").open=true;
-  $("syMsg").textContent=syOn()?"Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.":"Invitation reçue. Indiquez votre prénom puis appuyez sur « Rejoindre l'espace commun ».";
+  $("syMsg").textContent=syOn()?"Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.":"Invitation reçue. Indiquez votre prénom puis appuyez sur « Rejoindre l'espace commun »."+(typeof iosSafari==="function"&&iosSafari()?" "+PINNOTE:"");
   history.replaceState(null,"",location.pathname+"#reglages");route();
   setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth"}),100);
   return true;
@@ -1652,9 +1662,44 @@ function iaCheckLink(){
   const c=iaCfg();c.keys={...(c.keys||{}),[o.m]:o.k};c.models={...(c.models||{}),[o.m]:o.mo||PROV[o.m].m};c.mode=o.m;iaSave(c);refreshAI();
   const ob=document.querySelector(".onb,#onb");if(ob&&!ob.hidden&&ob.close)try{ob.close()}catch(e){}
   toast(`Clé ${esc(PROV[o.m].n)} installée : la lecture des tickets par l'IA est prête.`);
-  $("iaMsg").textContent=`Clé ${PROV[o.m].n} installée depuis le QR code.`;
+  $("iaMsg").textContent=`Clé ${PROV[o.m].n} installée depuis le QR code.`+(iosSafari()?" "+PINNOTE:"");
 }
 addEventListener("hashchange",iaCheckLink);
+/* ---------- relier ce téléphone : coller un lien ou scanner un QR (utile pour l'appli épinglée sur iPhone) ---------- */
+const isStandalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const iosSafari=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!isStandalone();
+const PINNOTE="Sur iPhone, l'appli épinglée sur l'écran d'accueil ne voit pas ce qui a été fait dans Safari. Si vous l'utilisez épinglée, ouvrez-la puis touchez « J'ai un lien ou un QR code » et scannez de nouveau.";
+let lnkStream=null,lnkRaf=0;
+function lnkStop(){cancelAnimationFrame(lnkRaf);if(lnkStream){lnkStream.getTracks().forEach(t=>t.stop());lnkStream=null}$("lnkCam").hidden=true}
+function lnkOpen(){$("lnkMsg").textContent="";$("lnkTxt").value="";const o=$("onb");if(o.open)o.close();$("lnkDlg").showModal()}
+function applyLink(t){
+  t=String(t||"").trim();const m=t.match(/#(cle|rejoindre)=([A-Za-z0-9_-]+)/);let h=null;
+  if(m)h="#"+m[1]+"="+m[2];else if(syDecode(t))h="#rejoindre="+t.match(/([A-Za-z0-9_-]{40,})\s*$/)[1];
+  if(!h){$("lnkMsg").textContent="Ce lien n'est pas reconnu. Copiez-le en entier, ou scannez le QR code.";return false}
+  lnkStop();$("lnkDlg").close();if(location.hash===h)location.hash="#reglages";setTimeout(()=>{location.hash=h},30);snd("done");return true;
+}
+async function loadJsQR(){if(window.jsQR)return window.jsQR;await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="jsqr.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});return window.jsQR}
+$("lnkScan").onclick=async()=>{
+  $("lnkMsg").textContent="";
+  try{lnkStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){$("lnkMsg").textContent="Je n'ai pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou collez le lien.";return}
+  const v=$("lnkVid");v.srcObject=lnkStream;$("lnkCam").hidden=false;try{await v.play()}catch(e){}
+  let det=null;try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]})}catch(e){}
+  let jq=null;if(!det)try{jq=await loadJsQR()}catch(e){$("lnkMsg").textContent="Le lecteur de QR code n'a pas pu se charger. Collez le lien à la place.";lnkStop();return}
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  const step=async()=>{if(!lnkStream)return;
+    if(v.videoWidth){try{
+      if(det){const r=await det.detect(v);if(r[0]&&applyLink(r[0].rawValue))return}
+      else{const k=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),r=jq(d.data,c.width,c.height,{inversionAttempts:"dontInvert"});if(r&&r.data&&applyLink(r.data))return}
+    }catch(e){}}
+    lnkRaf=requestAnimationFrame(step)};
+  step();
+};
+$("lnkPaste").onclick=async()=>{try{const t=await navigator.clipboard.readText();$("lnkTxt").value=t;applyLink(t)}catch(e){$("lnkMsg").textContent="Appuyez longuement dans la case ci-dessous puis « Coller ».";$("lnkTxt").focus()}};
+$("lnkGo").onclick=()=>applyLink($("lnkTxt").value);
+$("lnkClose").onclick=()=>{lnkStop();$("lnkDlg").close()};
+$("lnkDlg").addEventListener("close",lnkStop);
+document.addEventListener("click",ev=>{if(ev.target.closest("[data-lnk]"))lnkOpen()});
+
 
 /* ---------- ton d'assistant personnel ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
