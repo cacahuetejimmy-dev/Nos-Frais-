@@ -163,7 +163,7 @@ footer{padding-block:28px}
       <label>Ville<input id="fv" list="cities" placeholder="Houilles…" autocomplete="off"></label>
       <label>Nb d'articles<input id="fn" type="number" min="0" step="1" inputmode="numeric"></label>
       <label>Montant (€)<input id="fa" required inputmode="decimal" placeholder="0,00"></label>
-      <label>Date<input id="fd" type="date" required></label>
+      <label>Date du ticket ou de l'achat<input id="fd" type="date" required></label>
       <label>Catégorie<select id="fc"></select></label>
       <label hidden>Payé par<select id="fp"></select></label>
       <label hidden>Répartition<select id="fs"></select></label>
@@ -337,7 +337,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 16</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 17</p>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -509,12 +509,12 @@ function modeUI(){
 }
 
 /* ---------- actions ---------- */
-$("fd").value=today();
 $("addf").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const amount=parseEur($("fa").value);if(!(amount>0)){$("addmsg").textContent="Le montant doit être un nombre positif.";return}
+  if(!$("fd").value){$("addmsg").textContent="Indiquez la date du ticket ou de l'achat.";$("fd").focus();return}
   const split=$("fs").value;
-  const e={id:newId(),label:$("fl").value.trim(),amount,date:$("fd").value||today(),cat:$("fc").value,place:$("fw").value.trim(),city:$("fv").value.trim(),items:+$("fn").value||0,payer:$("fp").value,pctA:pctFor(split),kind:"expense",ts:Date.now()};
+  const e={id:newId(),label:$("fl").value.trim(),amount,date:$("fd").value,cat:$("fc").value,place:$("fw").value.trim(),city:$("fv").value.trim(),items:+$("fn").value||0,payer:$("fp").value,pctA:pctFor(split),kind:"expense",ts:Date.now()};
   try{await saveExp(e);$("addmsg").textContent=`Ajouté : ${e.label}, ${eur(amount)}.`;$("fl").value="";$("fa").value="";$("fn").value="";$("fl").focus();
     const d=new Date(e.date+"T12:00");if(mkey(d)!==mkey(cur)){cur=new Date(d.getFullYear(),d.getMonth(),1);render()}}
   catch(err){$("addmsg").textContent=errTxt(err)}
@@ -654,7 +654,7 @@ let sample=null,draft=null,scanCtl=null;
 const CATLIST=CATS.map(c=>`${c[0]} = ${c[1]}`).join("; ");
 const PROMPT=`Tu lis la photo d'un ticket de caisse français. Réponds uniquement avec un objet JSON de cette forme :
 {"enseigne":"E.Leclerc","ville":"Houilles","adresse":"12 bd Jean Jaurès","heure":"13:32","cagnotte":0.37,"date":"2026-07-06","total":26.56,"lignes":[{"produit":"LAIT DEMI ECR 1L","generique":"lait demi-écrémé 1 L","quantite":2,"prix":1.78,"categorie":"courses","conservation":7,"type":"produit laitier"}]}
-Règles : "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". Si le nom de l'enseigne n'est pas imprimé, mets "enseigne":"" (ne mets jamais un mot du ticket comme Total, TVA, Carte ou Ticket de vente). "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
+Règles : "date" est la date imprimée sur le ticket (jamais la date du jour) ; si elle est illisible ou absente, mettre "". "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". Si le nom de l'enseigne n'est pas imprimé, mets "enseigne":"" (ne mets jamais un mot du ticket comme Total, TVA, Carte ou Ticket de vente). "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
 
 const onPhoto=async ev=>{
   const f=await grabFile(ev.target);if(!f)return;if(f.error){alert("La photo n'a pas pu être lue. Réessayez.");return}
@@ -665,7 +665,7 @@ const onPhoto=async ev=>{
     const r=await sample.json(PROMPT,{images:[f],signal:scanCtl.signal});
     if(!r||r.erreur||!Array.isArray(r.lignes))throw{code:"not_receipt"};
     const badSt=/^(total|tva|carte|cb|ticket|ticket de vente|caisse|magasin|inconnu|n\/?a)$/i;
-    draft={place:badSt.test(String(r.enseigne||"").trim())?storeFromAddr(r.adresse):String(r.enseigne||"")||storeFromAddr(r.adresse),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:today(),read:Math.round(num(r.total)*100),
+    draft={place:badSt.test(String(r.enseigne||"").trim())?storeFromAddr(r.adresse):String(r.enseigne||"")||storeFromAddr(r.adresse),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:"",read:Math.round(num(r.total)*100),
       lines:r.lignes.map(l=>({p:String(l.produit||l.generique||"Article"),n:String(l.generique||l.produit||""),q:num(l.quantite)||1,t:Math.round(num(l.prix)*100),cat:CATS.some(c=>c[0]===l.categorie)?l.categorie:"autres",d:+l.conservation>0?Math.round(+l.conservation):null,k:l.type?String(l.type):null}))};
     renderDraft();
   }catch(e){
@@ -680,7 +680,7 @@ const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc
 function renderDraft(){
   const d=draft;
   $("scanOut").innerHTML=`<div class="draft">
-  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" list="places" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" list="cities"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date<input type="date" data-h="date" value="${esc(d.date)}"></label>
+  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" list="places" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" list="cities"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
   <label hidden>Payé par<select id="dp"><option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option></select></label>
   <label hidden>Répartition<select id="ds">${$("fs").innerHTML}</select></label></div>
   <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix"></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`).join("")}</tbody></table></div>
@@ -707,13 +707,14 @@ $("scanOut").addEventListener("click",async ev=>{
   let groups=Object.entries(g).map(([cat,ls])=>({cat,ls,amt:ls.reduce((s,l)=>s+l.t,0)}));
   const neg=groups.filter(x=>x.amt<=0);groups=groups.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);
   if(!groups.length){$("dtot").innerHTML='<span class="warn">Le total doit être positif.</span>';return}
+  if(!/^\d{4}-\d\d-\d\d$/.test(d.date||"")){$("dtot").innerHTML='<span class="warn">Indiquez la date du ticket avant d\'enregistrer.</span>';const di=$("dDate");if(di){di.focus();di.scrollIntoView({block:"center"})}return}
   for(const x of neg){groups[0].ls.push(...x.ls);groups[0].amt+=x.amt}
   ev.target.disabled=true;
   try{
     if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};try{await saveCfg()}catch(e){}}}
-    for(const x of groups)await saveExp({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date||today(),cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()});
+    for(const x of groups)await saveExp({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()});
     $("scanOut").innerHTML=`<div class="empty">Ticket enregistré : ${esc(d.place)}, ${eur(groups.reduce((s,x)=>s+x.amt,0))}, réparti en ${groups.length} catégorie${groups.length>1?"s":""}.</div>`;draft=null;
-    const dd=new Date((d.date||today())+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
+    const dd=new Date(d.date+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
   }catch(err){ev.target.disabled=false;$("dtot").textContent=errTxt(err)}
 });
 
@@ -932,12 +933,12 @@ function parseReceipt(txt){
   const head=L.slice(0,6).join(" ").toLowerCase();
   const st=STORES.find(s=>head.includes(s[0]))||STORES.find(s=>s[0].length>4&&new RegExp("\\b"+s[0].replace(".","\\.")+"\\b").test(low));
   let place=st?st[1]:"";
-  let city="",addr="",date=today(),time="",total=0,cb=0;
+  let city="",addr="",date="",time="",total=0,cb=0;
   for(const l of L){
     const pc=l.match(/(?:^|[^\d])(?:FR-?)?\d{5}\s*([A-ZÀ-Ÿa-zà-ÿ][A-ZÀ-Ÿa-zà-ÿ' -]+)/);if(pc&&!city){const w=pc[1].trim().split(/\s+/);city=(/^(le|la|les|saint|st|sainte|ste|l')$/i.test(w[0])&&w[1]?w[0]+" "+w[1]:w[0]).toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase())}
     if(!addr&&/\d+.*\b(rue|bd|boulevard|avenue|av\.?|place|chemin|route|all[eé]e|quai)\b/i.test(l))addr=l;
-    const dm=l.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})\b/);if(dm&&date===today()){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=`${y}-${dm[2]}-${dm[1]}`}
-    const dn=l.toLowerCase().match(/\b(\d{1,2})\s+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec)[a-zéû]*\.?\s+(\d{4})\b/);if(dn&&date===today()){const M={janv:1,févr:2,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,août:8,aout:8,sept:9,oct:10,nov:11,déc:12,dec:12}[dn[2]];date=`${dn[3]}-${String(M).padStart(2,"0")}-${dn[1].padStart(2,"0")}`}
+    const dm=l.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})\b/);if(dm&&!date){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=`${y}-${dm[2]}-${dm[1]}`}
+    const dn=l.toLowerCase().match(/\b(\d{1,2})\s+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec)[a-zéû]*\.?\s+(\d{4})\b/);if(dn&&!date){const M={janv:1,févr:2,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,août:8,aout:8,sept:9,oct:10,nov:11,déc:12,dec:12}[dn[2]];date=`${dn[3]}-${String(M).padStart(2,"0")}-${dn[1].padStart(2,"0")}`}
     const tm=l.match(/\b([01]\d|2[0-3])[:h]([0-5]\d)\b/);if(tm&&!time)time=tm[1]+":"+tm[2];
     const am=l.match(/(-?\d+[,.]\d{2})\s*(€|eur)?(\s+[A-Z]{1,2}){0,2}$/i);
     if(/^(total|net [aà] payer|[aà] payer|montant d[uû])/i.test(l)&&am&&!total)total=Math.round(num(am[1])*100);
