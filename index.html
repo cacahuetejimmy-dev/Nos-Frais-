@@ -332,6 +332,9 @@ footer{padding-block:28px}
       <p class="note">Les données sont gardées sur cet appareil. Exportez-les régulièrement, ou pour les transférer sur un autre téléphone.</p>
       <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp" accept="application/json,.json"><span>Importer une sauvegarde</span></label></div>
       <p class="note" id="impMsg"></p>
+      <p class="note" style="margin-top:14px"><b>Dépenses des mois précédents</b> : importez un tableau Excel (.xlsx) ou CSV avec au moins Date, Enseigne et Montant. Avec une feuille de détail (une ligne par article), chaque article est classé. Les tickets déjà présents sont ignorés.</p>
+      <div class="tools"><label class="filebtn alt"><input type="file" id="xls" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span>Importer un fichier Excel ou CSV</span></label></div>
+      <div id="xlsOut"></div>
     </details>
     <details>
       <summary>Budgets mensuels par catégorie</summary>
@@ -1059,10 +1062,132 @@ function syCheckInvite(){
   setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth"}),100);
   return true;
 }
+/* ---------- import Excel / CSV (mois précédents) ---------- */
+async function unzipEntries(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};const td=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    out[name]=async()=>{const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true),st=off+30+lnl+lxl,data=u8.slice(st,st+csz);
+      if(meth===0)return td.decode(data);
+      const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(ds).text()};
+  }
+  return out;
+}
+const xmlDoc=s=>new DOMParser().parseFromString(s,"application/xml");
+const colIdx=r=>{const m=r.match(/^[A-Z]+/)[0];let n=0;for(const c of m)n=n*26+c.charCodeAt(0)-64;return n-1};
+async function readXlsx(buf){
+  const z=await unzipEntries(buf);const ss=[];
+  if(z["xl/sharedStrings.xml"]){const d=xmlDoc(await z["xl/sharedStrings.xml"]());for(const si of d.getElementsByTagName("si"))ss.push([...si.getElementsByTagName("t")].map(t=>t.textContent).join(""))}
+  const wb=xmlDoc(await z["xl/workbook.xml"]()),rel=xmlDoc(await z["xl/_rels/workbook.xml.rels"]()),rm={};
+  for(const r of rel.getElementsByTagName("Relationship"))rm[r.getAttribute("Id")]=r.getAttribute("Target");
+  const sheets=[];
+  for(const s of wb.getElementsByTagName("sheet")){
+    const rid=s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    let t=rm[rid]||"";t=t.startsWith("/")?t.slice(1):"xl/"+t.replace(/^\.\//,"");if(!z[t])continue;
+    const d=xmlDoc(await z[t]()),rows=[];
+    for(const row of d.getElementsByTagName("row")){const a=[];
+      for(const c of row.getElementsByTagName("c")){const ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];let val;
+        if(ty==="s")val=ss[+v?.textContent]??"";else if(ty==="inlineStr")val=[...c.getElementsByTagName("t")].map(t=>t.textContent).join("");else if(ty==="str"||ty==="e")val=v?v.textContent:"";else if(ty==="b")val=v?.textContent==="1";else val=v?Number(v.textContent):"";
+        a[colIdx(c.getAttribute("r"))]=val}
+      rows.push(a)}
+    sheets.push({name:s.getAttribute("name"),rows});
+  }
+  return sheets;
+}
+function readCsv(txt){
+  const first=txt.split(/\r?\n/)[0]||"",sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":(first.includes("\t")?"\t":",");
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(f);f=""}else if(c==="\n"){row.push(f.replace(/\r$/,""));rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return [{name:"CSV",rows}];
+}
+const nrm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const IMP_COLS={nart:/nombre.*article|nbarticle|^articles$|nblignes|^lignes$/,date:/^date/,place:/enseigne|magasin|commerce|marchand/,city:/^(lieu|ville|localite|commune)/,art:/article|produit|libelle|designation/,qty:/^(qte|quantite|qty|nb$)/,unit:/prixunit|^pu$|unitaire/,amt:/^(montant|total|prix|ttc|depense)/,fine:/^(souscategorie|categorie|cat$|rayon|famille)/,pole:/pole|typedepense|^type$/,tick:/^(ticket|nticket|numeroticket|idticket|passage|idpassage)/};
+function mapHeader(rows){
+  let best=null;
+  for(let i=0;i<Math.min(rows.length,15);i++){const r=rows[i]||[],m={};let sc=0;
+    r.forEach((h,j)=>{const k=nrm(h);if(!k)return;for(const [f,re] of Object.entries(IMP_COLS))if(m[f]===undefined&&re.test(k)){if(f==="amt"&&/unit/.test(k))continue;m[f]=j;sc++;break}});
+    if(m.date!==undefined&&m.amt!==undefined&&(!best||sc>best.sc))best={i,m,sc}}
+  return best;
+}
+function impDate(v){
+  if(typeof v==="number"&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
+  const s=String(v??"").trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)return `${m[3].length===2?"20"+m[3]:m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+  return "";
+}
+const impNum=v=>typeof v==="number"?v:parseFloat(String(v??"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}\b)/g,"").replace(",","."));
+function impCat(...txt){
+  const t=nrm(txt.filter(Boolean).join(" "));
+  if(/bebe|enfant|couche|puericult|lait1er|lait2e|infantil/.test(t))return "enfants";
+  if(/resto|restaura|horsdomicile|snack|fastfood|mcdo|burger|cafe/.test(t)&&!/cafemoulu|capsule/.test(t))return "restaurants";
+  if(/carbur|essence|gazole|diesel|sp95|sp98|station|auto|peage|parking|totalenergies/.test(t))return "transport";
+  if(/pharma|sante|medic|parapharm/.test(t))return "sante";
+  if(/hygien|entretien|lessive|savon|shampo|dentifr|papiertoilette|menage/.test(t))return "hygiene";
+  if(/brico|maison|equip|deco|meuble|jardin|outil|vaisselle|textile|vevor|action/.test(t))return "maison";
+  if(/loisir|jouet|livre|cinema|sortie/.test(t))return "loisirs";
+  if(/aliment|course|boisson|eau|jus|fruit|legume|viande|poisson|cremerie|epicerie|frais|surgel|boulang|lidl|leclerc|carrefour|auchan|superu|intermarche|monoprix|naturalia|franprix/.test(t))return "courses";
+  return "autres";
+}
+const placeKey=s=>{const t=nrm(s).replace(/^e(?=leclerc)/,"");return t.slice(0,6)};
+function buildImport(sheets){
+  const tickets=new Map(),fromHist=[];let detailRows=0,histSheet=null;
+  for(const sh of sheets){const h=mapHeader(sh.rows);if(!h)continue;const m=h.m,isDetail=m.art!==undefined;
+    for(const r of sh.rows.slice(h.i+1)){if(!r)continue;const date=impDate(r[m.date]);const amt=impNum(r[m.amt]);if(!date||!isFinite(amt)||amt===0&&!isDetail)continue;
+      const place=String(r[m.place]??"").trim(),city=String(r[m.city]??"").trim();
+      if(/^(total|moyenne)\b/i.test(place)||/^(total|moyenne)\b/i.test(String(r[m.date])))continue;
+      if(isDetail){detailRows++;
+        const key=(m.tick!==undefined&&r[m.tick]!==undefined&&r[m.tick]!=="")?"t:"+r[m.tick]:`${date}|${nrm(place)}|${nrm(city)}`;
+        if(!tickets.has(key))tickets.set(key,{date,place,city,lines:[]});
+        const q=impNum(r[m.qty]);const name=String(r[m.art]??"Article").trim();
+        tickets.get(key).lines.push({p:name,n:name,q:isFinite(q)&&q>0?q:1,t:Math.round(amt*100),u:isFinite(impNum(r[m.unit]))?impNum(r[m.unit]):undefined,cat:impCat(r[m.fine],r[m.pole],name,place),d:null,k:null});
+      }else{histSheet=sh.name;fromHist.push({date,place,city,amount:Math.round(amt*100),n:+impNum(r[m.nart])||0})}
+    }}
+  const list=[...tickets.values()].map(t=>({...t,amount:t.lines.reduce((s,l)=>s+l.t,0)}));
+  // tickets de l'historique sans détail
+  for(const h of fromHist){if(!list.some(t=>t.date===h.date&&placeKey(t.place)===placeKey(h.place)&&Math.abs(t.amount-h.amount)<=Math.max(10,h.amount*.02)))list.push({date:h.date,place:h.place,city:h.city,amount:h.amount,nItems:h.n,lines:[]})}
+  // doublons avec l'appli
+  const ex=new Map();for(const e of exps){if(e.kind==="settle")continue;const k=e.ticket||e.id;const o=ex.get(k)||{date:e.date,place:e.place||"",amount:0};o.amount+=e.amount;ex.set(k,o)}
+  const exl=[...ex.values()];
+  for(const t of list){const i=exl.findIndex(o=>o.date===t.date&&placeKey(o.place)&&placeKey(o.place)===placeKey(t.place)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.02));t.dup=i>=0;if(i>=0)exl.splice(i,1)}
+  list.sort((a,b)=>a.date.localeCompare(b.date));
+  return {list,detailRows,histSheet};
+}
+let impPlan=null;
+async function onImportSheet(f){
+  const box=$("xlsOut");box.innerHTML=`<div class="empty">Lecture du fichier…</div>`;
+  try{
+    const sheets=/\.csv$/i.test(f.name)||f.type==="text/csv"?readCsv(await f.text()):await readXlsx(await f.arrayBuffer());
+    const p=buildImport(sheets);impPlan=p;
+    const add=p.list.filter(t=>!t.dup),dup=p.list.filter(t=>t.dup);
+    if(!p.list.length){box.innerHTML=`<div class="empty">Aucun ticket trouvé. Il faut au moins des colonnes Date, Enseigne et Montant (ou Total).</div>`;return}
+    const byM={};for(const t of add){const k=t.date.slice(0,7);byM[k]=byM[k]||{n:0,a:0};byM[k].n++;byM[k].a+=t.amount}
+    box.innerHTML=`<p><b>${p.list.length} tickets trouvés</b>${p.detailRows?` (${p.detailRows} lignes d'articles)`:""}. ${add.length} à ajouter pour ${eur(add.reduce((s,t)=>s+t.amount,0))}${dup.length?`, ${dup.length} déjà dans l'appli (ignorés)`:""}.</p>
+      <div class="xl">${Object.entries(byM).map(([k,v])=>`<div class="xr"><div><b>${esc(new Date(k+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><small>${v.n} ticket${v.n>1?"s":""}</small></div><div class="xa"><b>${eur(v.a)}</b></div></div>`).join("")}</div>
+      ${dup.length?`<p class="note">Déjà présents : ${dup.map(t=>esc(t.place+" "+t.date.split("-").reverse().join("/"))).join(", ")}.</p>`:""}
+      <div class="tools" style="margin-top:10px"><button class="p" id="xlsGo" ${add.length?"":"disabled"}>Ajouter ces ${add.length} tickets</button><button id="xlsNo">Annuler</button></div>`;
+    $("xlsNo").onclick=()=>{impPlan=null;box.innerHTML=""};
+    $("xlsGo").onclick=()=>{let n=0;
+      for(const t of add){const tid=newId(),groups={};
+        if(t.lines.length){for(const l of t.lines){(groups[l.cat]=groups[l.cat]||[]).push(l)}}
+        else groups[impCat(t.place)]=[];
+        for(const [cat,ls] of Object.entries(groups)){
+          const amt=ls.length?ls.reduce((s,l)=>s+l.t,0):t.amount;
+          exps.push({id:newId(),label:`${t.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:amt,date:t.date,cat,place:t.place,city:t.city,addr:"",time:"",cashback:0,items:ls.length?ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0):(t.nItems||0),payer:"a",pctA:50,kind:"expense",ticket:tid,lines:ls,imported:true,by:(typeof sy!=="undefined"&&sy.me)||undefined,ts:Date.now()});
+        }n++}
+      lsSave();render();impPlan=null;box.innerHTML=`<p class="note">✅ ${n} tickets ajoutés. Retrouvez-les mois par mois avec les flèches ‹ › en haut.</p>`};
+  }catch(e){box.innerHTML=`<div class="empty">Ce fichier n'a pas pu être lu. Enregistrez-le au format .xlsx ou .csv et réessayez.</div>`}
+}
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
 $("status").textContent="";
 syInit();
+$("xls").onchange=()=>{const f=$("xls").files[0];$("xls").value="";if(f)onImportSheet(f)};
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
