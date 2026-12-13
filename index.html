@@ -220,6 +220,18 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .dish .hv{color:var(--reco);font-size:14px}.dish .ms{color:var(--mute);font-size:14px}.dish details summary{cursor:pointer;font-weight:600;font-size:14px}.dish ol{margin:6px 0 0;padding-left:20px;font-size:14px}
 .dish .tools{margin-top:auto;padding-top:6px}.dish .tools button{width:100%}
 .warnS{color:#9a5800;font-weight:500}
+.mf{display:grid;gap:14px;align-items:center}@media(min-width:760px){.mf{grid-template-columns:1.1fr 1fr}}
+.mfPie{position:relative;max-width:420px;margin:0 auto;width:100%}.pie3d{width:100%;height:auto;display:block;overflow:visible}.pie3d [data-pk]{cursor:pointer;transition:opacity .2s}
+.pie3d .pl{font:800 14px "Plus Jakarta Sans",system-ui;fill:#fff;paint-order:stroke;stroke:#0005;stroke-width:3px;pointer-events:none}
+.mfC{text-align:center;margin-top:-4px}.mfC small{display:block;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}.mfC b{display:block;font:800 34px/1.1 "Plus Jakarta Sans",system-ui;letter-spacing:-.02em}.mfC span{font-size:14px;color:var(--mute)}
+.mfLeg{display:grid;gap:6px}.mfLeg button{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font-size:15px;color:var(--ink)}
+.mfLeg button i{width:14px;height:14px;border-radius:4px}.mfLeg button b{font-family:"Plus Jakarta Sans",system-ui}.mfLeg button small{color:var(--mute);min-width:74px;text-align:right}.mfLeg button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.mfT{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}@media(min-width:760px){.mfT{grid-template-columns:repeat(5,1fr)}.mfT .wide{grid-column:auto}}
+.mfT>div{position:relative;background:linear-gradient(160deg,var(--card),var(--soft));border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}.mfT .wide{grid-column:1/-1}
+.mfT .ic{width:36px;height:36px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:19px;margin-bottom:6px}
+.mfT b{font:800 26px/1.1 "Plus Jakarta Sans",system-ui;letter-spacing:-.02em}.mfT span{font-size:14px;color:var(--mute)}
+.mfT em,.mfC em{font-style:normal;font-weight:700;font-size:13px}.mfT em{position:absolute;top:14px;right:12px}.mfT em.up,.mfC em.up{color:var(--red)}.mfT em.dn,.mfC em.dn{color:var(--reco)}.mfT em.eq,.mfC em.eq{color:var(--mute)}
+.mfT .bar{height:8px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}.mfT .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2a33a,#e8547a);border-radius:6px}
 .occR{background:var(--soft);border-radius:14px;padding:12px;margin:10px 0}.occR .catI{border-top-color:#0001}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
@@ -322,9 +334,11 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
     </div>
     <div id="pcard"></div><div id="dupWarn"></div><p class="swipehint">Astuce : sur téléphone, glissez une dépense vers la gauche pour la supprimer, vers la droite pour la modifier. La recherche fouille tous les mois.</p><div id="list"></div>
   </section>
-  <section class="grid2">
-    <div><h2>Par enseigne</h2><div id="places2"></div></div>
-    <div><h2>Le mois en chiffres</h2><div id="kpi"></div></div>
+  <section>
+    <h2>Le mois en chiffres</h2><p class="note" style="margin-top:-4px">Touchez une couleur pour voir le détail d'une catégorie.</p><div id="kpi"></div>
+  </section>
+  <section>
+    <h2>Par enseigne</h2><div id="places2"></div>
   </section>
   <section class="grid2">
     <div>
@@ -509,7 +523,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 41</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 42</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -702,7 +716,7 @@ function render(){
   const tk=new Set(real.map(e=>e.ticket||e.id)).size,days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   const isNow=mkey(cur)===mkey(new Date()),dd=isNow?new Date().getDate():days;
   const food=(by.courses||0)+(by.restaurants||0);
-  $("kpi").innerHTML=`<div class="kp"><div><b>${tk}</b><span>tickets ou factures</span></div><div><b>${real.reduce((s,e)=>s+(+e.items||0),0)}</b><span>articles achetés</span></div><div><b>${eur(tk?Math.round(tot/tk):0)}</b><span>montant moyen par ticket</span></div><div><b>${eur(Math.round(tot/dd))}</b><span>dépense moyenne par jour</span></div><div><b>${eur(food)}</b><span>nourriture (courses et restaurants)</span></div></div>`;
+  renderMonthFig(real,tot,by,days,dd);
   renderProducts(me);renderTrips(real);renderPantry();renderPromos(me);renderAdvice(me);
   // charges fixes
   const done=new Set(me.map(e=>e.fixedId).filter(Boolean));
@@ -2040,6 +2054,55 @@ async function meteo(cb){
 }
 
 /* ---------- détail d'un ticket ---------- */
+/* ---------- le mois en chiffres : camembert en relief ---------- */
+const PIE_COL=["#5b4bdb","#e8547a","#f2a33a","#1fa38a","#3d8fe0","#a35bd6","#7cb342","#8a8f9e"];
+let pieSel=null;
+function shade(h,k){const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*k)));return "#"+[(n>>16)&255,(n>>8)&255,n&255].map(c=>f(c).toString(16).padStart(2,"0")).join("")}
+function pie3d(parts){
+  const W=320,H=230,cx=160,cy=100,rx=138,ry=80,dp=26,P=(a,dy=0,o=[0,0])=>[cx+o[0]+rx*Math.cos(a),cy+o[1]+dy+ry*Math.sin(a)];
+  const tot=parts.reduce((s,p)=>s+p.v,0);let a=-Math.PI/2;const sl=[];
+  for(const p of parts){const b=a+p.v/tot*2*Math.PI,m=(a+b)/2,sel=pieSel===p.k,o=sel?[14*Math.cos(m),9*Math.sin(m)]:[0,0];sl.push({...p,a,b,m,o});a=b}
+  const arc=(a,b,dy,o,sweep)=>{const e=P(b,dy,o);return `A${rx} ${ry} 0 ${Math.abs(b-a)>Math.PI?1:0} ${sweep} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`};
+  let walls="",tops="",labs="";
+  // parois avant (moitié basse de l'ellipse), de l'arrière vers l'avant
+  for(const s of [...sl].sort((x,y)=>Math.abs(Math.sin(x.m)-1)<Math.abs(Math.sin(y.m)-1)?1:-1)){
+    for(const [lo,hi] of [[0,Math.PI],[2*Math.PI,3*Math.PI]]){const u=Math.max(s.a,lo),w=Math.min(s.b,hi);if(w<=u)continue;
+      const p1=P(u,0,s.o),p2=P(w,dp,s.o);
+      walls+=`<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${arc(u,w,0,s.o,1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)} ${arc(w,u,dp,s.o,0)} Z" fill="${shade(s.c,.72)}" data-pk="${esc(s.k)}"/>`}
+    // flancs des parts écartées
+  }
+  for(const s of sl){const p1=P(s.a,0,s.o),full=s.b-s.a>=2*Math.PI-1e-6;
+    tops+=full?`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${s.c}" data-pk="${esc(s.k)}"/>`:`<path d="M${(cx+s.o[0]).toFixed(1)} ${(cy+s.o[1]).toFixed(1)} L${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${arc(s.a,s.b,0,s.o,1)} Z" fill="${s.c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" data-pk="${esc(s.k)}"/>`;
+    const pc=s.v/tot*100;if(pc>=7){const q=[cx+s.o[0]+rx*.62*Math.cos(s.m),cy+s.o[1]+ry*.62*Math.sin(s.m)];labs+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+5).toFixed(1)}" text-anchor="middle" class="pl">${Math.round(pc)} %</text>`}}
+  return `<svg viewBox="0 0 ${W} ${H}" class="pie3d" role="img" aria-label="Répartition des dépenses par catégorie"><defs><radialGradient id="pgl" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+   <ellipse cx="${cx}" cy="${cy+dp+16}" rx="${rx*.95}" ry="${ry*.55}" fill="#1b1440" opacity=".13" filter="blur(6px)"/>${walls}${tops}<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pgl)" pointer-events="none"/>${labs}</svg>`;
+}
+function renderMonthFig(real,tot,by,days,dd){
+  const el=$("kpi");if(!el)return;
+  if(!tot){el.innerHTML=`<div class="empty">Les chiffres du mois apparaîtront dès la première dépense.</div>`;return}
+  let parts=CATS.filter(c=>by[c[0]]).map(c=>({k:c[0],n:catName(c[0]).split(" (")[0],v:by[c[0]]})).sort((a,b)=>b.v-a.v);
+  if(parts.length>7){const r=parts.slice(6);parts=parts.slice(0,6).concat([{k:"_autres",n:"Autres",v:r.reduce((s,p)=>s+p.v,0)}])}
+  parts=parts.map((p,i)=>({...p,c:p.k==="_autres"?PIE_COL[7]:PIE_COL[i]}));
+  if(pieSel&&!parts.some(p=>p.k===pieSel))pieSel=null;
+  const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pk=mkey(pm),prev=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===pk);
+  const tkOf=L=>new Set(L.map(e=>grpKey(e))).size,tk=tkOf(real),ptk=tkOf(prev),ptot=prev.reduce((s,e)=>s+e.amount,0);
+  const art=real.reduce((s,e)=>s+(+e.items||(e.lines?e.lines.length:0)),0),food=(by.courses||0)+(by.restaurants||0);
+  const pdays=new Date(pm.getFullYear(),pm.getMonth()+1,0).getDate();
+  const cmp=(v,pv,money,inv)=>{if(!pv)return "";const d=Math.round((v-pv)/pv*100);if(Math.abs(d)<3)return `<em class="eq">= stable</em>`;const up=d>0;return `<em class="${inv?(up?"up":"dn"):"eq"}">${up?"▲":"▼"} ${Math.abs(d)} %</em>`};
+  const S=pieSel&&parts.find(p=>p.k===pieSel);
+  el.innerHTML=`<div class="mf">
+   <div class="mfPie">${pie3d(parts)}<div class="mfC">${S?`<small>${esc(S.n)}</small><b>${eur(S.v)}</b><span>${String(Math.round(S.v/tot*1000)/10).replace(".",",")} % du mois</span>`:`<small>Total du mois</small><b>${eur(tot)}</b><span>${ptot?cmp(tot,ptot,1,1)+" vs "+pm.toLocaleDateString("fr-FR",{month:"long"}):"&nbsp;"}</span>`}</div></div>
+   <div class="mfLeg">${parts.map(p=>`<button data-pk="${esc(p.k)}" class="${pieSel===p.k?"on":""}"><i style="background:${p.c}"></i><span>${esc(p.n)}</span><b>${Math.round(p.v/tot*100)} %</b><small>${eur(p.v)}</small></button>`).join("")}</div>
+  </div>
+  <div class="mfT">
+   <div><span class="ic">🧾</span><b>${tk}</b><span>tickets</span>${cmp(tk,ptk)}</div>
+   <div><span class="ic">🛒</span><b>${art}</b><span>articles</span></div>
+   <div><span class="ic">💳</span><b>${eur(tk?Math.round(tot/tk):0)}</b><span>par ticket en moyenne</span>${cmp(tk?tot/tk:0,ptk?ptot/ptk:0,1,1)}</div>
+   <div><span class="ic">📅</span><b>${eur(Math.round(tot/dd))}</b><span>par jour</span>${cmp(tot/dd,ptot/pdays,1,1)}</div>
+   <div class="wide"><span class="ic">🍽️</span><b>${eur(food)}</b><span>pour manger, soit ${Math.round(food/tot*100)} % du mois</span><div class="bar"><i style="width:${Math.round(food/tot*100)}%"></i></div></div>
+  </div>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("#kpi [data-pk]");if(!b)return;const k=b.dataset.pk;pieSel=pieSel===k?null:k;try{render()}catch(e){}});
 function grpKey(e){
   if(!e||e.kind==="settle"||e.fixedId)return "i:"+(e&&e.id);
   if(e.ticket)return "t:"+e.ticket;
