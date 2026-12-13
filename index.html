@@ -1123,15 +1123,17 @@ function impDate(v){
 }
 const impNum=v=>typeof v==="number"?v:parseFloat(String(v??"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}\b)/g,"").replace(",","."));
 function impCat(...txt){
+  const k0=nrm(txt[0]);const direct=CATS.find(c=>c[0]===k0||nrm(c[1])===k0);if(direct)return direct[0];
   const t=nrm(txt.filter(Boolean).join(" "));
   if(/bebe|enfant|couche|puericult|lait1er|lait2e|infantil/.test(t))return "enfants";
   if(/resto|restaura|horsdomicile|snack|fastfood|mcdo|burger|cafe/.test(t)&&!/cafemoulu|capsule/.test(t))return "restaurants";
   if(/carbur|essence|gazole|diesel|sp95|sp98|station|auto|peage|parking|totalenergies/.test(t))return "transport";
   if(/pharma|sante|medic|parapharm/.test(t))return "sante";
   if(/hygien|entretien|lessive|savon|shampo|dentifr|papiertoilette|menage/.test(t))return "hygiene";
-  if(/brico|maison|equip|deco|meuble|jardin|outil|vaisselle|textile|vevor|action/.test(t))return "maison";
+  if(/brico|maison|equip|deco|meuble|jardin|outil|vaisselle|textile/.test(t))return "maison";
   if(/loisir|jouet|livre|cinema|sortie/.test(t))return "loisirs";
   if(/aliment|course|boisson|eau|jus|fruit|legume|viande|poisson|cremerie|epicerie|frais|surgel|boulang|lidl|leclerc|carrefour|auchan|superu|intermarche|monoprix|naturalia|franprix/.test(t))return "courses";
+  if(/action|vevor|ikea|leroy|castorama/.test(t))return "maison";
   return "autres";
 }
 const placeKey=s=>{const t=nrm(s).replace(/^e(?=leclerc)/,"");return t.slice(0,6)};
@@ -1154,7 +1156,9 @@ function buildImport(sheets){
   // doublons avec l'appli
   const ex=new Map();for(const e of exps){if(e.kind==="settle")continue;const k=e.ticket||e.id;const o=ex.get(k)||{date:e.date,place:e.place||"",amount:0};o.amount+=e.amount;ex.set(k,o)}
   const exl=[...ex.values()];
-  for(const t of list){const i=exl.findIndex(o=>o.date===t.date&&placeKey(o.place)&&placeKey(o.place)===placeKey(t.place)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.02));t.dup=i>=0;if(i>=0)exl.splice(i,1)}
+  const same=(o,t)=>o.date===t.date&&placeKey(o.place)&&placeKey(o.place)===placeKey(t.place);
+  for(const t of list){const i=exl.findIndex(o=>same(o,t)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.02));t.dup=i>=0;if(i>=0)exl.splice(i,1)}
+  for(const t of list){if(t.dup)continue;const i=exl.findIndex(o=>same(o,t)&&Math.abs(o.amount-t.amount)<=Math.max(10,t.amount*.15));if(i>=0){t.dup=true;t.diff=exl[i].amount;exl.splice(i,1)}}
   list.sort((a,b)=>a.date.localeCompare(b.date));
   return {list,detailRows,histSheet};
 }
@@ -1169,7 +1173,7 @@ async function onImportSheet(f){
     const byM={};for(const t of add){const k=t.date.slice(0,7);byM[k]=byM[k]||{n:0,a:0};byM[k].n++;byM[k].a+=t.amount}
     box.innerHTML=`<p><b>${p.list.length} tickets trouvés</b>${p.detailRows?` (${p.detailRows} lignes d'articles)`:""}. ${add.length} à ajouter pour ${eur(add.reduce((s,t)=>s+t.amount,0))}${dup.length?`, ${dup.length} déjà dans l'appli (ignorés)`:""}.</p>
       <div class="xl">${Object.entries(byM).map(([k,v])=>`<div class="xr"><div><b>${esc(new Date(k+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b><small>${v.n} ticket${v.n>1?"s":""}</small></div><div class="xa"><b>${eur(v.a)}</b></div></div>`).join("")}</div>
-      ${dup.length?`<p class="note">Déjà présents : ${dup.map(t=>esc(t.place+" "+t.date.split("-").reverse().join("/"))).join(", ")}.</p>`:""}
+      ${dup.length?`<p class="note">Déjà présents : ${dup.map(t=>esc(t.place+" "+t.date.split("-").reverse().join("/"))+(t.diff!=null?` (montant dans l'appli ${eur(t.diff)}, dans le fichier ${eur(t.amount)} : l'appli garde le sien)`:"")).join(", ")}.</p>`:""}
       <div class="tools" style="margin-top:10px"><button class="p" id="xlsGo" ${add.length?"":"disabled"}>Ajouter ces ${add.length} tickets</button><button id="xlsNo">Annuler</button></div>`;
     $("xlsNo").onclick=()=>{impPlan=null;box.innerHTML=""};
     $("xlsGo").onclick=()=>{let n=0;
