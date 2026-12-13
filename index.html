@@ -8,14 +8,16 @@
 <meta name="application-name" content="Notre budget">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5b4bdb">
+<script>document.documentElement.dataset.theme=localStorage.getItem("frais-theme")||"light"</script>
+
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#14121c);--ink:light-dark(#1e1b2e,#f1eef8);--mute:light-dark(#625d73,#b0aac2);--line:light-dark(#e7e3ee,#34304499);--acc:light-dark(#5b4bdb,#9d92ff);--on:#fff;--soft:light-dark(#efedfd,#221e3a);--card:light-dark(#ffffff,#1c1928);--red:light-dark(#d92d3a,#ff6b74);--redsoft:light-dark(#fdecee,#3a1a1f);--reco:light-dark(#0b8f66,#3fd3a0);--recosoft:light-dark(#e4f6ef,#12302a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#283044);--ink:light-dark(#1e1b2e,#f1eef8);--mute:light-dark(#625d73,#b0aac2);--line:light-dark(#e7e3ee,#4a5570);--acc:light-dark(#5b4bdb,#9d92ff);--on:#fff;--soft:light-dark(#efedfd,#353e57);--card:light-dark(#ffffff,#313a50);--red:light-dark(#d92d3a,#ff6b74);--redsoft:light-dark(#fdecee,#3a1a1f);--reco:light-dark(#0b8f66,#3fd3a0);--recosoft:light-dark(#e4f6ef,#12302a)}
+:root{color-scheme:light}:root[data-theme=auto]{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -126,6 +128,7 @@ footer{padding-block:28px}
 .gauge{height:16px;border-radius:8px;overflow:hidden;background:#ffffff55}.gauge i{display:block;height:100%;background:var(--on);border-radius:8px}.gauge i.over{background:#ffb4ba}
 .pcard{background:var(--recosoft);border-left:5px solid var(--reco);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
 .pcard .best{color:var(--reco);font-weight:700}
+#qrBox{position:fixed;inset:0;background:#1d1b2acc;z-index:80;display:grid;place-items:center;padding:16px}#qrBox[hidden]{display:none}.qrIn{background:#fff;color:#1e1b2e;border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center}.qrIn h2{margin-top:0}#qrImg svg{width:100%;height:auto;max-width:300px}.qrWarn{background:#fdecee;color:#a3121e;border-radius:12px;padding:10px;font-size:14px;text-align:left}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(84px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 </style>
@@ -328,6 +331,8 @@ footer{padding-block:28px}
           <label>Modèle (laisser par défaut)<input id="iaModel" autocomplete="off"></label>
         </div>
         <div class="tools"><button class="p" id="iaSave">Enregistrer</button><button id="iaTest">Tester</button><button id="iaDel">Effacer la clé</button></div>
+        <div class="tools" style="margin-top:8px"><button class="p" id="iaQr">📱 Afficher le QR de ma clé</button></div>
+        <p class="note">L'autre téléphone scanne ce code avec son appareil photo : l'appli s'ouvre et la clé s'installe toute seule.</p>
         <p class="note" id="iaMsg"></p>
         <div class="hyp" style="margin-top:8px">
           <b>Partager ma clé avec mon ou ma partenaire</b>
@@ -360,7 +365,7 @@ footer{padding-block:28px}
       </div>
       <div id="syOn" hidden>
         <p class="note" id="syInfo"></p>
-        <div class="tools" style="margin:8px 0"><button class="p" id="syInvite">Inviter mon ou ma partenaire</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
+        <div class="tools" style="margin:8px 0"><button class="p" id="syQr">📱 Afficher le QR code</button><button id="syInvite">Envoyer le lien par message</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
         <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre partenaire, qui l'ouvre sur son téléphone et appuie sur « Rejoindre ».</p>
       </div>
       <p class="note" id="syMsg"></p>
@@ -375,7 +380,12 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 24</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 26</p>
+    </details>
+    <details>
+      <summary>Apparence</summary>
+      <p class="note">Couleur du fond de l'appli. « Automatique » suit le réglage clair ou sombre du téléphone.</p>
+      <div class="row"><label>Fond de l'appli<select id="theme"><option value="light">Clair (conseillé)</option><option value="dark">Sombre (gris-bleu)</option><option value="auto">Automatique, comme le téléphone</option></select></label></div>
     </details>
     <details>
       <summary>Alertes du frigo</summary>
@@ -429,6 +439,14 @@ footer{padding-block:28px}
     </div>
   </form>
 </dialog>
+<div id="qrBox" hidden role="dialog" aria-modal="true" aria-labelledby="qrT"><div class="qrIn">
+  <h2 id="qrT"></h2>
+  <p id="qrTxt"></p>
+  <div id="qrImg"></div>
+  <p class="qrWarn" id="qrWarn"></p>
+  <button class="p" id="qrClose">Fermer</button>
+</div></div>
+<script src="qr.js"></script>
 
 <button id="fab" aria-expanded="false" aria-label="Ajouter une dépense">+</button>
 <div id="fabDim" hidden></div>
@@ -1176,13 +1194,14 @@ function syInit(){window.__syReady=true;
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u)){$("syMsg").textContent="L'adresse doit ressembler à https://xxxx.supabase.co";return}
     if(k.length<20){$("syMsg").textContent="Collez la clé publishable complète.";return}
     const a=new Uint8Array(18);crypto.getRandomValues(a);const f=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
-    syStart({u,k,f},"Espace commun créé, vos dépenses y sont. Appuyez sur « Inviter mon ou ma partenaire ».");
+    syStart({u,k,f},"Espace commun créé, vos dépenses y sont. Appuyez sur « Afficher le QR code » et faites-le scanner par l'autre téléphone.");
   };
   $("syJoinBtn").onclick=()=>{const o=syDecode($("syCode").value);if(!o){$("syMsg").textContent="Cette invitation n'est pas reconnue. Copiez le lien en entier.";return}syStart({...o,join:true},"Vous avez rejoint l'espace commun : les dépenses du foyer sont maintenant sur ce téléphone.")};
   $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Notre budget : ouvre ce lien sur ton téléphone puis appuie sur « Rejoindre ».";
     if(navigator.share){try{await navigator.share({title:"Notre budget",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
     try{await navigator.clipboard.writeText(txt+"\n"+link);$("syMsg").textContent="Lien d'invitation copié : collez-le dans un SMS ou WhatsApp."}catch(e){prompt("Envoyez ce lien à votre partenaire :",link)}};
   $("syNow").onclick=()=>{$("syMsg").textContent="";syncNow()};
+  $("syQr").onclick=()=>{if(!showQr("Rejoindre notre budget","Sur l'autre téléphone, ouvrez l'<b>appareil photo</b>, visez ce code puis touchez le lien qui apparaît. Appuyez ensuite sur « Rejoindre ».",syInviteLink(),"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à toutes vos dépenses."))$("syMsg").textContent="Le QR code n'a pas pu se charger : utilisez « Envoyer le lien par message »."};
   $("syQuit").onclick=()=>{if(!confirm("Quitter l'espace commun ? Les dépenses restent sur ce téléphone mais ne seront plus partagées."))return;sy={me:sy.me};sySave();$("status").textContent="";syPaint()};
   syCheckInvite();syPaint();
   if(syOn()){syncNow();setInterval(()=>{if(document.visibilityState==="visible")syncNow()},20000)}
@@ -1428,8 +1447,39 @@ function renderWeek(){
    ${cats.map(([c,v])=>`<div class="cat"><span>${catIcon(c)} ${esc(catName(c).split(" (")[0])}</span><div class="track"><i style="width:${v/mx*100}%"></i></div><span class="n">${eur(v)}</span></div>`).join("")}</div>`;
 }
 
+/* ---------- QR codes (invitation, clé d'IA) ---------- */
+function showQr(title,txt,link,warn){
+  if(typeof qrcode!=="function")return false;
+  const q=qrcode(0,"L");q.addData(link);q.make();
+  $("qrT").textContent=title;$("qrTxt").innerHTML=txt;$("qrWarn").textContent=warn;
+  $("qrImg").innerHTML=q.createSvgTag({cellSize:6,margin:4,scalable:true});$("qrBox").hidden=false;$("qrClose").focus();return true;
+}
+$("qrClose").onclick=()=>{$("qrBox").hidden=true;$("qrImg").innerHTML=""};
+$("iaQr").onclick=()=>{
+  const c=iaCfg(),m=PROV[c.mode]?c.mode:Object.keys(c.keys||{}).find(k=>PROV[k]&&c.keys[k]),k=m&&(c.keys||{})[m];
+  if(!k){$("iaMsg").textContent="Enregistrez d'abord votre clé sur ce téléphone, puis affichez le QR code.";return}
+  const link=location.origin+location.pathname+"#cle="+b64u(JSON.stringify({m,k,mo:(c.models||{})[m]||PROV[m].m}));
+  if(!showQr("Installer ma clé d'IA",`Sur l'autre téléphone, ouvrez l'<b>appareil photo</b>, visez ce code puis touchez le lien. La clé ${esc(PROV[m].n)} s'installe toute seule.`,link,"⚠️ Ne montrez ce QR code qu'à votre partenaire : c'est votre clé personnelle d'IA. Fermez-le dès que c'est fait."))$("iaMsg").textContent="Le QR code n'a pas pu se charger. Réessayez avec du réseau.";
+};
+function iaCheckLink(){
+  const mm=location.hash.match(/^#cle=([A-Za-z0-9_-]+)$/);if(!mm)return;
+  history.replaceState(null,"",location.pathname+"#reglages");route();
+  let o=null;try{o=JSON.parse(unb64u(mm[1]))}catch(e){}
+  if(!o||!PROV[o.m]||!o.k){toast("Ce QR code de clé n'est pas lisible. Réaffichez-le sur l'autre téléphone.");return}
+  const c=iaCfg();c.keys={...(c.keys||{}),[o.m]:o.k};c.models={...(c.models||{}),[o.m]:o.mo||PROV[o.m].m};c.mode=o.m;iaSave(c);refreshAI();
+  const ob=document.querySelector(".onb,#onb");if(ob&&!ob.hidden&&ob.close)try{ob.close()}catch(e){}
+  toast(`Clé ${esc(PROV[o.m].n)} installée : la lecture des tickets par l'IA est prête.`);
+  $("iaMsg").textContent=`Clé ${PROV[o.m].n} installée depuis le QR code.`;
+}
+addEventListener("hashchange",iaCheckLink);
+
+/* ---------- apparence ---------- */
+$("theme").value=localStorage.getItem("frais-theme")||"light";
+$("theme").onchange=()=>{localStorage.setItem("frais-theme",$("theme").value);document.documentElement.dataset.theme=$("theme").value};
+
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();
+iaCheckLink();
 $("status").textContent="";
 syInit();
 $("freshSet").innerHTML=FRESH_FAM.map(([k,n,d])=>`<label>${esc(n)}<input type="number" min="1" max="60" step="1" data-fresh="${k}" placeholder="auto (≈ ${d} j)" value="${(cfg.fresh||{})[k]||""}"></label>`).join("");
