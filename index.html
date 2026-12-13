@@ -171,7 +171,11 @@ footer{padding-block:28px}
 #splash .rw{position:absolute;height:auto;animation:spSpin .4s linear infinite}
 @keyframes spSpin{to{transform:rotate(360deg)}}@keyframes spBump{50%{transform:translateY(-1.5px)}}
 #splash .its{position:absolute;left:0;top:0;width:100%;height:100%}
-#splash .it{position:absolute;font-size:20px;top:-340px;opacity:0;animation:spFall .5s cubic-bezier(.5,0,.9,.5) forwards}
+#splash .trunk{position:absolute;inset:0;background:linear-gradient(180deg,#3a3352,#1d1930)}
+#splash .cimg{position:relative}
+#splash .hatch{position:absolute;height:auto;transform-origin:91.6% 2.3%;transform:rotate(100deg);animation:spClose .55s cubic-bezier(.5,0,.4,1.25) 3.65s forwards}
+@keyframes spClose{to{transform:rotate(0)}}
+#splash .it{position:absolute;font-size:15px;top:-340px;opacity:0;animation:spFall .5s cubic-bezier(.5,0,.9,.5) forwards}
 @keyframes spFall{0%{top:-340px;opacity:1;transform:rotate(-25deg) scale(.8)}100%{top:var(--y);opacity:1;transform:rotate(var(--r)) scale(.9)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .assist{display:flex;gap:12px;align-items:flex-start;margin:20px 0 8px}
@@ -253,8 +257,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
   </div></div>
   <div class="road"></div>
   <div class="car" aria-hidden="true">
-    <div class="its"><span class="it" style="left:14px;--y:30px;--r:-12deg;animation-delay:0.55s">🍌</span><span class="it" style="left:30px;--y:30px;--r:8deg;animation-delay:0.95s">🥚</span><span class="it" style="left:20px;--y:30px;--r:-6deg;animation-delay:1.35s">💊</span><span class="it" style="left:38px;--y:30px;--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="left:10px;--y:30px;--r:-10deg;animation-delay:2.15s">🍗</span><span class="it" style="left:26px;--y:30px;--r:6deg;animation-delay:2.55s">🥖</span><span class="it" style="left:16px;--y:30px;--r:-4deg;animation-delay:2.95s">🧀</span><span class="it" style="left:34px;--y:30px;--r:12deg;animation-delay:3.3s">🥛</span></div>
-    <div class="cbody"><img src="ignis.webp" alt="" class="cimg"><img src="ignis-roue2.webp" alt="" class="rw" style="left:6.33%;top:63.77%;width:15%"><img src="ignis-roue1.webp" alt="" class="rw" style="left:75%;top:63.77%;width:15%"></div>
+    <div class="cbody"><div class="trunk" style="clip-path:polygon(14.0% 7.6%,11.7% 8.0%,2.3% 26.1%,1.0% 32.6%,0.7% 54.3%,3.3% 54.3%,5.7% 49.3%,5.8% 32.6%,8.3% 24.6%,14.3% 10.9%)"></div><div class="its"><span class="it" style="left:5px;--y:48px;--r:-12deg;animation-delay:0.55s">🍌</span><span class="it" style="left:14px;--y:50px;--r:8deg;animation-delay:0.95s">🥚</span><span class="it" style="left:9px;--y:42px;--r:-6deg;animation-delay:1.35s">💊</span><span class="it" style="left:17px;--y:40px;--r:14deg;animation-delay:1.75s">🍎</span><span class="it" style="left:4px;--y:34px;--r:-10deg;animation-delay:2.15s">🍗</span><span class="it" style="left:12px;--y:31px;--r:6deg;animation-delay:2.55s">🥖</span><span class="it" style="left:7px;--y:24px;--r:-4deg;animation-delay:2.95s">🧀</span><span class="it" style="left:16px;--y:22px;--r:12deg;animation-delay:3.3s">🥛</span></div><img src="ignis.webp" alt="" class="cimg"><img src="ignis-roue2.webp" alt="" class="rw" style="left:6.33%;top:63.77%;width:15%"><img src="ignis-roue1.webp" alt="" class="rw" style="left:75%;top:63.77%;width:15%"><img src="ignis-hayon.webp" alt="" class="hatch" style="left:.67%;top:7.61%;width:13.83%"></div>
   </div>
 </div>
 <header class="w">
@@ -532,7 +535,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 48</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 49</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
