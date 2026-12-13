@@ -480,7 +480,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 37</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 38</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -1271,12 +1271,13 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
-      if(isShop){const k=r.id.slice(7),was=shop[k];if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
+      if(isShop){const k=r.id.slice(7),was=shop[k];if(was&&was.st==="list"&&!was.ck){const gone=r.deleted||!r.data||r.data.ck||r.data.st!=="list";const who=r.data&&r.data.by;if(gone&&(r.deleted||(who&&who!==myName())))(window.__shopTaken=window.__shopTaken||[]).push([who||"L'autre téléphone",was.n,r.data&&r.data.ck])}if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
       if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de l'autre téléphone : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
     }
+    if(window.__shopTaken&&window.__shopTaken.length){const L=window.__shopTaken;window.__shopTaken=[];const who=L[0][0],tk=L.filter(x=>x[2]).map(x=>x[1]),rm=L.filter(x=>!x[2]).map(x=>x[1]),lst=a=>esc(a.slice(0,3).join(", "))+(a.length>3?` et ${a.length-3} autre${a.length>4?"s":""}`:"");snd("check");toast(`${tk.length?"✓":"➖"} ${esc(who)} a ${[tk.length?"pris "+lst(tk):"",rm.length?"retiré "+lst(rm):""].filter(Boolean).join(" et ")}`)}
     if(window.__shopNew&&window.__shopNew.length){const L=window.__shopNew;window.__shopNew=[];const who=L[0][0];snd("other");toast(`🔔 ${esc(who)} a ajouté ${esc(L.slice(0,3).map(x=>x[1]).join(", "))}${L.length>3?` et ${L.length-3} autre${L.length>4?"s":""}`:""} à la liste de courses`)}
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
@@ -1284,7 +1285,7 @@ async function syncNow(){
   }catch(e){syErr=String(e.message||e)}
   finally{syBusy=false;syPaint();if(syAgain){syAgain=false;setTimeout(syncNow,300)}}
 }
-function syQueue(){if(!syOn())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,1200)}
+function syQueue(fast){if(!syOn())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,fast?250:1200)}
 function syPaint(){
   $("syMe").value=sy.me||"";
   $("syOff").hidden=syOn();$("syOn").hidden=!syOn();
@@ -1319,7 +1320,7 @@ function syInit(){window.__syReady=true;
   $("syQr").onclick=()=>{if(!showQr("Rejoindre notre budget","Sur l'autre téléphone, ouvrez l'<b>appareil photo</b>, visez ce code puis touchez le lien qui apparaît. Appuyez ensuite sur « Rejoindre ».",syInviteLink(),"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à toutes vos dépenses."))$("syMsg").textContent="Le QR code n'a pas pu se charger : utilisez « Envoyer le lien par message »."};
   $("syQuit").onclick=()=>{if(!confirm("Quitter l'espace commun ? Les dépenses restent sur ce téléphone mais ne seront plus partagées."))return;sy={me:sy.me};sySave();$("status").textContent="";syPaint()};
   syCheckInvite();syPaint();
-  if(syOn()){syncNow();setInterval(()=>{if(document.visibilityState==="visible")syncNow()},20000)}
+  if(syOn())syncNow();{let tick=0;setInterval(()=>{if(!syOn()||document.visibilityState!=="visible")return;tick++;const shopOpen=location.hash==="#frigo"||location.hash==="#courses";if(shopOpen||tick%5===0)syncNow()},4000)}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow()});
   addEventListener("online",syncNow);
 }
@@ -1680,8 +1681,8 @@ function shopItems(){
     out.push({k,n:v.n,auto:false,h,ck:!!v.ck})}
   return out.sort((a,b)=>(a.ck-b.ck)||((b.h?b.h.due:9)-(a.h?a.h.due:9)));
 }
-function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,by:myName()||"",ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}routesLater()}
-function shopDel(k){delete shop[k];shopStore();if(typeof syQueue==="function")syQueue();renderShop();try{renderAssist()}catch(e){}routesLater()}
+function shopSet(k,v){shop[k]={...(shop[k]||{}),...v,by:myName()||"",ts:Date.now()};shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();try{renderAssist()}catch(e){}routesLater()}
+function shopDel(k){delete shop[k];shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();try{renderAssist()}catch(e){}routesLater()}
 function why(h){if(!h)return "Ajouté à la main";if(!h.iv)return `Acheté le ${fmtD(dOf(h.last))}`;return `Tous les ${h.iv} j environ · dernier achat il y a ${h.since} j`}
 function renderShop(){
   if(!$("shopList"))return;
@@ -1716,7 +1717,7 @@ $("shopByStore").onchange=()=>{try{localStorage.setItem("frais-courses-mag",$("s
 $("shopByStore").checked=!!localStorage.getItem("frais-courses-mag");
 const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);const prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:v)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")});$("shopIn").focus()};
 $("shopAddBtn").onclick=shopAdd;$("shopIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();shopAdd()}});
-$("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=o.h;if(h&&h.nd>=2)shop[o.k]={n:o.n,st:"have",until:isoD(new Date(Date.now()+Math.max(3,h.iv||7)*DAY)),ck:false,ts:Date.now()};else delete shop[o.k]}shopStore();if(typeof syQueue==="function")syQueue();renderShop();$("shopMsg").textContent="Produits cochés retirés. Je les reproposerai le moment venu."};
+$("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=o.h;if(h&&h.nd>=2)shop[o.k]={n:o.n,st:"have",until:isoD(new Date(Date.now()+Math.max(3,h.iv||7)*DAY)),ck:false,ts:Date.now()};else delete shop[o.k]}shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();$("shopMsg").textContent="Produits cochés retirés. Je les reproposerai le moment venu."};
 $("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
 $("shopCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Liste copiée."}catch(e){prompt("Copiez la liste :",shopText())}};
 $("fabShop").onclick=()=>{fabClose();location.hash="#frigo"};
