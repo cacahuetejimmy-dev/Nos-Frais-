@@ -189,8 +189,10 @@ footer{padding-block:28px}
 .rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.rk div{background:var(--soft);border-radius:10px;padding:8px}.rk b{display:block;font-size:18px}.rk span{font-size:12px;color:var(--mute)}
 .ropt{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.ropt.best{border-color:var(--reco);background:var(--recosoft)}
 .ropt b.t{display:block}.fuelTip{background:#fff7e0;border-left:5px solid #f2b84b;border-radius:10px;padding:10px 12px;margin:8px 0;color:#5a4300}
+.tabs a .ti{width:20px;height:20px;margin-right:6px;flex:none}
+@media(max-width:640px){.tabs a{flex-direction:column;gap:2px;font-size:11.5px!important;padding:4px 2px!important;min-height:52px}.tabs a .ti{width:24px;height:24px;margin:0}}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
-@media(max-width:640px){#fab{bottom:calc(84px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -218,7 +220,7 @@ footer{padding-block:28px}
 
 
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <a href="#accueil" data-t="accueil">Accueil</a><a href="#depenses" data-t="depenses">Dépenses</a><a href="#frigo" data-t="frigo">Courses</a><a href="#economies" data-t="economies">Économies</a><a href="#reglages" data-t="reglages">Réglages</a>
+  <a href="#accueil" data-t="accueil"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a><a href="#depenses" data-t="depenses"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Dépenses</span></a><a href="#frigo" data-t="frigo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><span>Courses</span></a><a href="#economies" data-t="economies"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9c1.7.5 2 2 2 3.5 0 2-1.3 3.5-3 4.5v3h-3v-2h-4v2H8v-3C5.6 15.7 4 13.8 4 11.5 4 7.9 7.6 5 12 5c2.8 0 4.6.7 5.6 1.6L20 5v4z"/><path d="M16 11h.01"/></svg><span>Économies</span></a><a href="#reglages" data-t="reglages"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
 </nav>
 <div class="view" data-v="accueil">
 <div class="hero">
@@ -466,7 +468,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 32</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 33</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
