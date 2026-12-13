@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#283044);--ink:light-dark(#1e1b2e,#f1eef8);--mute:light-dark(#625d73,#b0aac2);--line:light-dark(#e7e3ee,#4a5570);--acc:light-dark(#5b4bdb,#9d92ff);--on:#fff;--soft:light-dark(#efedfd,#353e57);--card:light-dark(#ffffff,#313a50);--red:light-dark(#d92d3a,#ff6b74);--redsoft:light-dark(#fdecee,#3a1a1f);--reco:light-dark(#0b8f66,#3fd3a0);--recosoft:light-dark(#e4f6ef,#12302a)}
+:root{color-scheme:light dark;--bg:light-dark(#eeecf5,#283044);--ink:light-dark(#15122a,#f1eef8);--mute:light-dark(#4f4a63,#c2bcd4);--line:light-dark(#d6d1e4,#4a5570);--acc:light-dark(#5b4bdb,#9d92ff);--on:#fff;--soft:light-dark(#e6e2fb,#353e57);--card:light-dark(#ffffff,#313a50);--red:light-dark(#d92d3a,#ff6b74);--redsoft:light-dark(#fdecee,#3a1a1f);--reco:light-dark(#0b8f66,#3fd3a0);--recosoft:light-dark(#e4f6ef,#12302a)}
 :root{color-scheme:light}:root[data-theme=auto]{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,7 +32,8 @@ button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--i
 button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
 button.ic{padding:0;width:44px}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select,textarea{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1.5px solid #c9c3dc;border-radius:10px;background:var(--card);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .hero{background:linear-gradient(135deg,#5b4bdb,#8a5cf6 60%,#c06bd6);color:var(--on)}
 .hero .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;padding-block:32px 36px}
@@ -45,7 +46,10 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .duo i{display:block;background:var(--on)}
 .legend{display:flex;justify-content:space-between;font-size:14px}
 .bal{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:clamp(28px,4.5vw,40px);line-height:1.1}
-section{padding-block:32px;border-bottom:1px solid var(--line)}
+section{padding-block:28px;border-bottom:0}
+main>section,.view>section,.view.w>section{background:var(--card);border-radius:20px;padding:20px 18px;margin:16px 0;box-shadow:0 1px 2px #1e1b2e14,0 6px 20px #1e1b2e0f;border:1px solid var(--line)}
+main>section.scanbox{border:1.5px solid #cfc8f5}
+h2{color:var(--ink)}
 form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;align-items:end}
 form.add .wide{grid-column:span 2}
 @media(max-width:420px){form.add .wide{grid-column:auto}}
@@ -88,8 +92,8 @@ tr.settle td{color:var(--mute);font-style:italic}
 .act button{min-height:36px;padding:0 10px;border-width:1.5px;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 .tools input{max-width:280px}
-.empty{padding:24px;background:var(--card);border-radius:10px;color:var(--mute)}
-details{border:1.5px solid var(--line);border-radius:10px;padding:0 16px;margin-bottom:14px}
+.empty{padding:20px;background:var(--soft);border-radius:12px;color:var(--mute)}
+details{border:1.5px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:12px;background:var(--card)}
 summary{cursor:pointer;font-weight:600;min-height:52px;display:flex;align-items:center}
 details[open]{padding-bottom:16px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:12px}
@@ -468,7 +472,7 @@ footer{padding-block:28px}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 33</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 34</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
