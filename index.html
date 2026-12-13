@@ -1199,7 +1199,7 @@ $("status").textContent="";
 syInit();
 $("xls").onchange=()=>{const f=$("xls").files[0];$("xls").value="";if(f)onImportSheet(f)};
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:"){let hadCtl=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
