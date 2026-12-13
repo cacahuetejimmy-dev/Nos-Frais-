@@ -25,8 +25,12 @@ h1,h2,.big{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;
 h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(26px,4vw,34px);margin-bottom:14px}
 .w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:22px}
-.month{display:flex;align-items:center;gap:6px}
-.month b{min-width:9em;text-align:center;font-size:18px;text-transform:capitalize}
+.month{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1 0 100%;max-width:340px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 8px 22px #1b144016}
+.month[hidden]{display:none}
+.month b{flex:1;text-align:center;font:800 18px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.01em;text-transform:capitalize}
+.month button.ic{width:42px;height:42px;min-height:42px;border-radius:50%;border:0;background:var(--soft);color:var(--acc);font-size:24px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0 0 3px}
+.month button.ic:active{transform:scale(.92)}
+header{justify-content:center;text-align:center}header>div:first-child{flex:1 0 100%}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
 button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -529,7 +533,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 46</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 47</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
