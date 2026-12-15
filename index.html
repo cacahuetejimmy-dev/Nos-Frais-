@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="voiture.png"><link rel="preload" as="image" href="voiture-hayon.png">
 <meta name="theme-color" content="#e3e0ef" id="thc">
 <script>/* Sauvegarde de secours : l'iPhone peut effacer le stockage de l'appli ; on garde une copie dans IndexedDB et on la remet si besoin */
-(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme"];
+(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque"];
 function db(cb){try{var r=indexedDB.open("nf-secours",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){}}catch(e){}}
 window.nfBackup=function(){db(function(d){try{var t=d.transaction("kv","readwrite"),s=t.objectStore("kv");K.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)s.put(v,k)})}catch(e){}})};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -17,7 +17,7 @@ var lost=!localStorage.getItem("frais-ia")&&!localStorage.getItem("frais-sync");
 if(lost&&!sessionStorage.getItem("nf-restaured"))db(function(d){try{var g=d.transaction("kv").objectStore("kv"),got=0,n=0;K.forEach(function(k){var q=g.get(k);q.onsuccess=function(){n++;if(q.result!=null&&localStorage.getItem(k)==null){localStorage.setItem(k,q.result);got++}if(n===K.length&&got){sessionStorage.setItem("nf-restaured","1");location.reload()}}})}catch(e){}});
 addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")nfBackup()});addEventListener("pagehide",nfBackup);setTimeout(nfBackup,4000);
 })();</script>
-<script>window.setThc=t=>{const d=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches;document.getElementById("thc").content=d?"#283044":"#e3e0ef"};document.documentElement.dataset.theme=localStorage.getItem("frais-theme")||"light";setThc(document.documentElement.dataset.theme)</script>
+<script>window.setThc=t=>{const d=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches;document.getElementById("thc").content=d?"#283044":"#e3e0ef"};document.documentElement.dataset.theme=localStorage.getItem("frais-theme")||"light";setThc(document.documentElement.dataset.theme);(function(){var D=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};D.dataset.acc=g("frais-accent")||"indigo";D.dataset.txt=g("frais-texte")||"m";if(g("frais-3d")==="0")D.dataset.flat="1";if(g("frais-conseils")==="0")D.dataset.notips="1";D.dataset.font=g("frais-police")||"mod";D.dataset.nav=g("frais-nav")||"ring";var hs=[];try{hs=JSON.parse(g("frais-masque")||"[]")}catch(e){}if(hs.length){var t=document.createElement("style");t.id="hideSt";t.textContent=hs.map(function(x){return"#"+x}).join(",")+"{display:none!important}";document.head.appendChild(t)}var st=g("frais-start");if(!location.hash&&st&&st!=="accueil")history.replaceState(null,"","#"+st)})()</script>
 
 <link rel="icon" href="icon-a-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-a-180.png">
@@ -349,12 +349,37 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .occR{background:var(--soft);border-radius:14px;padding:12px;margin:10px 0}.occR .catI{border-top-color:#0001}
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
+
+/* v57 réglages */
+.avSet{display:flex;flex-wrap:wrap;gap:8px}.avSet button{width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:22px;padding:0;display:grid;place-items:center;font-weight:800;color:var(--acc)}.avSet button.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+.chipSet{display:flex;flex-wrap:wrap;gap:8px}.chipSet button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:0 14px;font-weight:600}.chipSet button.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}.chipSet button.on::before{content:"✓ "}
+:root[data-font=cla] body{font-family:Georgia,"Times New Roman",serif}:root[data-font=cla] h1,:root[data-font=cla] h2,:root[data-font=cla] .big,:root[data-font=cla] .bal{font-family:Georgia,serif;letter-spacing:0}
+:root[data-font=ron] body,:root[data-font=ron] h1,:root[data-font=ron] h2,:root[data-font=ron] .big,:root[data-font=ron] .bal{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif}
+@media(max-width:640px){:root[data-nav=bar] .tabs{display:flex!important}:root[data-nav=bar] #ring{display:none!important}:root[data-nav=bar] body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;--navh:70px}}
+
+:root[data-acc=corail]{--acc:light-dark(#e0563b,#ff8a70)}:root[data-acc=sapin]{--acc:light-dark(#1e7a5a,#5fc79c)}:root[data-acc=ocean]{--acc:light-dark(#0b6fa8,#5db7ea)}:root[data-acc=framboise]{--acc:light-dark(#c0306b,#f27aa8)}:root[data-acc=ardoise]{--acc:light-dark(#3d4a5c,#a9b6c9)}
+:root[data-txt=s] .view{zoom:.92}:root[data-txt=l] .view{zoom:1.12}
+:root[data-flat] .hero.tilt,:root[data-flat] .tsc,:root[data-flat] .glTilt{transform:none!important}:root[data-flat] .hero.tilt::after{display:none}
+:root[data-notips] #assist,:root[data-notips] #advice{display:none!important}
+.stH{font:800 13px "Plus Jakarta Sans",system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 4px 8px}
+.stCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:12px}
+.stMe{display:flex;gap:12px;align-items:center}.stMe label{flex:1;margin:0}.stAv{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 20px "Plus Jakarta Sans",system-ui}
+.stRow{display:grid;gap:8px}.stRow>b{font-size:15px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;width:52px}.sw i{width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 3px transparent}.sw button.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}.sw small{font-size:11px;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600;padding:0 6px}.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 2px 6px #0f0c2222}
+.stTog{display:flex!important;align-items:center;gap:12px;cursor:pointer;margin:0}.stTog span{flex:1;display:grid}.stTog small{color:var(--mute);font-size:13px;font-weight:400}.stTog input{position:absolute;opacity:0;width:1px;height:1px}.stTog i{flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}.stTog i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}.stTog input:checked+i{background:var(--acc)}.stTog input:checked+i::after{left:23px}.stTog input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
+.stBig{width:100%;min-height:54px;border-radius:14px;font-size:16px}.stBig.alt{background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.stOk{margin:0;font-weight:700;color:var(--reco)}.stOk.no{color:var(--mute);font-weight:600}
+.stList{margin-top:12px;display:grid;gap:8px}.stList>details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}.stList>details>summary{min-height:48px;display:flex;align-items:center;font-weight:700}
+.payWrap{display:flex;gap:14px;align-items:center}#payPie{flex:none;width:104px;height:104px}#payLeg{flex:1;min-width:0;display:grid;gap:8px;font-size:14px}#payLeg div{display:grid!important;grid-template-columns:12px 1fr;column-gap:8px;line-height:1.25}#payLeg b{grid-column:2;margin:0!important}#payLeg div{display:flex;gap:8px;align-items:center}#payLeg i{width:12px;height:12px;border-radius:3px;flex:none}#payLeg b{margin-left:auto;white-space:nowrap}
+#payOwe .hyp{margin:10px 0 0}#payOwe button{margin-top:6px}
+.paySeg{margin:10px 0}.paySeg>small{display:block;color:var(--mute);margin-bottom:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="spT"><div class="spName">Notre budget</div><div class="spHi" id="spHi">Bonjour</div><div class="spSub" id="spSub">Votre assistant budget du foyer</div><div class="spW" id="spW"></div><div class="spM" id="spM" hidden><span id="spML"></span><b id="spMT"></b><small id="spMS"></small></div></div>
+  <div class="spT"><div class="spName" id="spName">Notre budget</div><div class="spHi" id="spHi">Bonjour</div><div class="spSub" id="spSub">Votre assistant budget du foyer</div><div class="spW" id="spW"></div><div class="spM" id="spM" hidden><span id="spML"></span><b id="spMT"></b><small id="spMS"></small></div></div>
   <div class="sky"><div class="shops">
     <div class="shop"><div class="sg" style="background:#0050aa;color:#fff100;"><img src="https://www.google.com/s2/favicons?domain=lidl.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">LIDL</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#e2001a;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=intermarche.com&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">INTERMARCHÉ</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop ph"><div class="sg" style="background:#fff;color:#16a34a;font-size:36px;">✚</div><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#004e9e;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=carrefour.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">CARREFOUR</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#f39200;color:#fff;">MASTER<br>POULET</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#f5ebdc;color:#d62300;"><img src="https://www.google.com/s2/favicons?domain=burgerking.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">BURGER<br>KING</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#da291c;color:#ffc72c;"><img src="https://www.google.com/s2/favicons?domain=mcdonalds.fr&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">McDONALD'S</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div><div class="shop"><div class="sg" style="background:#0070c0;color:#fff;"><img src="https://www.google.com/s2/favicons?domain=e.leclerc&sz=64" alt="" onerror="this.remove()" referrerpolicy="no-referrer">E.LECLERC</div><i class="wd l"></i><i class="wd r"></i><i class="dr"></i></div>
   </div></div>
@@ -365,7 +390,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 </div>
 <header class="w">
   <div>
-    <h1>Notre budget</h1>
+    <h1 id="hTitle">Notre budget</h1>
     <div class="status" id="status">Connexion à vos données…</div>
   </div>
   <div class="month">
@@ -454,7 +479,6 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
     <div class="tools">
       <input id="q" type="search" placeholder="Rechercher un produit, un magasin… (tous les mois)" aria-label="Rechercher une dépense">
       <select id="qc" aria-label="Filtrer par catégorie" style="max-width:220px"></select>
-      <button id="copy">Copier le mois (tableur)</button>
     </div>
     <div id="pcard"></div><div id="dupWarn"></div><p class="swipehint">Touchez un ticket pour voir le détail, le modifier ou le supprimer. La recherche fouille tous les mois.</p><div id="list"></div>
   </section>
@@ -568,33 +592,101 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
   </section>
 </div>
 <div class="view w" data-v="reglages" hidden>
-  <section>
+  <section class="stPage">
     <h2>Réglages</h2>
-    <div class="hyp" id="hyp" hidden>Hypothèse de départ : les dépenses communes sont partagées à 50/50. Choisissez ci-dessous « selon les revenus » si vous préférez une répartition proportionnelle.</div>
-    <details hidden>
-      <summary>Le foyer et la répartition</summary>
-      <div class="row">
-        <label>Prénom de la personne 1<input id="nA"></label>
-        <label>Prénom de la personne 2<input id="nB"></label>
+    <div class="hyp" id="hyp" hidden></div>
+    <h3 class="stH">Personnaliser</h3>
+    <div class="stCard">
+      <div class="stMe"><span class="stAv" id="stAv">?</span><label>Votre prénom<input id="myName" autocomplete="given-name" placeholder="Ex. Elodie"></label></div>
+      <div class="stRow"><b>Votre avatar</b><div class="avSet" id="avSet"><button type="button" data-v="L">A</button><button type="button" data-v="🌸">🌸</button><button type="button" data-v="🦊">🦊</button><button type="button" data-v="🐱">🐱</button><button type="button" data-v="🐼">🐼</button><button type="button" data-v="🌻">🌻</button><button type="button" data-v="🍀">🍀</button><button type="button" data-v="⭐">⭐</button><button type="button" data-v="🏡">🏡</button><button type="button" data-v="☕">☕</button><button type="button" data-v="🍋">🍋</button><button type="button" data-v="🎈">🎈</button></div></div>
+      <div class="stRow"><label style="margin:0"><b>Nom de l'appli</b><input id="appName" maxlength="24" placeholder="Notre budget"></label></div>
+      <div class="stRow"><b>Couleur de l'appli</b><div class="sw" id="accSet"><button type="button" data-v="indigo" style="--c:#5b4bdb" aria-label="Indigo"><i></i><small>Indigo</small></button><button type="button" data-v="corail" style="--c:#e0563b" aria-label="Corail"><i></i><small>Corail</small></button><button type="button" data-v="sapin" style="--c:#1e7a5a" aria-label="Sapin"><i></i><small>Sapin</small></button><button type="button" data-v="ocean" style="--c:#0b6fa8" aria-label="Océan"><i></i><small>Océan</small></button><button type="button" data-v="framboise" style="--c:#c0306b" aria-label="Framboise"><i></i><small>Framboise</small></button><button type="button" data-v="ardoise" style="--c:#3d4a5c" aria-label="Ardoise"><i></i><small>Ardoise</small></button></div></div>
+      <div class="stRow"><b>Fond</b><div class="seg" id="thSeg"><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button><button type="button" data-v="auto">Auto</button></div></div>
+      <div class="stRow"><b>Taille du texte</b><div class="seg" id="txSeg"><button type="button" data-v="s">Petit</button><button type="button" data-v="m">Normal</button><button type="button" data-v="l">Grand</button></div></div>
+      <div class="stRow"><b>Style d'écriture</b><div class="seg" id="fnSeg"><button type="button" data-v="mod">Moderne</button><button type="button" data-v="cla">Classique</button><button type="button" data-v="ron">Arrondi</button></div></div>
+      <div class="stRow"><b>Menu du bas</b><div class="seg" id="navSeg"><button type="button" data-v="ring">Carrousel 3D</button><button type="button" data-v="bar">Barre simple</button></div></div>
+      <div class="stRow"><b>Sur l'accueil</b><div class="chipSet" id="homeSet"><button type="button" data-v="quick">Saisie rapide</button><button type="button" data-v="week">Votre semaine</button><button type="button" data-v="remind">Rappels du frigo</button><button type="button" data-v="assist">Bulle de l'assistant</button></div></div>
+      <div class="stRow"><b>Page à l'ouverture</b><div class="seg" id="stSeg"><button type="button" data-v="accueil">Accueil</button><button type="button" data-v="frigo">Courses</button><button type="button" data-v="depenses">Dépenses</button></div></div>
+      <label class="stTog"><span><b>Sons et vibrations</b><small>Liste de courses, ajouts</small></span><input type="checkbox" id="sons"><i></i></label>
+      <label class="stTog"><span><b>Animation d'ouverture</b><small>La voiture qui se remplit</small></span><input type="checkbox" id="optAnim"><i></i></label>
+      <label class="stTog"><span><b>Effets 3D</b><small>Cartes en relief, tickets qui tournent</small></span><input type="checkbox" id="opt3d"><i></i></label>
+      <label class="stTog"><span><b>Conseils de l'assistant</b><small>Sur l'accueil</small></span><input type="checkbox" id="optTips"><i></i></label>
+    </div>
+    <h3 class="stH">Qui paie quoi</h3>
+    <div class="stCard">
+      <label class="stTog"><span><b>Suivre les dépenses de chacune</b><small>Sinon, tout passe par le compte commun</small></span><input type="checkbox" id="payTrack"><i></i></label>
+      <div id="payBox" hidden>
+        <p class="note">Dans chaque ticket, choisissez qui a payé : <b>Compte commun</b> (par défaut) ou l'une de vous avec son propre argent.</p>
+        <div class="row" style="margin:6px 0"><label>Prénom 1<input id="pnA" autocomplete="off"></label><label>Prénom 2<input id="pnB" autocomplete="off" placeholder="Partenaire"></label></div>
+        <div class="payWrap"><div id="payPie"></div><div id="payLeg"></div></div>
+        <div id="payOwe"></div>
       </div>
-      <div class="radio" id="modes">
-        <label><input type="radio" name="mode" value="equal"> 50/50</label>
-        <label><input type="radio" name="mode" value="income"> Selon les revenus</label>
-        <label><input type="radio" name="mode" value="custom"> Pourcentage libre</label>
-      </div>
-      <div class="row" id="incRow">
-        <label><span id="iAl">Revenus mensuels nets</span><input id="iA" inputmode="decimal"></label>
-        <label><span id="iBl">Revenus mensuels nets</span><input id="iB" inputmode="decimal"></label>
-      </div>
-      <div class="row" id="pctRow">
-        <label><span id="pAl">Part de la personne 1 (%)</span><input id="pA" type="number" min="0" max="100" step="1"></label>
-      </div>
-      <p class="note" id="splitInfo"></p>
-      <p class="note">Le changement de répartition s'applique aux nouvelles dépenses. Celles déjà saisies gardent la part en vigueur au moment de leur saisie (modifiable une par une).</p>
-      <button class="p" id="saveCfg">Enregistrer les réglages</button>
+    </div>
+    <h3 class="stH">Plus technique</h3>
+    <div class="stCard">
+      <p class="stOk" id="iaState"></p>
+      <button class="p stBig" id="linkQr" type="button">📱 Relier le téléphone de ma partenaire</button>
+      <p class="note" id="linkMsg">Un seul QR code transmet tout : les dépenses, la liste de courses et l'IA. Sur son téléphone : ouvrir l'appareil photo, viser le code, toucher le lien.</p>
+      <button class="stBig alt" data-lnk="1" type="button">📷 Sur ce téléphone : scanner un QR code</button>
+    </div>
+    <div class="stList">
+    <details>
+      <summary>Budget du mois</summary>
+      <p class="note">Le budget du mois s'affiche en jauge sur l'accueil, avec ce qu'il reste à dépenser par jour. Laissez-le vide pour utiliser la somme des budgets par catégorie.</p>
+      <div class="row"><label>Budget total du mois (€)<input id="mBud" inputmode="decimal" placeholder="Par exemple 600"></label></div>
+      <div class="row" id="budgets"></div>
+      <button class="p" id="saveBud">Enregistrer les budgets</button>
     </details>
-    <details open>
-      <summary>Lecture des tickets et IA</summary>
+    <details>
+      <summary>Alertes du frigo</summary>
+      <p class="note">Nombre de jours avant le rappel « à finir vite », par famille. Laissez vide pour la durée automatique selon le produit (par exemple fraises 2 j, carottes 12 j).</p>
+      <div class="row" id="freshSet"></div>
+      <button class="p" id="saveFresh">Enregistrer les durées</button> <span class="note" id="freshMsg"></span>
+    </details>
+    <details>
+      <summary>Sauvegarde et export</summary>
+      <div class="tools"><button class="p" id="xAll">📊 Tout exporter pour Excel</button></div>
+      <p class="note">Toutes vos dépenses, tous les mois, un article par ligne (date, enseigne, ville, catégorie, article, quantité, prix). Le fichier s'ouvre dans Excel, Numbers ou Google Sheets et pourra être repris par une autre application.</p>
+      <p class="note" id="xAllMsg"></p>
+      <p class="note" style="margin-top:14px"><b>Sauvegarde complète</b> : les données sont gardées sur cet appareil. Exportez-les régulièrement, ou pour les transférer sur un autre téléphone.</p>
+      <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp"><span>Importer une sauvegarde</span></label></div>
+      <p class="note" id="impMsg"></p>
+      <p class="note" style="margin-top:14px"><b>Dépenses des mois précédents</b> : importez un tableau Excel (.xlsx) ou CSV avec au moins Date, Enseigne et Montant. Avec une feuille de détail (une ligne par article), chaque article est classé. Les tickets déjà présents sont ignorés.</p>
+      <div class="tools"><label class="filebtn alt"><input type="file" id="xls"><span>Importer un fichier Excel ou CSV</span></label></div>
+      <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
+      <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
+      <div id="xlsOut"></div>
+      <p class="note" style="margin-top:12px">Version de l'appli : 57</p>
+    </details>
+    <details id="syncBox">
+      <summary>Espace commun (détails)</summary>
+      <p class="note">Chacun scanne ses tickets sur son téléphone : tout apparaît chez l'autre en quelques secondes, dans un seul budget du foyer.</p>
+      <label>Mon prénom (affiché sur les tickets que j'ajoute)<input id="syMe" autocomplete="off" placeholder="Ex. Elodie"></label>
+      <div id="syOff">
+        <div class="tools" style="margin:10px 0"><button class="p" id="syShowNew">Créer notre espace commun</button><button id="syShowJoin">Rejoindre avec une invitation</button><button data-lnk="1">📷 Scanner le QR de l'invitation</button></div>
+        <div id="syNew" hidden>
+          <p class="note"><b>À faire une seule fois, sur un seul téléphone.</b> 1. Créez un compte gratuit sur <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> (bouton « Continue with GitHub ») puis un projet « nos-frais », région Europe. 2. Dans le menu de gauche « SQL Editor », collez le script ci-dessous et appuyez sur « Run ». 3. Bouton « Connect » en haut du projet (ou Project Settings › API Keys) : copiez l'adresse du projet et la clé « publishable », collez-les ici.</p>
+          <div class="tools" style="margin:8px 0"><button id="sySql">Copier le script</button></div>
+          <div class="row">
+            <label>Adresse du projet<input id="syUrl" autocomplete="off" inputmode="url" placeholder="https://xxxx.supabase.co"></label>
+            <label>Clé publishable<input id="syKey" autocomplete="off" placeholder="sb_publishable_…"></label>
+          </div>
+          <button class="p" id="syCreate">Créer l'espace et y mettre mes dépenses</button>
+        </div>
+        <div id="syJoin" hidden>
+          <label>Invitation reçue (lien ou code)<textarea id="syCode" rows="3" placeholder="Collez ici le lien reçu par SMS ou WhatsApp"></textarea></label>
+          <button class="p" id="syJoinBtn">Rejoindre l'espace commun</button>
+        </div>
+      </div>
+      <div id="syOn" hidden>
+        <p class="note" id="syInfo"></p>
+        <div class="tools" style="margin:8px 0"><button class="p" id="syQr">📱 Afficher le QR code</button><button id="syInvite">Envoyer le lien par message</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
+        <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre partenaire, qui l'ouvre sur son téléphone et appuie sur « Rejoindre ».</p>
+      </div>
+      <p class="note" id="syMsg"></p>
+    </details>
+    <details id="iaDet">
+      <summary>IA : choix et clé personnelle (experts)</summary>
       <label>Comment lire vos tickets<select id="readMode"><option value="foyer">IA du foyer (aucune clé à saisir)</option><option value="gemini">Gemini (Google), offre gratuite</option><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="mistral">Mistral</option><option value="local">Sans IA, sur mon appareil</option><option value="manual">À la main uniquement</option></select></label>
       <div id="foyerBox" class="hyp" style="margin:10px 0;border-left-color:var(--reco);background:var(--recosoft)">
         <b>IA du foyer : une seule clé pour toute la famille</b>
@@ -621,65 +713,29 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
         <p class="note">Chaque IA garde sa clé : vous pouvez passer de l'une à l'autre à tout moment. Les clés restent sur cet appareil et ne sont envoyées qu'à l'IA choisie. Si l'IA ne répond pas, la lecture sans IA prend le relais.</p>
       </div>
     </details>
-    <details id="syncBox">
-      <summary>Partage à deux (les deux téléphones)</summary>
-      <p class="note">Chacun scanne ses tickets sur son téléphone : tout apparaît chez l'autre en quelques secondes, dans un seul budget du foyer.</p>
-      <label>Mon prénom (affiché sur les tickets que j'ajoute)<input id="syMe" autocomplete="off" placeholder="Ex. Elodie"></label>
-      <div id="syOff">
-        <div class="tools" style="margin:10px 0"><button class="p" id="syShowNew">Créer notre espace commun</button><button id="syShowJoin">Rejoindre avec une invitation</button><button data-lnk="1">📷 Scanner le QR de l'invitation</button></div>
-        <div id="syNew" hidden>
-          <p class="note"><b>À faire une seule fois, sur un seul téléphone.</b> 1. Créez un compte gratuit sur <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com</a> (bouton « Continue with GitHub ») puis un projet « nos-frais », région Europe. 2. Dans le menu de gauche « SQL Editor », collez le script ci-dessous et appuyez sur « Run ». 3. Bouton « Connect » en haut du projet (ou Project Settings › API Keys) : copiez l'adresse du projet et la clé « publishable », collez-les ici.</p>
-          <div class="tools" style="margin:8px 0"><button id="sySql">Copier le script</button></div>
-          <div class="row">
-            <label>Adresse du projet<input id="syUrl" autocomplete="off" inputmode="url" placeholder="https://xxxx.supabase.co"></label>
-            <label>Clé publishable<input id="syKey" autocomplete="off" placeholder="sb_publishable_…"></label>
-          </div>
-          <button class="p" id="syCreate">Créer l'espace et y mettre mes dépenses</button>
-        </div>
-        <div id="syJoin" hidden>
-          <label>Invitation reçue (lien ou code)<textarea id="syCode" rows="3" placeholder="Collez ici le lien reçu par SMS ou WhatsApp"></textarea></label>
-          <button class="p" id="syJoinBtn">Rejoindre l'espace commun</button>
-        </div>
+    <details hidden>
+      <summary>Le foyer et la répartition</summary>
+      <div class="row">
+        <label>Prénom de la personne 1<input id="nA"></label>
+        <label>Prénom de la personne 2<input id="nB"></label>
       </div>
-      <div id="syOn" hidden>
-        <p class="note" id="syInfo"></p>
-        <div class="tools" style="margin:8px 0"><button class="p" id="syQr">📱 Afficher le QR code</button><button id="syInvite">Envoyer le lien par message</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
-        <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre partenaire, qui l'ouvre sur son téléphone et appuie sur « Rejoindre ».</p>
+      <div class="radio" id="modes">
+        <label><input type="radio" name="mode" value="equal"> 50/50</label>
+        <label><input type="radio" name="mode" value="income"> Selon les revenus</label>
+        <label><input type="radio" name="mode" value="custom"> Pourcentage libre</label>
       </div>
-      <p class="note" id="syMsg"></p>
+      <div class="row" id="incRow">
+        <label><span id="iAl">Revenus mensuels nets</span><input id="iA" inputmode="decimal"></label>
+        <label><span id="iBl">Revenus mensuels nets</span><input id="iB" inputmode="decimal"></label>
+      </div>
+      <div class="row" id="pctRow">
+        <label><span id="pAl">Part de la personne 1 (%)</span><input id="pA" type="number" min="0" max="100" step="1"></label>
+      </div>
+      <p class="note" id="splitInfo"></p>
+      <p class="note">Le changement de répartition s'applique aux nouvelles dépenses. Celles déjà saisies gardent la part en vigueur au moment de leur saisie (modifiable une par une).</p>
+      <button class="p" id="saveCfg">Enregistrer les réglages</button>
     </details>
-    <details>
-      <summary>Sauvegarde</summary>
-      <p class="note">Les données sont gardées sur cet appareil. Exportez-les régulièrement, ou pour les transférer sur un autre téléphone.</p>
-      <div class="tools"><button class="p" id="exp">Exporter mes données</button><label class="filebtn" style="background:var(--ink)"><input type="file" id="imp"><span>Importer une sauvegarde</span></label></div>
-      <p class="note" id="impMsg"></p>
-      <p class="note" style="margin-top:14px"><b>Dépenses des mois précédents</b> : importez un tableau Excel (.xlsx) ou CSV avec au moins Date, Enseigne et Montant. Avec une feuille de détail (une ligne par article), chaque article est classé. Les tickets déjà présents sont ignorés.</p>
-      <div class="tools"><label class="filebtn alt"><input type="file" id="xls"><span>Importer un fichier Excel ou CSV</span></label></div>
-      <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
-      <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
-      <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 56</p>
-    </details>
-    <details>
-      <summary>Prénom et apparence</summary>
-      <div class="row"><label>Votre prénom (pour « Bonjour » à l'ouverture)<input id="myName" autocomplete="given-name" placeholder="Ex. Elodie"></label></div>
-      <p class="note">Couleur du fond de l'appli. « Automatique » suit le réglage clair ou sombre du téléphone.</p>
-      <label class="note shopGrp"><input type="checkbox" id="sons"> Sons et vibrations (liste de courses)</label>
-      <div class="row"><label>Fond de l'appli<select id="theme"><option value="light">Clair (conseillé)</option><option value="dark">Sombre (gris-bleu)</option><option value="auto">Automatique, comme le téléphone</option></select></label></div>
-    </details>
-    <details>
-      <summary>Alertes du frigo</summary>
-      <p class="note">Nombre de jours avant le rappel « à finir vite », par famille. Laissez vide pour la durée automatique selon le produit (par exemple fraises 2 j, carottes 12 j).</p>
-      <div class="row" id="freshSet"></div>
-      <button class="p" id="saveFresh">Enregistrer les durées</button> <span class="note" id="freshMsg"></span>
-    </details>
-    <details>
-      <summary>Budget du mois et par catégorie</summary>
-      <p class="note">Le budget du mois s'affiche en jauge sur l'accueil, avec ce qu'il reste à dépenser par jour. Laissez-le vide pour utiliser la somme des budgets par catégorie.</p>
-      <div class="row"><label>Budget total du mois (€)<input id="mBud" inputmode="decimal" placeholder="Par exemple 600"></label></div>
-      <div class="row" id="budgets"></div>
-      <button class="p" id="saveBud">Enregistrer les budgets</button>
-    </details>
+    </div>
   </section>
 </div>
 
@@ -885,7 +941,7 @@ function render(){
   const grp=new Map();for(const e of lst){const k=grpKey(e);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(e)}
   const xrows=[...grp.values()].map(G=>{if(G.length===1)return {...G[0],ids:G[0].id};const S=[...G].sort((a,b)=>b.amount-a.amount),e=S[0];return {...e,label:e.place||e.label,amount:G.reduce((t,x)=>t+x.amount,0),lines:S.flatMap(x=>x.lines||[]),cats:S.map(x=>x.cat),by:e.by,detail:"",ids:G.map(x=>x.id).join(",")}});
   $("list").innerHTML=xrows.length?`<div class="xl">${xrows.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}" data-ids="${esc(e.ids)}" data-tk="${esc(e.id)}" role="button" tabindex="0" aria-label="Voir le détail : ${esc(e.label)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":e.cats?e.cats.map(c=>esc(catName(c).split(" (")[0])).join(", "):esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}" hidden>Modifier</button><span class="chev" aria-hidden="true">›</span></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
-  renderSearchCard(q);renderWeek();try{renderStack(q?[]:xrows)}catch(e){}if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
+  renderSearchCard(q);renderWeek();try{renderStack(q?[]:xrows)}catch(e){}try{renderSettings()}catch(e){}if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -992,11 +1048,6 @@ $("applyFixed").onclick=async()=>{
   const d=mkey(cur)+"-01";
   try{for(const f of cfg.fixed.filter(f=>!done.has(f.id)))await saveExp({id:newId(),label:f.label,amount:f.amount,date:d,cat:f.cat,payer:f.payer,pctA:pctFor(f.split),kind:"expense",fixedId:f.id,ts:Date.now()})}
   catch(err){alertNote(errTxt(err))}
-};
-$("copy").onclick=async()=>{
-  const lines=[["Date","Description","Enseigne","Ville","Nb d'articles","Détail","Catégorie","Montant"].join("\t"),...monthExps().map(e=>[e.date,e.label,e.place||"",e.city||"",e.items||"",e.detail||"",e.kind==="settle"?"Remboursement":catName(e.cat),(e.amount/100).toFixed(2).replace(".",",")].join("\t"))];
-  try{await navigator.clipboard.writeText(lines.join("\n"));$("copy").textContent="Copié"}catch(e){$("copy").textContent="Copie impossible"}
-  setTimeout(()=>$("copy").textContent="Copier le mois (tableur)",1500);
 };
 
 
@@ -1612,6 +1663,9 @@ function syInit(){window.__syReady=true;
 }
 function syCheckInvite(){
   const m=location.hash.match(/^#rejoindre=(.+)$/);if(!m)return false;
+  const inv=syDecode(m[1]);if(inv&&inv.ia&&PROV[inv.ia.m]&&inv.ia.k){const c=iaCfg();if(!(PROV[c.mode]&&(c.keys||{})[c.mode])&&c.mode!=="foyer"){c.keys={...(c.keys||{}),[inv.ia.m]:inv.ia.k};c.models={...(c.models||{}),[inv.ia.m]:inv.ia.mo||PROV[inv.ia.m].m};c.mode=inv.ia.m;iaSave(c);refreshAI()}}
+  if(inv&&!syOn()){if(!sy.me&&myName())sy.me=myName();history.replaceState(null,"",location.pathname+"#reglages");route();const ob=$("onb");if(ob&&ob.open)try{ob.close()}catch(e){}
+    syStart({u:inv.u,k:inv.k,f:inv.f,join:true},"Ce téléphone est relié : dépenses, liste de courses et IA arrivent toutes seules.").then(()=>{toast(syOn()?"✅ Téléphone relié : tout est partagé.":"La liaison a échoué : réessayez avec du réseau.");try{renderSettings()}catch(e){}});return true}
   $("syCode").value=location.href;$("syJoin").hidden=false;$("syNew").hidden=true;$("syncBox").open=true;
   $("syMsg").textContent=syOn()?"Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.":"Invitation reçue. Indiquez votre prénom puis appuyez sur « Rejoindre l'espace commun »."+(typeof iosSafari==="function"&&iosSafari()?" "+PINNOTE:"");
   history.replaceState(null,"",location.pathname+"#reglages");route();
@@ -1953,7 +2007,7 @@ function renderAssist(){
 }
 function splash(){
   const sp=$("splash");if(!sp)return;
-  if(sessionStorage.getItem("nf-splash")){sp.remove();return}
+  if(sessionStorage.getItem("nf-splash")||localStorage.getItem("frais-anim")==="0"){sp.remove();return}
   try{sessionStorage.setItem("nf-splash","1")}catch(e){}
   $("spHi").textContent=hello();
   const now=new Date(),mk=mkey(now),pm=mkey(new Date(now.getFullYear(),now.getMonth()-1,1));
@@ -2454,6 +2508,7 @@ function openTicket(id){
    ${G.map(x=>`<div class="tkG"><header><b>${catIcon(x.cat)}${esc(catName(x.cat).split(" (")[0])} · ${eur(x.amount)}</b><button data-tked="${esc(x.id)}">Modifier</button></header>
      ${x.lines&&x.lines.length?x.lines.map(l=>{const q=+l.q>0?+l.q:1;return `<div class="tkL${l.t<0?" neg":""}"><span>${productIcon(l.n||l.p,x.cat)}${esc(l.n||l.p)}</span><span class="n">${eur(l.t)}</span>${q!==1||l.u?`<small>${qn(q)} × ${eur(l.u||Math.round(l.t/q))}</small>`:""}</div>`}).join(""):`<p class="note" style="margin:4px 0">${esc(x.detail||x.label)}${x.items?` · ${x.items} article${x.items>1?"s":""}`:""}</p>`}
      ${x.by?`<p class="note" style="margin:6px 0 0">Ajouté par ${esc(x.by)}</p>`:""}</div>`).join("")}`;
+  if(cfg.payTrack){const w=G[0].who||"c";$("tkBody").insertAdjacentHTML("beforeend",`<div class="paySeg"><small>Payé par</small><div class="seg">${[["c","Compte commun"],["a",payName("a")],["b",payName("b")]].map(([v,t])=>`<button type="button" data-tkwho="${v}" class="${v===w?"on":""}">${esc(t)}</button>`).join("")}</div></div>`)}
   $("tkDlg").dataset.id=id;$("tkDelAsk").hidden=true;
   $("tkDlg").showModal();
 }
@@ -2470,12 +2525,81 @@ document.addEventListener("click",ev=>{
 $("list").addEventListener("keydown",ev=>{const r=ev.target.closest("[data-tk]");if(r&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openTicket(r.dataset.tk)}});
 
 /* ---------- apparence ---------- */
-$("theme").value=localStorage.getItem("frais-theme")||"light";
 $("sons").checked=localStorage.getItem("frais-sons")!=="0";$("sons").onchange=()=>{try{localStorage.setItem("frais-sons",$("sons").checked?"1":"0")}catch(e){}if($("sons").checked)snd("add")};
 $("myName").value=myName();
 $("myName").onchange=()=>{const v=$("myName").value.trim();try{v?localStorage.setItem("frais-prenom",v):localStorage.removeItem("frais-prenom")}catch(e){}if(typeof sy!=="undefined"&&v&&!sy.me){sy.me=v;sySave()}try{renderAssist()}catch(e){}toast(`C'est noté, ${esc(v||"sans prénom")}.`)};
-$("theme").onchange=()=>{localStorage.setItem("frais-theme",$("theme").value);document.documentElement.dataset.theme=$("theme").value;setThc($("theme").value)};
 
+
+/* ---------- v57 : réglages (personnaliser, qui paie quoi, relier) ---------- */
+const PCOL={c:"#5b4bdb",a:"#e0563b",b:"#1e7a5a"};
+function payName(w){if(w==="c")return "Compte commun";const n=(cfg.names||{})[w];if(n&&!/^Personne [12]$/.test(n))return n;return w==="a"?(myName()||"Moi"):"Partenaire"}
+function setPref(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function segPaint(id,v){document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+function segOn(id,fn){$(id).addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;segPaint(id,b.dataset.v);fn(b.dataset.v)})}
+function avPaint(){const n=myName(),a=localStorage.getItem("frais-avatar");$("stAv").textContent=a&&a!=="L"?a:(n?n[0].toUpperCase():"?");const L=document.querySelector('#avSet [data-v="L"]');if(L)L.textContent=n?n[0].toUpperCase():"A"}
+{const D=document.documentElement,g=k=>localStorage.getItem(k);
+  segPaint("accSet",D.dataset.acc||"indigo");$("accSet").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;D.dataset.acc=b.dataset.v;setPref("frais-accent",b.dataset.v);segPaint("accSet",b.dataset.v)});
+  segPaint("thSeg",g("frais-theme")||"light");segOn("thSeg",v=>{setPref("frais-theme",v);D.dataset.theme=v;setThc(v)});
+  segPaint("txSeg",D.dataset.txt||"m");segOn("txSeg",v=>{D.dataset.txt=v;setPref("frais-texte",v)});
+  segPaint("stSeg",g("frais-start")||"accueil");segOn("stSeg",v=>{setPref("frais-start",v);toast("C'est noté : l'appli s'ouvrira sur cette page.")});
+  $("optAnim").checked=g("frais-anim")!=="0";$("optAnim").onchange=()=>setPref("frais-anim",$("optAnim").checked?"1":"0");
+  $("opt3d").checked=g("frais-3d")!=="0";$("opt3d").onchange=()=>{setPref("frais-3d",$("opt3d").checked?"1":"0");if($("opt3d").checked)delete D.dataset.flat;else D.dataset.flat="1"};
+  $("optTips").checked=g("frais-conseils")!=="0";$("optTips").onchange=()=>{setPref("frais-conseils",$("optTips").checked?"1":"0");if($("optTips").checked)delete D.dataset.notips;else D.dataset.notips="1"};
+  $("myName").addEventListener("input",avPaint);
+  $("payTrack").onchange=async()=>{cfg={...cfg,payTrack:$("payTrack").checked};await saveCfg();renderSettings()};
+  const nm=(id,w)=>{$(id).onchange=async()=>{const v=$(id).value.trim();cfg={...cfg,names:{...cfg.names,[w]:v||(w==="a"?"Personne 1":"Personne 2")}};await saveCfg();renderSettings()}};nm("pnA","a");nm("pnB","b");
+}
+
+{const D=document.documentElement,g=k=>localStorage.getItem(k);
+  const nameApply=()=>{const n=(g("frais-titre")||"").trim()||"Notre budget";$("hTitle").textContent=n;const sp=$("spName");if(sp)sp.textContent=n;document.title=n};nameApply();
+  $("appName").value=g("frais-titre")||"";$("appName").oninput=()=>{setPref("frais-titre",$("appName").value.trim());nameApply()};
+  segPaint("avSet",g("frais-avatar")||"L");$("avSet").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;setPref("frais-avatar",b.dataset.v);segPaint("avSet",b.dataset.v);avPaint()});
+  segPaint("fnSeg",D.dataset.font||"mod");segOn("fnSeg",v=>{D.dataset.font=v;setPref("frais-police",v)});
+  segPaint("navSeg",D.dataset.nav||"ring");segOn("navSeg",v=>{D.dataset.nav=v;setPref("frais-nav",v)});
+  const hid=()=>{try{return JSON.parse(g("frais-masque")||"[]")}catch(e){return []}};
+  const hp=()=>{const h=hid();document.querySelectorAll("#homeSet button").forEach(b=>b.classList.toggle("on",!h.includes(b.dataset.v)));let t=$("hideSt");if(!t){t=document.createElement("style");t.id="hideSt";document.head.appendChild(t)}t.textContent=h.length?h.map(x=>"#"+x).join(",")+"{display:none!important}":""};hp();
+  $("homeSet").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;let h=hid();h=h.includes(b.dataset.v)?h.filter(x=>x!==b.dataset.v):[...h,b.dataset.v];setPref("frais-masque",JSON.stringify(h));hp()});
+}
+function payBalances(){const o={a:0,b:0};for(const e of exps){if(e.kind==="settle"){if(e.to==="a"||e.to==="b")o[e.to]-=e.amount}else if(e.who==="a"||e.who==="b")o[e.who]+=e.amount}return o}
+function renderSettings(){
+  avPaint();
+  const c=iaCfg(),on=syOn(),hasKey=PROV[c.mode]&&(c.keys||{})[c.mode];
+  $("iaState").className="stOk"+(c.mode==="foyer"||hasKey?"":" no");
+  $("iaState").textContent=c.mode==="foyer"?(on?"✓ IA active sur vos 2 téléphones":"✓ IA du foyer active"):hasKey?"✓ IA active sur ce téléphone ("+PROV[c.mode].n+")":"Lecture des tickets sans IA sur ce téléphone";
+  $("payTrack").checked=!!cfg.payTrack;$("payBox").hidden=!cfg.payTrack;if(!cfg.payTrack)return;
+  if(document.activeElement!==$("pnA"))$("pnA").value=payName("a");if(document.activeElement!==$("pnB"))$("pnB").value=/^Personne 2$/.test(cfg.names.b)?"":cfg.names.b;
+  const m={c:0,a:0,b:0};for(const e of monthExps())if(e.kind!=="settle")m[e.who==="a"||e.who==="b"?e.who:"c"]+=e.amount;
+  const tot=m.c+m.a+m.b,R=50,C=2*Math.PI*R;let off=0;
+  $("payPie").innerHTML=`<svg viewBox="0 0 120 120" role="img" aria-label="Répartition du mois"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--soft)" stroke-width="18"/>${tot?["c","a","b"].filter(k=>m[k]).map(k=>{const L=m[k]/tot*C,g=Object.values(m).filter(Boolean).length>1?2:0,el=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${PCOL[k]}" stroke-width="18" stroke-dasharray="${Math.max(L-g,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return el}).join(""):""}<text x="60" y="58" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">${tot?eur(tot).replace(/,\d\d/,""):"0 €"}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mute)">ce mois</text></svg>`;
+  $("payLeg").innerHTML=["c","a","b"].map(k=>`<div><i style="background:${PCOL[k]}"></i><span>${esc(payName(k))}</span><b>${eur(m[k])}</b></div>`).join("");
+  const bal=payBalances(),due=["a","b"].filter(k=>bal[k]>0);
+  $("payOwe").innerHTML=due.length?`<div class="hyp" style="border-left-color:var(--reco);background:var(--recosoft)">Le compte commun doit ${due.map(k=>`<b>${eur(bal[k])}</b> à ${esc(payName(k))}`).join(" et ")}.</div>${due.map(k=>`<button class="p" data-refund="${k}">Enregistrer le remboursement de ${esc(payName(k))}</button>`).join(" ")}`:`<p class="note">Personne n'a d'avance à se faire rembourser.</p>`;
+}
+document.addEventListener("click",async ev=>{
+  const r=ev.target.closest("[data-refund]");
+  if(r){const k=r.dataset.refund,amt=payBalances()[k];if(amt<=0)return;const e={id:newId(),label:"Remboursement à "+payName(k),amount:amt,date:today(),cat:"autres",payer:k,pctA:50,kind:"settle",who:"c",to:k,ts:Date.now()};await saveExp(e);toast(`Remboursement de ${eur(amt)} à ${esc(payName(k))} enregistré.`,async()=>{await delExp(e.id)});return}
+  const w=ev.target.closest("[data-tkwho]");
+  if(w){const e0=exps.find(x=>x.id===$("tkDlg").dataset.id);if(!e0)return;const k0=grpKey(e0);for(const x of exps.filter(x=>grpKey(x)===k0))await saveExp({...x,who:w.dataset.tkwho});document.querySelectorAll("[data-tkwho]").forEach(b=>b.classList.toggle("on",b===w));snd&&snd("add")}
+});
+$("linkQr").onclick=()=>{
+  const c=iaCfg(),m=PROV[c.mode]?c.mode:Object.keys(c.keys||{}).find(k=>PROV[k]&&c.keys[k]),k=m&&(c.keys||{})[m];
+  if(syOn()){const o={u:sy.u,k:sy.k,f:sy.f};if(k&&c.mode!=="foyer")o.ia={m,k,mo:(c.models||{})[m]||PROV[m].m};
+    const link=location.origin+location.pathname+"#rejoindre="+b64u(JSON.stringify(o));
+    if(!showQr("Relier le téléphone de ma partenaire","<b>1.</b> Sur son téléphone, ouvrez l'<b>appareil photo</b> et visez ce code.<br><b>2.</b> Touchez le lien qui apparaît. C'est tout : dépenses, liste de courses et IA arrivent toutes seules.",link,"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à vos dépenses."+(o.ia?" Il contient aussi votre clé d'IA.":"")))$("linkMsg").textContent="Le QR code n'a pas pu se charger. Réessayez avec du réseau.";return}
+  if(k){$("iaQr").click();$("linkMsg").textContent="Ce QR code installe l'IA seulement. Pour partager aussi les dépenses, créez d'abord l'espace commun (« Espace commun » ci-dessous).";return}
+  $("syncBox").open=true;$("syncBox").scrollIntoView({behavior:"smooth"});$("linkMsg").textContent="Pour relier les deux téléphones, créez d'abord votre espace commun, ici, une seule fois.";
+};
+$("xAll").onclick=()=>{
+  const q=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=c=>(c/100).toFixed(2).replace(".",",");
+  const rows=[["Date","Heure","Enseigne","Ville","Adresse","Catégorie","Article","Nom sur le ticket","Quantité","Prix unitaire","Montant","Ticket","Type","Payé par","Ajouté par"]];
+  const L=[...exps].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  for(const e of L){const base=[e.date||"",e.time||"",e.place||"",e.city||"",e.addr||"",catName(e.cat).split(" (")[0]],tail=[e.ticket||grpKey(e),e.kind==="settle"?"Remboursement":"Dépense",payName(e.kind==="settle"?"c":(e.who==="a"||e.who==="b"?e.who:"c")),e.by||""];
+    if(e.lines&&e.lines.length)for(const l of e.lines){const qq=+l.q>0?+l.q:1;rows.push([...base,l.n||l.p||"",l.p||"",String(qq).replace(".",","),n(l.u||Math.round(l.t/qq)),n(l.t),...tail])}
+    else rows.push([...base,e.detail||e.label||"",e.label||"","","",n(e.amount),...tail])}
+  const csv="﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="notre-budget-depenses-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  $("xAllMsg").textContent=`✓ ${rows.length-1} lignes exportées (${exps.length} dépenses). Le fichier est dans vos téléchargements.`;
+};
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();$("myName").value=myName();splash();
 iaCheckLink();
