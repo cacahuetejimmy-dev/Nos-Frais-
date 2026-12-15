@@ -384,6 +384,16 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .trTip{border-left:4px solid var(--reco)!important;background:var(--recosoft)!important}.trTip b{color:var(--reco)}
 .trCar{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}.trCar>summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.trCar>summary small{color:var(--mute);font-weight:500}
 
+
+.dkAsk{position:absolute;inset:auto 10px 10px;z-index:5;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 18px 40px #0f0c2240;display:grid;gap:8px;text-align:center;animation:dkUp .25s}@keyframes dkUp{from{transform:translateY(20px);opacity:0}}.dkAsk b{font:800 20px "Plus Jakarta Sans",system-ui;color:var(--reco)}.dkAsk span{color:var(--mute);font-size:14px}.dkAsk button{min-height:50px;border-radius:14px}.dkAsk .lnk{background:none;border:0;color:var(--mute);min-height:36px}
+.dkK{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px}.dkKe{font-size:28px}.dkKn{flex:1;min-width:0}.dkKn b{display:block;font-size:15px;color:var(--ink);width:auto}.dkKn small{color:var(--mute)}.dkK .p{min-height:40px;padding:0 12px;border-radius:12px}.dkKx{min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--mute)}
+.dkLiked .note{width:100%;margin:0 0 4px}
+.ckDlg{max-width:min(560px,100vw)}.ckTop{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-weight:600}.ckTop button{border:0;background:none;color:var(--acc);font-weight:700;padding:0;min-height:40px}
+.ckHd{display:flex;gap:12px;align-items:center;margin:8px 0}.ckHd>span{font-size:44px}.ckHd h2{font-size:22px}.ckHd small{color:var(--mute)}
+.ckProg{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-bottom:12px}.ckProg i{display:block;height:100%;background:var(--reco);transition:width .3s}
+.ckIng{display:grid;gap:6px;margin-bottom:12px}.ckIng button{text-align:left;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 14px}.ckIng button.on{border-color:var(--reco);background:var(--recosoft);color:var(--reco)}
+.ckGo{width:100%;min-height:54px;margin-top:10px;font-size:17px}
+.ckStep{font-size:21px;line-height:1.45;font-weight:600;margin:18px 0 26px;min-height:120px}.ckNav{display:flex;gap:10px}.ckNav button{flex:1;min-height:54px;border-radius:14px;font-size:16px}
 /* v58 cartes repas */
 .ckTypes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 8px;margin-top:10px}.ckTypes::-webkit-scrollbar{display:none}.ckTypes button{flex:none;min-height:42px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0 14px}.ckTypes button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .deck{margin-top:8px}.dkStack{position:relative;height:440px;max-width:340px;margin:0 auto}
@@ -401,7 +411,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .dkBtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:30px}.dkBtns button{border-radius:50%;padding:0;border:0;box-shadow:0 8px 18px #0f0c2224;display:grid;place-items:center}
 .dkNo,.dkYes{width:64px;height:64px;min-height:64px;font-size:28px}.dkNo{background:var(--card);color:var(--red)}.dkYes{background:var(--reco);color:#fff}.dkUn{width:46px;height:46px;min-height:46px;background:var(--card);color:#e8a33d;font-size:20px}.dkUn:disabled{opacity:.4}
 .dkHint{text-align:center}
-.dkLiked{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dkLiked b{width:100%;color:var(--reco);font-size:14px}.dkLiked span{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 12px;font-size:13.5px}.dkLiked button{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute)}
+.dkLiked{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dkLiked b{width:100%;color:var(--reco);font-size:14px}.dkLiked>span{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 12px;font-size:13.5px}.dkLiked>span button{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute)}
 .dkEnd{background:var(--card);border-radius:22px;padding:24px;text-align:center;display:grid;gap:8px;justify-items:center}.dkEnd>span{font-size:48px}
 :root[data-flat] .dkIn{transition:none}
 /* v57 réglages */
@@ -702,7 +712,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 58</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 59</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -2355,11 +2365,15 @@ function loadPhotos(){document.querySelectorAll("#ckOut .ph[data-wiki]").forEach
 const nrmW=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const dishLike=n=>{const w=nrmW(n).split(/[^a-z]+/).filter(x=>x.length>3);let best=null,sc=0;for(const d of DISHES){const dn=nrmW(d.n);const k=w.filter(x=>dn.includes(x)).length;if(k>sc){sc=k;best=d}}return sc>=2||(best&&nrm(n)===nrm(best.n))?best:null};
 let ckDeck=null;
-const ckLiked=()=>{try{return JSON.parse(localStorage.getItem("frais-repas-ok")||"[]")}catch(e){return []}};
+const ckLikedO=()=>{let L=[];try{L=JSON.parse(localStorage.getItem("frais-repas-ok")||"[]")}catch(e){}return L.map(x=>typeof x==="string"?(DISHES.find(d=>d.n===x)?{...DISHES.find(d=>d.n===x),hv:[],ms:[]}:{n:x,e:"🍽️",hv:[],ms:[],s:[]}):x)};
+const ckLiked=()=>ckLikedO().map(x=>x.n);
+const ckSaveLiked=L=>{try{localStorage.setItem("frais-repas-ok",JSON.stringify(L.slice(0,12).map(d=>({n:d.n,e:d.e,w:d.w||"",m:d.m||"",hv:d.hv||[],ms:d.ms||[],s:d.s||[]}))))}catch(e){}};
+function ckKeep(d){const L=ckLikedO().filter(x=>x.n!==d.n);L.unshift(d);ckSaveLiked(L)}
 function cookShow(type,list,ai){ckRes=list;ckDeck={type,list,i:0,flip:false,hist:[],ai};document.querySelectorAll(".ckTypes [data-cook]").forEach(b=>b.classList.toggle("on",b.dataset.cook===type));deckPaint();setTimeout(()=>$("ckOut").scrollIntoView({behavior:"smooth",block:"start"}),60)}
 function deckPaint(){
   const out=$("ckOut"),D=ckDeck;if(!D)return;const d=D.list[D.i],L=ckLiked();
-  const lk=L.length?`<div class="dkLiked"><b>♥ Nos repas retenus</b>${L.map((n,k)=>`<span>${esc(n)}<button type="button" data-dkrm="${k}" aria-label="Retirer ${esc(n)}">✕</button></span>`).join("")}</div>`:"";
+  const LO=ckLikedO();
+  const lk=LO.length?`<div class="dkLiked"><b>⭐ Mis de côté</b><p class="note">Gardez les idées qui vous tentent, puis choisissez la meilleure et touchez « Cuisiner ».</p>${LO.map((x,k)=>`<div class="dkK"><span class="dkKe">${esc(x.e||"🍽️")}</span><span class="dkKn"><b>${esc(x.n)}</b>${x.m?`<small>⏱ ${esc(x.m)}</small>`:""}</span><button type="button" class="p" data-dkcook="${k}">👩‍🍳 Cuisiner</button><button type="button" class="dkKx" data-dkrm="${k}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join("")}</div>`:"";
   if(!d){out.innerHTML=`<div class="dkEnd"><span>🍽️</span><b>C'est tout pour cette fois</b><p class="note">Vous avez gardé ${L.length} idée${L.length>1?"s":""}.</p><div class="tools"><button class="p" data-dkagain="1">Revoir les idées</button>${sample&&sample.json?`<button data-cookai="${D.type}">✨ D'autres idées (IA, 10 s max)</button>`:""}</div></div>${lk}`;return}
   const n=d.hv.length+d.ms.length,ph=x=>`<div class="ph"${x.w?` data-wiki="${esc(x.w)}"`:""}>${esc(x.e||"🍽️")}<img alt="${esc(x.n)}" hidden></div>`;
   out.innerHTML=`<div class="deck"><div class="dkStack">${[2,1].map(k=>D.list[D.i+k]?`<div class="dkU dkU${k}"></div>`:"").join("")}
@@ -2369,14 +2383,15 @@ function deckPaint(){
     <div class="dkB"><h4>${esc(d.e||"")} ${esc(d.n)}</h4><div class="dkH">Ingrédients</div><div class="dkIng">${d.hv.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join("")}${d.ms.map(x=>`<span class="ko">+ ${esc(x)}</span>`).join("")}</div>
      ${d.s&&d.s.length?`<div class="dkH">Préparation</div><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
      ${d.ms.length?`<button class="p" data-ckmiss="${D.i}">🛒 Ajouter ${d.ms.length>1?"les "+d.ms.length+" manquants":"le manquant"} à la liste</button>`:""}</div>
-   </div></div></div>
+   </div></div>${D.ask?`<div class="dkAsk"><b>Ça vous tente !</b><span>${esc(d.n)}</span><button type="button" class="p" data-dkgo="cook">👩‍🍳 On le cuisine maintenant</button><button type="button" data-dkgo="keep">⭐ Mettre de côté et voir d'autres idées</button><button type="button" class="lnk" data-dkgo="back">Annuler</button></div>`:""}</div>
    <div class="dkBtns"><button type="button" class="dkNo" data-dk="no" aria-label="Passer">✕</button><button type="button" class="dkUn" data-dk="undo" aria-label="Revenir" ${D.hist.length?"":"disabled"}>↺</button><button type="button" class="dkYes" data-dk="yes" aria-label="Garder">♥</button></div>
    <p class="note dkHint">Glissez à droite pour garder, à gauche pour passer. ${D.i+1} / ${D.list.length}</p></div>${lk}`;
   loadPhotos();deckDrag($("dkTop"));
 }
 function deckDecide(ok){
   const D=ckDeck;if(!D)return;const d=D.list[D.i];if(!d)return;const c=$("dkTop");
-  if(ok){const L=ckLiked().filter(x=>x!==d.n);L.unshift(d.n);try{localStorage.setItem("frais-repas-ok",JSON.stringify(L.slice(0,12)))}catch(e){}snd("add")}else snd("other");
+  if(ok===true){D.ask=true;D.flip=false;snd("add");deckPaint();return}
+  D.ask=false;ok=ok==="keep";if(ok)ckKeep(d);else snd("other");
   D.hist.push({i:D.i,ok,n:d.n});
   if(c){c.style.transition="transform .28s ease-in,opacity .28s";c.style.transform=`translateX(${ok?520:-520}px) rotate(${ok?24:-24}deg)`;c.style.opacity="0"}
   setTimeout(()=>{D.i++;D.flip=false;deckPaint()},c?260:0);
@@ -2390,9 +2405,35 @@ function deckDrag(c){
   c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
 }
 document.addEventListener("click",ev=>{
-  const k=ev.target.closest("[data-dk]");if(k&&ckDeck){const a=k.dataset.dk;if(a==="undo"){const h=ckDeck.hist.pop();if(!h)return;if(h.ok){const L=ckLiked();const j=L.indexOf(h.n);if(j>=0){L.splice(j,1);localStorage.setItem("frais-repas-ok",JSON.stringify(L))}}ckDeck.i=h.i;ckDeck.flip=false;deckPaint()}else deckDecide(a==="yes");return}
-  const r=ev.target.closest("[data-dkrm]");if(r){const L=ckLiked();L.splice(+r.dataset.dkrm,1);localStorage.setItem("frais-repas-ok",JSON.stringify(L));deckPaint();return}
+  const k=ev.target.closest("[data-dk]");if(k&&ckDeck){const a=k.dataset.dk;if(a==="undo"){const h=ckDeck.hist.pop();if(!h)return;if(h.ok)ckSaveLiked(ckLikedO().filter(x=>x.n!==h.n));ckDeck.i=h.i;ckDeck.flip=false;ckDeck.ask=false;deckPaint()}else deckDecide(a==="yes");return}
+  const r=ev.target.closest("[data-dkrm]");if(r){const L=ckLikedO();L.splice(+r.dataset.dkrm,1);ckSaveLiked(L);deckPaint();return}
+  const g=ev.target.closest("[data-dkgo]");if(g&&ckDeck){const a=g.dataset.dkgo,d=ckDeck.list[ckDeck.i];if(a==="back"){ckDeck.ask=false;deckPaint();return}if(a==="keep"){deckDecide("keep");toast(`⭐ ${esc(d.n)} mis de côté`);return}if(a==="cook"&&d){ckDeck.ask=false;ckDeck.hist.push({i:ckDeck.i,ok:false,n:d.n});ckDeck.i++;deckPaint();cookOpen(d)}return}
+  const ck=ev.target.closest("[data-dkcook]");if(ck){const d=ckLikedO()[+ck.dataset.dkcook];if(d)cookOpen(d,true);return}
   if(ev.target.closest("[data-dkagain]")&&ckDeck){ckDeck.i=0;ckDeck.hist=[];deckPaint()}
+});
+
+/* mode cuisine : ingrédients à cocher puis une étape à la fois */
+let ckCur=null;
+function cookOpen(d,fromKept){
+  let dl=$("ckDlg");if(!dl){document.body.insertAdjacentHTML("beforeend",`<dialog id="ckDlg" class="sheet ckDlg" aria-labelledby="ckDT"><div id="ckDB"></div></dialog>`);dl=$("ckDlg");dl.addEventListener("click",ev=>{if(ev.target===dl)dl.close()})}
+  ckCur={d,step:-1,got:new Set(d.hv||[]),kept:!!fromKept};cookPaint();dl.showModal();snd("done");
+}
+function cookPaint(){
+  const {d,step,got}=ckCur,S=d.s&&d.s.length?d.s:["Préparez la recette à votre façon."],ing=[...(d.hv||[]),...(d.ms||[])],miss=(d.ms||[]).filter(x=>!got.has(x));
+  const head=`<div class="ckTop"><button type="button" data-ckx="close">‹ Retour</button><span>${step<0?"Ingrédients":"Étape "+(step+1)+" sur "+S.length}</span></div><div class="ckHd"><span>${esc(d.e||"🍽️")}</span><div><h2 id="ckDT">${esc(d.n)}</h2>${d.m?`<small>⏱ ${esc(d.m)}</small>`:""}</div></div><div class="ckProg"><i style="width:${Math.round((step+1)/(S.length)*100)}%"></i></div>`;
+  $("ckDB").innerHTML=head+(step<0?`<p class="note">Cochez ce que vous avez sorti.</p><div class="ckIng">${ing.length?ing.map(x=>`<button type="button" data-ckg="${esc(x)}" class="${got.has(x)?"on":""}">${got.has(x)?"✓":"○"} ${esc(x)}</button>`).join(""):'<p class="note">Pas de liste d\'ingrédients pour cette idée.</p>'}</div>
+     ${miss.length?`<button type="button" data-ckx="miss">🛒 Ajouter ${miss.length>1?"les "+miss.length+" manquants":"le manquant"} à la liste</button>`:""}
+     <button type="button" class="p ckGo" data-ckx="next">C'est parti 👩‍🍳</button>`
+    :`<p class="ckStep">${esc(S[step])}</p><div class="ckNav"><button type="button" data-ckx="prev">‹ Précédent</button>${step<S.length-1?`<button type="button" class="p" data-ckx="next">Suivant ›</button>`:`<button type="button" class="p" data-ckx="done">✓ C'est prêt !</button>`}</div>`);
+}
+document.addEventListener("click",ev=>{
+  if(!ckCur)return;const g=ev.target.closest("#ckDlg [data-ckg]");if(g){const k=g.dataset.ckg;ckCur.got.has(k)?ckCur.got.delete(k):ckCur.got.add(k);cookPaint();return}
+  const b=ev.target.closest("#ckDlg [data-ckx]");if(!b)return;const a=b.dataset.ckx,S=(ckCur.d.s&&ckCur.d.s.length)?ckCur.d.s.length:1;
+  if(a==="close"){$("ckDlg").close();return}
+  if(a==="next"){ckCur.step=Math.min(S-1,ckCur.step+1);cookPaint();snd("check");return}
+  if(a==="prev"){ckCur.step=Math.max(-1,ckCur.step-1);cookPaint();return}
+  if(a==="miss"){const m=(ckCur.d.ms||[]).filter(x=>!ckCur.got.has(x));for(const n of m){const k=shopKey(n);shopSet(k,{n:n.charAt(0).toUpperCase()+n.slice(1),st:"list",ck:false,q:(shop[k]&&shop[k].st==="list"&&shop[k].q)||1})}snd("done");toast(`🛒 ${m.length} produit${m.length>1?"s":""} ajouté${m.length>1?"s":""} à la liste`);b.disabled=true;b.textContent="✓ Ajouté à la liste";return}
+  if(a==="done"){const n=ckCur.d.n;ckSaveLiked(ckLikedO().filter(x=>x.n!==n));$("ckDlg").close();snd("done");toast(`Bon appétit ! 😋 ${esc(n)}`);if(ckDeck)deckPaint()}
 });
 function cook(type,more){
   const have=cookStock();ckTry=more?ckTry+1:0;
