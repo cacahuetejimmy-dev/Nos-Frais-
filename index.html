@@ -137,11 +137,11 @@ footer{padding-block:28px}
 #tkDel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #tkDelAsk{background:var(--redsoft);border-radius:14px;padding:12px 14px;margin-bottom:12px}#tkDelAsk b{color:var(--red)}
 button.danger{background:var(--red);color:#fff;border-color:var(--red)}
-.tkstack{display:block;position:relative;width:100%;height:178px;border:0;border-radius:20px;background:var(--soft);perspective:800px;overflow:hidden;margin:0 0 14px;padding:0;cursor:pointer;box-shadow:none}
-.tkstack .tsh{position:absolute;left:14px;top:10px;right:14px;text-align:left;font-size:13px;font-weight:600;color:var(--mute)}
-.tsc{position:absolute;left:50%;top:44px;width:128px;height:112px;margin-left:-64px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 18px #0f0c2226;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;color:var(--ink);transform-origin:50% 150%;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(calc(var(--i)*3px),calc(var(--i)*-3px)) rotateX(14deg)}
-.tsc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsc b.n{font-size:16px}.tsc .logo{width:26px;height:26px;font-size:12px}
-.tkstack.fan .tsc{transform:translateX(calc(var(--k)*var(--sp))) rotate(calc(var(--k)*6deg))}
+.tkflow-h{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.tkflow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 66px) 16px;margin:0 -18px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tkflow::-webkit-scrollbar{display:none}
+.tsc{flex:0 0 132px;scroll-snap-align:center;height:132px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 22px #0f0c2224;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;color:var(--ink);font-weight:400;min-height:0;transition:transform .12s linear;position:relative}
+.tsc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsc b.n{font-size:17px;margin-top:auto}.tsc small{color:var(--mute)}.tsc .logo{width:28px;height:28px;font-size:12px}
 @media(prefers-reduced-motion:reduce){.tsc{transition:none}}
 #quick{background:#0f0c22;color:#fff;border-radius:24px;padding:16px;margin:12px 0 0;display:grid;gap:12px;border:0;box-shadow:0 10px 30px #0f0c2240}
 #quick h2{margin:0;color:#fff;font-size:15px;font-weight:600;opacity:.85;font-family:Inter,sans-serif}
@@ -658,7 +658,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 55</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 56</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -890,18 +890,16 @@ function render(){
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
 }
-/* pile des tickets du dernier jour d'achat (effet 3D) */
+/* tickets du mois étalés en carrousel 3D : on balaie pour les faire défiler, on touche pour ouvrir */
 function renderStack(rows){
-  const el=$("tkStack");if(!el)return;const R=rows.filter(r=>r.kind!=="settle");
-  if(!R.length){el.innerHTML="";return}
-  const cnt={};for(const r of R)cnt[r.date]=(cnt[r.date]||0)+1;const last=Object.keys(cnt).filter(d=>cnt[d]>=2).sort().pop();
-  if(!last){el.innerHTML="";return}const D=R.filter(r=>r.date===last).slice(0,5);
-  const n=D.length,tot=D.reduce((t,r)=>t+r.amount,0);
-  el.innerHTML=`<button class="tkstack" type="button" style="--sp:${Math.min(84,Math.floor(168/(n-1)))}px" aria-expanded="false" aria-label="Les ${n} tickets du ${esc(fmtD(dOf(last)))} : toucher pour les étaler"><span class="tsh">${esc(new Date(last+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))} · ${n} tickets · ${eur(tot)}</span>${D.map((r,i)=>`<span class="tsc" style="--i:${i};--k:${i-(n-1)/2}" data-tko="${esc(r.id)}">${storeLogo(r.place||r.label)}<b>${esc(r.place||r.label)}</b><b class="n">${eur(r.amount)}</b></span>`).join("")}</button>`;
+  const el=$("tkStack");if(!el)return;const R=rows.filter(r=>r.kind!=="settle").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.amount-a.amount).slice(0,40);
+  if(R.length<2){el.innerHTML="";return}
+  el.innerHTML=`<div class="tkflow-h">${R.length} tickets ce mois-ci · balayez pour les voir</div><div class="tkflow" role="list">${R.map(r=>`<button type="button" class="tsc" role="listitem" data-tko="${esc(r.id)}" aria-label="${esc((r.place||r.label)+", "+eur(r.amount))}">${storeLogo(r.place||r.label)}<b>${esc(r.place||r.label)}</b><small>${esc(new Date(r.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}))}</small><b class="n">${eur(r.amount)}</b></button>`).join("")}</div>`;
+  const F=el.querySelector(".tkflow");let raf=0;
+  const tilt=()=>{raf=0;const c=F.scrollLeft+F.clientWidth/2;for(const x of F.children){const d=(x.offsetLeft+x.offsetWidth/2-c)/x.offsetWidth;const k=Math.max(-1.6,Math.min(1.6,d));x.style.transform=`perspective(700px) rotateY(${(-k*28).toFixed(1)}deg) scale(${(1-Math.min(.18,Math.abs(k)*.12)).toFixed(3)})`;x.style.zIndex=String(100-Math.round(Math.abs(d)*10))}};
+  F.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(tilt)},{passive:true});requestAnimationFrame(tilt);
 }
-document.addEventListener("click",ev=>{const st=ev.target.closest(".tkstack");if(!st)return;
-  const c=ev.target.closest("[data-tko]");if(st.classList.contains("fan")&&c){openTicket(c.dataset.tko);return}
-  const f=!st.classList.contains("fan");st.classList.toggle("fan",f);st.setAttribute("aria-expanded",String(f));try{snd&&f&&navigator.vibrate&&navigator.vibrate(12)}catch(e){}});
+document.addEventListener("click",ev=>{const c=ev.target.closest(".tkflow [data-tko]");if(c)openTicket(c.dataset.tko)});
 function splitTxt(e){if(e.pctA===100)return esc(cfg.names.a)+" seul·e";if(e.pctA===0)return esc(cfg.names.b)+" seul·e";return `${pc(e.pctA)} % / ${pc(100-e.pctA)} %`}
 function fillCfg(){
   $("nA").value=cfg.names.a;$("nB").value=cfg.names.b;
