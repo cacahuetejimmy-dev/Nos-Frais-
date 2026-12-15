@@ -172,7 +172,7 @@ button.danger{background:var(--red);color:#fff;border-color:var(--red)}
 @media(max-width:640px){
  .tabs{display:none!important}
  body{padding-bottom:calc(154px + env(safe-area-inset-bottom))!important;--navh:150px}
- #ring{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(150px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--card) 74%,transparent);pointer-events:none}
+ #ring{touch-action:pan-y;display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(150px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--card) 74%,transparent);pointer-events:none}
  #ring>*{pointer-events:auto}
  .rgStage{position:absolute;left:0;right:0;top:4px;height:100px;perspective:800px;pointer-events:none;overflow:hidden}
  .rgRing{position:absolute;left:50%;top:0;width:0;height:100%;transform-style:preserve-3d;transform:translateZ(-260px) rotateY(var(--rot,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -658,7 +658,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 54</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 55</p>
     </details>
     <details>
       <summary>Prénom et apparence</summary>
@@ -1281,6 +1281,18 @@ let ringPos=0;
   $("rgDots").innerHTML=T.map(()=>"<i></i>").join("");
   const go=d=>{const i=((ringPos+d)%5+5)%5;location.hash="#"+VIEWS[i]};
   $("rgPrev").onclick=()=>go(-1);$("rgNext").onclick=()=>go(1);
+})();
+/* glisser le doigt sur le carrousel pour le faire tourner */
+(function(){const N=$("ring"),G=$("rgRing");let x0=null,y0=0,dx=0,drag=false;
+  N.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;drag=false},{passive:true});
+  N.addEventListener("touchmove",e=>{if(x0===null)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;if(!drag&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y))drag=true;if(!drag)return;e.preventDefault();dx=x;
+    const lim=Math.max(-ringPos,Math.min(4-ringPos,-dx/90));G.style.transition="none";G.style.setProperty("--rot",(-(ringPos+lim)*40)+"deg")},{passive:false});
+  const end=()=>{if(x0===null)return;x0=null;G.style.transition="";if(!drag)return;
+    let st=Math.round(-dx/90);const i=Math.max(0,Math.min(4,ringPos+st));
+    N.dataset.dragged="1";setTimeout(()=>delete N.dataset.dragged,350);
+    if(i!==ringPos){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}location.hash="#"+VIEWS[i]}else ringTo(ringPos)};
+  N.addEventListener("touchend",end);N.addEventListener("touchcancel",end);
+  N.addEventListener("click",e=>{if(N.dataset.dragged){e.preventDefault();e.stopPropagation()}},true);
 })();
 function ringTo(i){if(i<0)return;ringPos=i;
   $("rgRing").style.setProperty("--rot",(-ringPos*40)+"deg");
