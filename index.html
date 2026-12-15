@@ -350,6 +350,60 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .swipehint{font-size:13px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 
+
+/* v58 dépenses */
+.dz #dsum{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line)}
+.dsTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.dsT{font:800 34px/1.1 "Plus Jakarta Sans",system-ui;letter-spacing:-.02em}
+.dsE{font-size:13px;font-weight:700;border-radius:12px;padding:4px 9px}.dsE.dn{color:var(--reco);background:var(--recosoft)}.dsE.up{color:var(--red);background:var(--redsoft)}
+.dsS{font-size:13.5px;color:var(--mute);margin:4px 0 12px}
+.dsBar{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden}.dsBar button{border:0;padding:0;min-height:0;border-radius:0;transition:opacity .2s}
+.dTools{display:flex;gap:8px;align-items:center}.dchips{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.dchips::-webkit-scrollbar{display:none}
+.dchips button{flex:none;min-height:38px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px;padding:0 12px;display:flex;gap:6px;align-items:center}.dchips button i{width:9px;height:9px;border-radius:50%;background:var(--c)}.dchips button.on{border-color:var(--c,var(--acc));background:var(--soft)}
+#dView,#dSearch{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px;color:var(--ink)}
+#dSrch{margin-top:10px}
+.dz #tkStack{margin-top:10px}
+#list{margin-top:10px}.dDay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px;margin-bottom:10px}
+.dDayH{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;padding:10px 0 4px}
+#list .dRow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:0;border-top:1px solid var(--line)}.dRm{flex:1;min-width:0}.dRm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dRm small{display:block;color:var(--mute);font-size:13px}
+.dDots{display:flex;gap:4px}.dDots i{width:8px;height:8px;border-radius:50%}.dRa{font:800 15.5px "Plus Jakarta Sans",system-ui;min-width:70px;text-align:right;white-space:nowrap}
+.anaTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.anaTiles div{background:var(--soft);border-radius:14px;padding:10px 12px}.anaTiles b{display:block;font:800 18px "Plus Jakarta Sans",system-ui}.anaTiles small{color:var(--mute);font-size:12.5px}
+.anaTop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}.anaTop>span:first-child{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.anaS{display:flex;gap:6px;align-items:center}.anaS .logo{width:26px;height:26px}
+.dDet{margin-bottom:8px}.dDet>summary{min-height:48px;display:flex;align-items:center;font-weight:700}
+
+/* v58 trajets */
+.trz>#trip,.trz>#dayRep{display:grid;gap:10px}.trz>#dayRep{margin-top:10px}
+.trHome{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:10px;justify-items:start}.trHome b{font:800 20px "Plus Jakarta Sans",system-ui}.trHome p{margin:0;color:var(--mute);font-size:14.5px}.trHome input,.trHome button{width:100%}
+.trHi{width:54px;height:54px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:28px}
+.trWait{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;font-size:14px;color:var(--mute)}.trWait b{color:var(--ink)}
+.trBand{background:linear-gradient(135deg,#0b6fa8,#5b4bdb);color:#fff;border-radius:22px;padding:16px}.trBand small{opacity:.85;font-size:13px}.trBand>div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px}.trBand b{display:block;font:800 24px "Plus Jakarta Sans",system-ui}.trBand span{font-size:12.5px;opacity:.85}
+.trSel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}.trSelH{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}.trSelH b::first-letter{text-transform:uppercase}.trSelH a{font-weight:700;font-size:13px;white-space:nowrap}
+.trPath{display:flex;align-items:center;margin:16px 0 12px}.trPath i{flex:1;height:0;border-top:3px dotted #0b6fa8;min-width:10px}.trPt{flex:none;width:40px;height:40px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line);display:grid;place-items:center;font-size:18px}.trPt .logo{width:26px;height:26px;border-radius:7px}
+.trSelK{display:flex;gap:16px;font-size:13.5px;color:var(--mute);flex-wrap:wrap}.trSelK b{color:var(--ink)}
+.trList{display:grid;gap:6px}.trList button{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left;color:var(--ink);min-height:56px}.trList button.on{border-color:#0b6fa8}
+.trD{width:56px;font-weight:700;font-size:13px}.trL{flex:1;display:flex;gap:4px}.trL .logo{width:26px;height:26px;border-radius:7px}.trK{text-align:right;font-size:13px;display:grid}.trK small{color:var(--mute)}
+.trTip{border-left:4px solid var(--reco)!important;background:var(--recosoft)!important}.trTip b{color:var(--reco)}
+.trCar{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}.trCar>summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.trCar>summary small{color:var(--mute);font-weight:500}
+
+/* v58 cartes repas */
+.ckTypes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 8px;margin-top:10px}.ckTypes::-webkit-scrollbar{display:none}.ckTypes button{flex:none;min-height:42px;border-radius:21px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0 14px}.ckTypes button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.deck{margin-top:8px}.dkStack{position:relative;height:440px;max-width:340px;margin:0 auto}
+.dkU,.dkC{position:absolute;inset:0;border-radius:26px}.dkU{background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px #0f0c221f}.dkU1{transform:translateY(10px) scale(.95)}.dkU2{transform:translateY(20px) scale(.9)}
+.dkC{touch-action:pan-y;cursor:grab;perspective:1100px;z-index:2}
+.dkIn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s}.dkIn.fl{transform:rotateY(180deg)}
+.dkF,.dkB{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 18px 36px #0f0c2233;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dkF{display:flex;flex-direction:column}.dkF .ph{flex:1;display:grid;place-items:center;font-size:96px;background:linear-gradient(160deg,var(--soft),#ffd8c2);position:relative;overflow:hidden}.dkF .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.dkF .ph img.ok{opacity:1}
+.dkF .tm{position:absolute;bottom:118px;right:12px;background:#0f0c22b3;color:#fff;font-size:12.5px;border-radius:10px;padding:3px 8px}
+.stp{position:absolute;top:18px;border:3px solid;border-radius:10px;padding:2px 10px;font-weight:800;font-size:20px;background:#ffffffd9;opacity:0;z-index:3}.stp.yes{left:16px;color:var(--reco);transform:rotate(-12deg)}.stp.no{right:16px;color:var(--red);transform:rotate(12deg)}
+.dkTx{padding:14px 16px 16px}.dkTx h4{margin:0;font:800 20px/1.2 "Plus Jakarta Sans",system-ui}.dkHv{display:inline-block;margin-top:8px;background:var(--recosoft);color:var(--reco);font-weight:700;font-size:13px;border-radius:12px;padding:4px 10px}.dkTx small{float:right;margin-top:12px;color:var(--acc);font-weight:600;font-size:12.5px}
+.dkB{transform:rotateY(180deg);padding:18px;display:flex;flex-direction:column;gap:8px;overflow:auto}.dkB h4{margin:0;font:800 18px "Plus Jakarta Sans",system-ui}.dkH{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.dkIng{display:flex;flex-wrap:wrap;gap:5px}.dkIng span{font-size:13px;font-weight:600;border-radius:10px;padding:3px 9px}.dkIng .ok{background:var(--recosoft);color:var(--reco)}.dkIng .ko{background:var(--redsoft);color:var(--red)}
+.dkB ol{margin:0;padding-left:20px;font-size:14px;line-height:1.4}.dkB ol li{margin-bottom:4px}.dkB button{margin-top:auto}
+.dkBtns{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:30px}.dkBtns button{border-radius:50%;padding:0;border:0;box-shadow:0 8px 18px #0f0c2224;display:grid;place-items:center}
+.dkNo,.dkYes{width:64px;height:64px;min-height:64px;font-size:28px}.dkNo{background:var(--card);color:var(--red)}.dkYes{background:var(--reco);color:#fff}.dkUn{width:46px;height:46px;min-height:46px;background:var(--card);color:#e8a33d;font-size:20px}.dkUn:disabled{opacity:.4}
+.dkHint{text-align:center}
+.dkLiked{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dkLiked b{width:100%;color:var(--reco);font-size:14px}.dkLiked span{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 12px;font-size:13.5px}.dkLiked button{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute)}
+.dkEnd{background:var(--card);border-radius:22px;padding:24px;text-align:center;display:grid;gap:8px;justify-items:center}.dkEnd>span{font-size:48px}
+:root[data-flat] .dkIn{transition:none}
 /* v57 réglages */
 .avSet{display:flex;flex-wrap:wrap;gap:8px}.avSet button{width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:22px;padding:0;display:grid;place-items:center;font-weight:800;color:var(--acc)}.avSet button.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
 .chipSet{display:flex;flex-wrap:wrap;gap:8px}.chipSet button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:0 14px;font-weight:600}.chipSet button.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}.chipSet button.on::before{content:"✓ "}
@@ -472,28 +526,26 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 </main>
 </div>
 <div class="view w" data-v="depenses" hidden>
-  <div class="subtabs" role="tablist" aria-label="Sous-pages des dépenses"><button data-sub="liste">Tickets</button><button data-sub="mois">Le mois</button><button data-sub="ens">Enseignes</button></div>
-  <section data-sub="liste">
+  <div class="subtabs" role="tablist" aria-label="Sous-pages des dépenses"><button data-sub="liste">Tickets</button><button data-sub="mois">Analyse</button></div>
+  <section data-sub="liste" class="dz">
+    <div id="dsum"></div>
+    <div class="dTools"><div class="hs dchips" id="dchips"></div><button id="dView" type="button" aria-label="Changer d'affichage"></button><button id="dSearch" type="button" aria-label="Rechercher">🔍</button></div>
+    <div id="dSrch" hidden><input id="q" type="search" placeholder="Rechercher un produit, un magasin… (tous les mois)" aria-label="Rechercher une dépense"></div>
+    <select id="qc" aria-label="Filtrer par catégorie" hidden></select>
+    <h2 id="depH" class="vh">Dépenses du mois</h2>
+    <div id="pcard"></div><div id="dupWarn"></div>
     <div id="tkStack"></div>
-    <h2 id="depH">Dépenses du mois</h2>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Rechercher un produit, un magasin… (tous les mois)" aria-label="Rechercher une dépense">
-      <select id="qc" aria-label="Filtrer par catégorie" style="max-width:220px"></select>
-    </div>
-    <div id="pcard"></div><div id="dupWarn"></div><p class="swipehint">Touchez un ticket pour voir le détail, le modifier ou le supprimer. La recherche fouille tous les mois.</p><div id="list"></div>
+    <div id="list"></div>
   </section>
   <section data-sub="mois">
-    <h2>Le mois en un coup d'œil</h2><div id="glance"></div>
+    <h2>Le mois en un coup d'œil</h2><div id="glance"></div><div id="anaT"></div>
+  </section>
+  <section data-sub="off">
+    <div id="kpi"></div>
   </section>
   <section data-sub="mois">
-    <h2>Le mois en chiffres</h2><p class="note" style="margin-top:-4px">Touchez une couleur pour voir le détail d'une catégorie.</p><div id="kpi"></div>
-  </section>
-  <section data-sub="ens">
-    <h2>Par enseigne</h2><div id="places2"></div>
-  </section>
-  <section class="grid2" data-sub="ens">
-    <div>
-      <h2>Charges fixes</h2>
+    <details class="dDet"><summary>Toutes les enseignes</summary><div id="places2"></div></details>
+    <details class="dDet"><summary>Charges fixes (loyer, abonnements…)</summary>
       <p class="note">Loyer, crédit, abonnements… Notez-les une fois, puis ajoutez-les chaque mois en un clic.</p>
       <div id="fixed"></div>
       <div class="tools" style="margin-top:12px">
@@ -501,6 +553,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
         <button id="addFixed">Nouvelle charge fixe</button>
       </div>
     
+</details>
   </section>
 </div>
 <div class="view w" data-v="frigo" hidden>
@@ -540,10 +593,10 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
   </section>
   <section id="cookSec" data-sub="repas">
     <h2>Qu'est-ce qu'on mange ?</h2>
-    <p class="note">Touchez ce que vous avez sous la main (les produits à finir vite sont déjà cochés), puis demandez-moi un plat ou un dessert.</p>
+    <p class="note">Touchez ce que vous avez sous la main (les produits à finir vite sont déjà cochés), puis choisissez : je vous propose des cartes à garder ♥ ou passer ✕.</p>
     <div id="ckHave" class="chips"></div>
     <div class="ckAdd"><input id="ckIn" type="text" placeholder="Autre chose ? ex. pâtes, oeufs, chocolat…" aria-label="Ajouter un ingrédient"><button id="ckInB" aria-label="Ajouter">+</button></div>
-    <div class="tools ckBtns"><button class="p" data-cook="plat">🍽️ Propose-moi un plat</button><button class="p alt" data-cook="dessert">🍰 Propose-moi un dessert</button></div>
+    <div class="ckTypes" role="group" aria-label="Que proposer ?"><button data-cook="plat">🍽️ Plat</button><button data-cook="dessert">🍰 Dessert</button><button data-cook="jus">🥤 Jus</button><button data-cook="apero">🫒 Apéro</button><button data-cook="petitdej">☀️ Petit-déj</button></div>
     <div id="ckOut"></div>
   </section>
 </div>
@@ -569,13 +622,9 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div><h3>Même produit, prix selon l'enseigne</h3><div id="prodCmp"></div></div>
     </div>
   </section>
-  <section data-sub="trajets">
-    <h2>Trajets et essence</h2>
-    <div class="grid2">
-      <div><div id="trip"></div><div id="dayRep"></div><div id="tips"></div></div>
-      <div>
-        <details>
-          <summary>Domicile, distances et carburant</summary>
+  <section data-sub="trajets" class="trz">
+    <div id="trip"></div><div id="dayRep"></div><div id="tips"></div>
+    <details class="trCar" id="trCar"><summary><span>🚗 Ma voiture et mon domicile</span><small id="trCarS"></small></summary>
           <p class="note">Avec l'adresse de votre domicile, je calcule les kilomètres réels entre chez vous et vos magasins (cartes de l'IGN, gratuites). L'adresse reste sur vos téléphones.</p>
           <div class="row"><label class="wide">Adresse du domicile<input id="homeAddr" placeholder="12 rue des Lilas, 78260 Achères" autocomplete="street-address"></label></div>
           <p class="note">Sans adresse : indiquez la distance aller-retour pour chaque ville.</p>
@@ -585,10 +634,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
             <label>Prix du carburant (€/L)<input id="fuel" inputmode="decimal"></label>
           </div>
           <button class="p" id="saveTrip">Enregistrer</button>
-        </details>
-        <p class="note">Estimation : un aller-retour par ville et par jour d'achat.</p>
-      </div>
-    </div>
+    </details>
   </section>
 </div>
 <div class="view w" data-v="reglages" hidden>
@@ -656,7 +702,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 57</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 58</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -940,12 +986,43 @@ function render(){
    $("dupWarn").innerHTML=d.length?`<div class="hyp" style="border-left-color:var(--red);background:var(--redsoft)">⚠️ Doublon probable : ${d.map(([a,b])=>`${esc(a.place||"sans enseigne")} du ${esc(a.date.split("-").reverse().join("/"))} (${eur(a.amt)}) et ${esc(b.place||"sans enseigne")} du ${esc(b.date.split("-").reverse().join("/"))} (${eur(b.amt)})`).join(" ; ")}. Ouvrez l'un des deux avec « Modifier » puis « Supprimer » (gardez celui qui a le détail des articles).</div>`:""}
   const grp=new Map();for(const e of lst){const k=grpKey(e);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(e)}
   const xrows=[...grp.values()].map(G=>{if(G.length===1)return {...G[0],ids:G[0].id};const S=[...G].sort((a,b)=>b.amount-a.amount),e=S[0];return {...e,label:e.place||e.label,amount:G.reduce((t,x)=>t+x.amount,0),lines:S.flatMap(x=>x.lines||[]),cats:S.map(x=>x.cat),by:e.by,detail:"",ids:G.map(x=>x.id).join(",")}});
-  $("list").innerHTML=xrows.length?`<div class="xl">${xrows.map(e=>`<div class="xr${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}" data-ids="${esc(e.ids)}" data-tk="${esc(e.id)}" role="button" tabindex="0" aria-label="Voir le détail : ${esc(e.label)}"><div class="xrow">${storeLogo(e.place)}<div><b>${esc(e.label)}</b><small>${esc(new Date(e.date+"T12:00").toLocaleDateString("fr-FR",q?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}))}${e.place?" · "+esc(e.place)+(e.city?", "+esc(e.city):""):""} · ${e.kind==="settle"?"Remboursement":e.cats?e.cats.map(c=>esc(catName(c).split(" (")[0])).join(", "):esc(catName(e.cat))}${e.by?" · par "+esc(e.by):""}</small>${e.lines&&e.lines.length?`<small>${e.lines.length} article${e.lines.length>1?"s":""} : ${e.lines.slice(0,4).map(l=>productIcon(l.n||l.p,e.cat)+esc(l.n||l.p)).join(", ")}${e.lines.length>4?"…":""}</small>`:""}${e.detail?`<small>${esc(e.detail)}</small>`:""}</div></div><div class="xa"><b>${eur(e.amount)}</b><button data-ed="${esc(e.id)}" hidden>Modifier</button><span class="chev" aria-hidden="true">›</span></div></div>`).join("")}</div>`:`<div class="empty">${me.length||q?"Aucune dépense ne correspond à la recherche.":"Rien pour ce mois. Ajoutez une dépense ci-dessus, ou vos charges fixes."}</div>`;
+  renderDep(xrows,q,real,tot,by);
   renderSearchCard(q);renderWeek();try{renderStack(q?[]:xrows)}catch(e){}try{renderSettings()}catch(e){}if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
 }
+
+/* ---------- v58 : Dépenses épurées ---------- */
+function depParts(by){let p=CATS.filter(c=>by[c[0]]).map(c=>({k:c[0],n:catName(c[0]).split(" (")[0],v:by[c[0]]})).sort((a,b)=>b.v-a.v);if(p.length>7){const r=p.slice(6);p=p.slice(0,6).concat([{k:"_autres",n:"Autres",v:r.reduce((t,x)=>t+x.v,0)}])}return p.map((x,i)=>({...x,c:x.k==="_autres"?PIE_COL[7]:PIE_COL[i]}))}
+function renderDep(xrows,q,real,tot,by){
+  const qc=$("qc").value,parts=depParts(by),col={};parts.forEach(p=>col[p.k]=p.c);
+  const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((t,e)=>t+e.amount,0);
+  const ev=pt&&tot?Math.round((tot-pt)/pt*100):null,sel=parts.find(p=>p.k===qc);
+  const ntk=new Set(real.map(e=>e.ticket||grpKey(e))).size,narts=real.reduce((t,e)=>t+(e.lines?e.lines.length:(+e.items||0)),0);
+  const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),isNow=mkey(cur)===mkey(new Date()),dd=isNow?new Date().getDate():dim;
+  $("dsum").innerHTML=tot?`<div class="dsTop"><b class="dsT">${eur(sel?sel.v:tot)}</b>${ev!==null&&!sel?`<span class="dsE ${ev>0?"up":"dn"}">${ev>0?"▲":"▼"} ${Math.abs(ev)} % vs ${esc(pm.toLocaleDateString("fr-FR",{month:"long"}))}</span>`:""}</div>
+    <div class="dsS">${sel?`${esc(sel.n)} · ${Math.round(sel.v/tot*100)} % du mois · touchez encore pour tout voir`:`${ntk} ticket${ntk>1?"s":""} · ${narts} articles · ${eur(Math.round(tot/dd))} par jour`}</div>
+    <div class="dsBar">${parts.map(p=>`<button type="button" data-dcat="${p.k}" aria-label="${esc(p.n)} ${eur(p.v)}" style="flex:${p.v};background:${p.c};opacity:${!qc||qc===p.k?1:.25}"></button>`).join("")}</div>`:`<div class="dsS">Aucune dépense ce mois-ci. Touchez + pour scanner un ticket.</div>`;
+  $("dchips").innerHTML=tot?`<button type="button" data-dcat="" class="${qc?"":"on"}">Tout</button>`+parts.filter(p=>p.k!=="_autres").map(p=>`<button type="button" data-dcat="${p.k}" class="${qc===p.k?"on":""}" style="--c:${p.c}"><i></i>${esc(p.n)} <b>${eur(p.v).replace(/,\d\d/,"")}</b></button>`).join(""):"";
+  const mode=q?"list":(localStorage.getItem("frais-dview")||"list");
+  $("dView").textContent=mode==="list"?"🂠":"☰";$("dView").setAttribute("aria-label",mode==="list"?"Voir en cartes":"Voir en liste");
+  $("tkStack").hidden=mode!=="cards";$("list").hidden=mode==="cards";
+  if(q)$("dSrch").hidden=false;
+  const days=new Map();for(const e of xrows){const k=e.date||"";if(!days.has(k))days.set(k,[]);days.get(k).push(e)}
+  const dl=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR",q?{weekday:"short",day:"numeric",month:"short",year:"numeric"}:{weekday:"long",day:"numeric",month:"short"}):"Date à compléter";
+  $("list").innerHTML=xrows.length?[...days].map(([d,R])=>`<div class="dDay"><div class="dDayH"><span>${esc(dl(d))}</span><span>${eur(R.reduce((t,e)=>t+e.amount,0))}</span></div>${R.map(e=>{const n=e.lines&&e.lines.length?e.lines.length:(+e.items||0),cats=e.cats||[e.cat];
+    return `<div class="xr dRow${e.kind==="settle"?" settle":""}" data-id="${esc(e.id)}" data-ids="${esc(e.ids)}" data-tk="${esc(e.id)}" role="button" tabindex="0" aria-label="Voir le détail : ${esc(e.place||e.label)}">${storeLogo(e.place||e.label)}<div class="dRm"><b>${esc(e.place||e.label)}</b><small>${e.kind==="settle"?"Remboursement":(n?n+" article"+(n>1?"s":""):esc(catName(e.cat).split(" (")[0]))}${e.city?" · "+esc(e.city):""}${e.by?" · "+esc(e.by):""}</small></div><span class="dDots">${[...new Set(cats)].slice(0,3).map(c=>`<i style="background:${col[c]||PIE_COL[7]}"></i>`).join("")}</span><b class="dRa">${eur(e.amount)}</b></div>`}).join("")}</div>`).join(""):`<div class="empty">${q?"Rien trouvé pour cette recherche.":qc?"Aucune dépense dans cette catégorie ce mois-ci.":"Aucune dépense ce mois-ci."}</div>`;
+  // analyse : 3 chiffres + top enseignes
+  const st={};for(const e of real){const p=(e.place||"").trim();if(p&&!/en ligne/i.test(e.city||""))st[p]=(st[p]||0)+e.amount}
+  const top=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("anaT").innerHTML=tot?`<div class="anaTiles"><div><b>${ntk}</b><small>tickets</small></div><div><b>${eur(Math.round(tot/Math.max(1,ntk)))}</b><small>panier moyen</small></div><div><b>${eur(Math.round(tot/dd))}</b><small>par jour</small></div></div>${top.length?`<div class="anaTop"><span>Top enseignes</span>${top.map(([p,v])=>`<span class="anaS">${storeLogo(p)}<b>${eur(v).replace(/,\d\d/,"")}</b></span>`).join("")}</div>`:""}`:"";
+}
+document.addEventListener("click",ev=>{
+  const c=ev.target.closest("[data-dcat]");if(c){const k=c.dataset.dcat;if(k==="_autres")return;$("qc").value=$("qc").value===k?"":k;render();return}
+  if(ev.target.closest("#dView")){try{localStorage.setItem("frais-dview",(localStorage.getItem("frais-dview")||"list")==="list"?"cards":"list")}catch(e){}render();return}
+  if(ev.target.closest("#dSearch")){const b=$("dSrch");b.hidden=!b.hidden;if(!b.hidden)$("q").focus();else if($("q").value){$("q").value="";render()}}
+});
 /* tickets du mois étalés en carrousel 3D : on balaie pour les faire défiler, on touche pour ouvrir */
 function renderStack(rows){
   const el=$("tkStack");if(!el)return;const R=rows.filter(r=>r.kind!=="settle").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.amount-a.amount).slice(0,40);
@@ -1090,7 +1167,10 @@ function renderTrips(real){
   const kmOf=c=>+T.km[c.toLowerCase()]||0;
   const km=list.reduce((s,t)=>s+kmOf(t.c),0),cost=Math.round(km*T.conso/100*T.fuel*100);
   const hasKm=list.some(t=>kmOf(t.c)>0);
-  $("trip").innerHTML=`<div class="kp"><div><b>${days}</b><span>jours de courses ce mois</span></div><div><b>${list.length}</b><span>trajets (ville et jour)</span></div><div><b>${hasKm?Math.round(km)+" km":"?"}</b><span>parcourus pour les achats</span></div><div><b>${hasKm?eur(cost):"?"}</b><span>d'essence estimée</span></div></div>`;
+  const nSt=new Set(real.filter(e=>e.place&&!isWebC(e.city)).map(e=>placeKey(e.place))).size;
+  $("trCarS").textContent=`${String(T.conso).replace(".",",")} L · ${String(T.fuel).replace(".",",")} €/L ›`;
+  if(!T.home)$("trip").innerHTML=`<div class="trHome"><span class="trHi">🏡</span><b>D'où partez-vous ?</b><p>Avec votre adresse, je calcule les kilomètres et l'essence de chaque sortie courses. Elle reste sur vos téléphones.</p><input id="trAddr" placeholder="12 rue des Lilas, Achères" autocomplete="street-address"><button class="p" id="trAddrOk" type="button">C'est mon adresse</button></div>${days?`<div class="trWait">En attendant : <b>${days} jour${days>1?"s":""} de courses</b> ce mois, dans <b>${nSt} magasin${nSt>1?"s":""}</b>.</div>`:""}`;
+  else if(!$("trip").querySelector(".trBand"))$("trip").innerHTML=`<div class="trBand"><small>${esc(cur.toLocaleDateString("fr-FR",{month:"long"}))} · courses en voiture</small><div><div><b>${days}</b><span>sortie${days>1?"s":""}</span></div><div><b>…</b><span>parcourus</span></div><div><b>…</b><span>d'essence</span></div></div></div>`;
   const tips=[];
   if(!list.length)tips.push("Renseignez la ville de vos achats (ou scannez vos tickets) pour suivre vos déplacements.");
   else if(!hasKm&&!T.home)tips.push("Indiquez l'adresse de votre domicile dans « Domicile, distances et carburant » : je calculerai les kilomètres réels et le coût en essence.");
@@ -1102,7 +1182,7 @@ function renderTrips(real){
   const cities=Object.entries(byCity).sort((a,b)=>b[1]-a[1]);
   if(cities.length>1)tips.push(`Villes fréquentées : ${esc(cities.map(([c,n])=>`${c} (${n} fois)`).join(", "))}. Privilégier une seule ville par sortie limite les kilomètres.`);
   if(prodSave>0)tips.push(`En achetant chaque produit dans l'enseigne où il est le moins cher, ce mois-ci vous auriez payé environ ${eur(prodSave)} de moins. À mettre en balance avec la distance.`);
-  $("tips").innerHTML=tips.map(t=>`<div class="tip">${t}</div>`).join("");
+  window.__trTip=T.home?tips.find(t=>!/domicile|ville de vos achats/i.test(t))||"":"";$("tips").innerHTML="";
   if(!document.activeElement||!document.activeElement.closest("details")){
     const all=[...new Set(exps.map(e=>(e.city||"").trim()).filter(c=>c&&!/en ligne|internet|web/i.test(c)))];
     $("kmRow").innerHTML=all.length?all.map(c=>`<label>${esc(c)} (km aller-retour)<input data-km="${esc(c.toLowerCase())}" inputmode="decimal" value="${T.km[c.toLowerCase()]||""}"></label>`).join(""):`<p class="note">Aucune ville saisie pour l'instant.</p>`;
@@ -2219,6 +2299,20 @@ const DISHES=[
  {t:"dessert",n:"Tiramisu",w:"Tiramisu",e:"☕",m:"30 min + 4 h au frais",i:[I("mascarpone",/mascarpone/),I("œufs",R_OEUF),I("biscuits",/biscuit|boudoir|spéculoos|speculoos/),I("café",/café|cafe/)],s:["Battre 3 jaunes avec 80 g de sucre, ajouter 250 g de mascarpone.","Monter les blancs en neige et les incorporer.","Tremper les biscuits dans le café, alterner biscuits et crème.","Saupoudrer de cacao, 4 h au frais."]},
  {t:"dessert",n:"Compote de pommes",w:"Compote",e:"🍎",m:"25 min",i:[I("pommes",/pomme(?! de terre)|poire/),I("cannelle",/cannelle/)],s:["Éplucher et couper les pommes.","Cuire à feu doux avec un fond d'eau 20 min.","Écraser à la fourchette.","Ajouter un peu de cannelle si vous aimez."]},
  {t:"dessert",n:"Verrines yaourt, fruits et granola",w:"Parfait (dessert)",e:"🍨",m:"10 min",i:[I("yaourt",/yaourt|skyr|fromage blanc/),I("fruits",/fraise|framboise|myrtille|banane|mangue|kiwi|pomme(?! de terre)/),I("granola ou biscuits",/granola|céréale|cereale|biscuit|spéculoos|speculoos/)],s:["Couper les fruits.","Alterner dans des verres : yaourt, fruits, granola.","Finir par un filet de miel.","Servir frais."]},
+ {t:"jus",n:"Jus d'orange pressé",w:"Jus d'orange",e:"🍊",m:"5 min",i:[I("oranges",/orange/)],s:["Rouler les oranges sur la table pour les attendrir.","Les couper en deux et les presser.","Servir tout de suite, bien frais."]},
+ {t:"jus",n:"Jus orange carotte",w:"Jus de carotte",e:"🥕",m:"5 min",i:[I("oranges",/orange/),I("carottes",/carotte/),I("citron",/citron/)],s:["Presser 3 oranges et un demi-citron.","Mixer 2 carottes épluchées avec le jus.","Filtrer et servir frais."]},
+ {t:"jus",n:"Smoothie banane fraise",w:"Smoothie",e:"🍓",m:"5 min",i:[I("banane",/banane/),I("fraises",/fraise/),I("yaourt ou lait",/yaourt|yogourt|lait/)],s:["Couper la banane et les fraises.","Mixer avec le yaourt ou un verre de lait.","Servir aussitôt."]},
+ {t:"jus",n:"Citronnade maison",w:"Citronnade",e:"🍋",m:"10 min",i:[I("citrons",/citron/),I("sucre",/sucre/),I("menthe",/menthe/)],s:["Presser 3 citrons.","Mélanger avec 1 L d'eau fraîche et 4 cuillères de sucre.","Ajouter quelques feuilles de menthe et des glaçons."]},
+ {t:"jus",n:"Smoothie vert pomme kiwi",w:"Smoothie",e:"🥝",m:"5 min",i:[I("pommes",/pomme(?! de)/),I("kiwis",/kiwi/),I("épinards",/épinard|epinard/)],s:["Couper pomme et kiwis.","Mixer avec une poignée d'épinards et un verre d'eau.","Servir bien frais."]},
+ {t:"apero",n:"Houmous maison",w:"Houmous",e:"🧆",m:"10 min",i:[I("pois chiches",/pois chiche/),I("citron",/citron/),I("ail",/\bail\b/),I("huile d'olive",/huile/)],s:["Égoutter les pois chiches en gardant un peu de jus.","Mixer avec citron, ail, huile et un peu de jus.","Servir avec des légumes ou du pain."]},
+ {t:"apero",n:"Roulés tortilla jambon fromage",w:"Wrap (cuisine)",e:"🌯",m:"10 min",i:[I("tortillas ou wraps",/tortilla|wrap/),I("jambon",/jambon/),I("fromage frais",/fromage frais|st moret|saint moret|philadelphia|kiri|boursin|carré frais/)],s:["Tartiner les tortillas de fromage frais.","Poser le jambon et rouler serré.","Couper en rondelles de 2 cm."]},
+ {t:"apero",n:"Brochettes tomate mozzarella",w:"Salade caprese",e:"🍅",m:"10 min",i:[I("tomates cerises",/tomate/),I("mozzarella",/mozzarella/),I("basilic",/basilic/)],s:["Piquer une tomate cerise et une boule de mozzarella sur un pic.","Ajouter une feuille de basilic.","Arroser d'un filet d'huile d'olive."]},
+ {t:"apero",n:"Guacamole",w:"Guacamole",e:"🥑",m:"10 min",i:[I("avocats",/avocat/),I("citron vert",/citron/),I("tomate",/tomate/),I("oignon",/oignon/)],s:["Écraser les avocats à la fourchette.","Ajouter citron, tomate et oignon hachés.","Saler, servir avec des chips de maïs."]},
+ {t:"petitdej",n:"Pancakes moelleux",w:"Pancake",e:"🥞",m:"20 min",i:[I("farine",/farine/),I("œufs",R_OEUF),I("lait",R_LAIT),I("sucre",/sucre/)],s:["Mélanger 200 g de farine, 1 sachet de levure et 2 cuillères de sucre.","Ajouter 2 œufs et 25 cl de lait, fouetter.","Cuire à la poêle 1 à 2 min par face."]},
+ {t:"petitdej",n:"Porridge banane",w:"Porridge",e:"🥣",m:"10 min",i:[I("flocons d'avoine",/avoine|flocon/),I("lait",R_LAIT),I("banane",/banane/)],s:["Chauffer 25 cl de lait avec 50 g de flocons d'avoine.","Remuer 5 min jusqu'à épaississement.","Servir avec la banane en rondelles et un peu de miel."]},
+ {t:"petitdej",n:"Œufs brouillés et tartines",w:"Œufs brouillés",e:"🍳",m:"10 min",i:[I("œufs",R_OEUF),I("beurre",/beurre/),I("pain",/pain|baguette/)],s:["Battre 2 œufs par personne avec sel et poivre.","Cuire à feu doux dans du beurre en remuant sans cesse.","Servir sur des tartines grillées."]},
+ {t:"petitdej",n:"Pain perdu",w:"Pain perdu",e:"🍞",m:"15 min",i:[I("pain rassis",/pain|baguette|brioche/),I("œufs",R_OEUF),I("lait",R_LAIT),I("sucre",/sucre/)],s:["Battre 2 œufs avec 20 cl de lait et 2 cuillères de sucre.","Tremper les tranches de pain.","Dorer à la poêle dans du beurre, 2 min par face."]},
+ {t:"petitdej",n:"Bol yaourt fruits et granola",w:"Granola",e:"🍓",m:"5 min",i:[I("yaourt",/yaourt|yogourt|skyr/),I("fruits",/fraise|banane|pomme|framboise|myrtille|kiwi/),I("granola ou céréales",/granola|muesli|céréale|cereale/)],s:["Verser le yaourt dans un bol.","Ajouter les fruits coupés.","Parsemer de granola."]},
 ];
 const NOFOOD=new Set(["hygiene","entretien","bebe","boisson","autre"]);
 let ckAll=false,ckSel=null,ckExtra=JSON.parse(localStorage.getItem("frais-cuisine")||"[]"),ckRes=null,ckTry=0;
@@ -2240,7 +2334,7 @@ function renderCook(){
 }
 function cookLocal(type,have){
   const sel=have.filter(x=>ckSel.has(x.k)).map(x=>" "+x.n.toLowerCase()+" "),all=have.map(x=>" "+x.n.toLowerCase()+" ");
-  const sc=DISHES.filter(d=>d.t===type).map(d=>{let a=0,b=0;const hv=[],ms=[];for(const [lab,re] of d.i){const s=sel.some(t=>re.test(t)),o=all.some(t=>re.test(t));if(s)a++;if(s||o){b++;hv.push(lab)}else ms.push(lab)}return {...d,hv,ms,score:a*3+b*2-ms.length*1.5+(a?5:0)}}).filter(d=>d.hv.length).sort((x,y)=>y.score-x.score);
+  const sc=DISHES.filter(d=>d.t===type).map(d=>{let a=0,b=0;const hv=[],ms=[];for(const [lab,re] of d.i){const s=sel.some(t=>re.test(t)),o=all.some(t=>re.test(t));if(s)a++;if(s||o){b++;hv.push(lab)}else ms.push(lab)}return {...d,hv,ms,score:a*3+b*2-ms.length*1.5+(a?5:0)}}).sort((x,y)=>y.score-x.score);
   return sc;
 }
 async function dishPhoto(title){
@@ -2260,20 +2354,50 @@ function loadPhotos(){document.querySelectorAll("#ckOut .ph[data-wiki]").forEach
 /* idées de repas : tout de suite avec les recettes de l'appli ; l'IA seulement sur demande, 10 s maximum */
 const nrmW=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const dishLike=n=>{const w=nrmW(n).split(/[^a-z]+/).filter(x=>x.length>3);let best=null,sc=0;for(const d of DISHES){const dn=nrmW(d.n);const k=w.filter(x=>dn.includes(x)).length;if(k>sc){sc=k;best=d}}return sc>=2||(best&&nrm(n)===nrm(best.n))?best:null};
-function cookShow(type,list,ai){
-  const out=$("ckOut");ckRes=list;
-  out.innerHTML=`<div class="assist" style="margin:14px 0 0"><span class="av">✦</span><div class="bub">${ai?"Voici d'autres idées, trouvées par l'IA.":pick(type==="dessert"?["Une petite douceur ? Voici ce que je vous propose.","Pour le dessert, j'ai pensé à ceci."]:["Avec ce que vous avez, je vous propose :","Voici ce qu'on peut préparer ce soir."])}</div></div>
-   <div class="dishes">${list.map(dishCard).join("")}</div>
-   <div class="tools" style="margin-top:12px"><button data-cook="${type}" data-more="1">🔄 Autres idées</button>${sample&&sample.json?`<button data-cookai="${type}">✨ Encore d'autres idées (IA, 10 s max)</button>`:""}</div>`;
-  loadPhotos();setTimeout(()=>out.scrollIntoView({behavior:"smooth",block:"start"}),60);
+let ckDeck=null;
+const ckLiked=()=>{try{return JSON.parse(localStorage.getItem("frais-repas-ok")||"[]")}catch(e){return []}};
+function cookShow(type,list,ai){ckRes=list;ckDeck={type,list,i:0,flip:false,hist:[],ai};document.querySelectorAll(".ckTypes [data-cook]").forEach(b=>b.classList.toggle("on",b.dataset.cook===type));deckPaint();setTimeout(()=>$("ckOut").scrollIntoView({behavior:"smooth",block:"start"}),60)}
+function deckPaint(){
+  const out=$("ckOut"),D=ckDeck;if(!D)return;const d=D.list[D.i],L=ckLiked();
+  const lk=L.length?`<div class="dkLiked"><b>♥ Nos repas retenus</b>${L.map((n,k)=>`<span>${esc(n)}<button type="button" data-dkrm="${k}" aria-label="Retirer ${esc(n)}">✕</button></span>`).join("")}</div>`:"";
+  if(!d){out.innerHTML=`<div class="dkEnd"><span>🍽️</span><b>C'est tout pour cette fois</b><p class="note">Vous avez gardé ${L.length} idée${L.length>1?"s":""}.</p><div class="tools"><button class="p" data-dkagain="1">Revoir les idées</button>${sample&&sample.json?`<button data-cookai="${D.type}">✨ D'autres idées (IA, 10 s max)</button>`:""}</div></div>${lk}`;return}
+  const n=d.hv.length+d.ms.length,ph=x=>`<div class="ph"${x.w?` data-wiki="${esc(x.w)}"`:""}>${esc(x.e||"🍽️")}<img alt="${esc(x.n)}" hidden></div>`;
+  out.innerHTML=`<div class="deck"><div class="dkStack">${[2,1].map(k=>D.list[D.i+k]?`<div class="dkU dkU${k}"></div>`:"").join("")}
+   <div class="dkC" id="dkTop"><div class="dkIn${D.flip?" fl":""}">
+    <div class="dkF">${ph(d)}<span class="stp yes">MIAM ♥</span><span class="stp no">PASSER</span>${d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:""}
+     <div class="dkTx"><h4>${esc(d.n)}</h4><div class="dkHv">${d.ms.length?`✓ Vous avez ${d.hv.length} sur ${n}`:"✓ Vous avez tout"}</div><small>Touchez pour la recette ↻</small></div></div>
+    <div class="dkB"><h4>${esc(d.e||"")} ${esc(d.n)}</h4><div class="dkH">Ingrédients</div><div class="dkIng">${d.hv.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join("")}${d.ms.map(x=>`<span class="ko">+ ${esc(x)}</span>`).join("")}</div>
+     ${d.s&&d.s.length?`<div class="dkH">Préparation</div><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
+     ${d.ms.length?`<button class="p" data-ckmiss="${D.i}">🛒 Ajouter ${d.ms.length>1?"les "+d.ms.length+" manquants":"le manquant"} à la liste</button>`:""}</div>
+   </div></div></div>
+   <div class="dkBtns"><button type="button" class="dkNo" data-dk="no" aria-label="Passer">✕</button><button type="button" class="dkUn" data-dk="undo" aria-label="Revenir" ${D.hist.length?"":"disabled"}>↺</button><button type="button" class="dkYes" data-dk="yes" aria-label="Garder">♥</button></div>
+   <p class="note dkHint">Glissez à droite pour garder, à gauche pour passer. ${D.i+1} / ${D.list.length}</p></div>${lk}`;
+  loadPhotos();deckDrag($("dkTop"));
 }
+function deckDecide(ok){
+  const D=ckDeck;if(!D)return;const d=D.list[D.i];if(!d)return;const c=$("dkTop");
+  if(ok){const L=ckLiked().filter(x=>x!==d.n);L.unshift(d.n);try{localStorage.setItem("frais-repas-ok",JSON.stringify(L.slice(0,12)))}catch(e){}snd("add")}else snd("other");
+  D.hist.push({i:D.i,ok,n:d.n});
+  if(c){c.style.transition="transform .28s ease-in,opacity .28s";c.style.transform=`translateX(${ok?520:-520}px) rotate(${ok?24:-24}deg)`;c.style.opacity="0"}
+  setTimeout(()=>{D.i++;D.flip=false;deckPaint()},c?260:0);
+}
+function deckDrag(c){
+  if(!c)return;let x0=null,y0=0,dx=0,mv=false,id=null;
+  const yes=c.querySelector(".stp.yes"),no=c.querySelector(".stp.no");
+  c.addEventListener("pointerdown",e=>{if(e.target.closest("button,a"))return;x0=e.clientX;y0=e.clientY;dx=0;mv=false;id=e.pointerId;c.style.transition="none"});
+  c.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(!mv&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){mv=true;try{c.setPointerCapture(id)}catch(_){}}if(!mv)return;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  const end=e=>{if(x0===null)return;const was=mv;x0=null;if(was&&Math.abs(dx)>100)return deckDecide(dx>0);c.style.transition="transform .25s";c.style.transform="";yes.style.opacity=0;no.style.opacity=0;if(!was&&e.type==="pointerup"&&!e.target.closest("button,a")){ckDeck.flip=!ckDeck.flip;c.querySelector(".dkIn").classList.toggle("fl",ckDeck.flip)}};
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+}
+document.addEventListener("click",ev=>{
+  const k=ev.target.closest("[data-dk]");if(k&&ckDeck){const a=k.dataset.dk;if(a==="undo"){const h=ckDeck.hist.pop();if(!h)return;if(h.ok){const L=ckLiked();const j=L.indexOf(h.n);if(j>=0){L.splice(j,1);localStorage.setItem("frais-repas-ok",JSON.stringify(L))}}ckDeck.i=h.i;ckDeck.flip=false;deckPaint()}else deckDecide(a==="yes");return}
+  const r=ev.target.closest("[data-dkrm]");if(r){const L=ckLiked();L.splice(+r.dataset.dkrm,1);localStorage.setItem("frais-repas-ok",JSON.stringify(L));deckPaint();return}
+  if(ev.target.closest("[data-dkagain]")&&ckDeck){ckDeck.i=0;ckDeck.hist=[];deckPaint()}
+});
 function cook(type,more){
-  const have=cookStock(),out=$("ckOut");if(!have.length&&!ckExtra.length){out.innerHTML='<div class="empty">Dites-moi d\'abord ce que vous avez.</div>';return}
-  ckTry=more?ckTry+1:0;const lbl=type==="dessert"?"dessert":"plat";
-  const L=cookLocal(type,have);
-  if(!L.length){out.innerHTML=`<div class="empty">Je n'ai pas trouvé de ${lbl} avec ces produits. Ajoutez un ou deux ingrédients (œufs, pâtes, farine…)${sample&&sample.json?`, ou <button data-cookai="${type}">demandez à l'IA</button>`:""}.</div>`;return}
-  const st=(ckTry*3)%Math.max(3,L.length);let list=L.slice(st,st+3);if(list.length<3)list=list.concat(L.slice(0,3-list.length));
-  cookShow(type,list,false);snd("other");
+  const have=cookStock();ckTry=more?ckTry+1:0;
+  const L=cookLocal(type,have);if(!L.length){$("ckOut").innerHTML='<div class="empty">Pas encore d\'idée dans cette catégorie.</div>';return}
+  cookShow(type,L.slice(0,12),false);snd("other");
 }
 async function cookAI(type){
   if(!(sample&&sample.json))return;const have=cookStock(),out=$("ckOut");
@@ -2281,9 +2405,9 @@ async function cookAI(type){
   out.insertAdjacentHTML("afterbegin",`<div class="assist" id="ckAiWait" style="margin:14px 0 0"><span class="av">✦</span><div class="bub">Je demande à l'IA (10 secondes au maximum)…<span class="dots"><i></i><i></i><i></i></span></div></div>`);
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
   try{
-    const j=await sample.json(`Assistant cuisine. Ingrédients à utiliser : ${chosen.join(", ")||"aucun"}. Aussi disponibles : ${others.slice(0,25).join(", ")||"rien"}. Propose 3 ${type==="dessert"?"desserts":"plats"} simples pour 2 personnes, différents de : ${(ckRes||[]).map(d=>d.n).join(", ")}. Réponds en JSON court : {"idees":[{"nom":"","temps":"20 min","utilise":[""],"manque":[""],"etapes":["",""]}]} avec 4 étapes maximum.`,{signal:ctl.signal});
+    const j=await sample.json(`Assistant cuisine. Ingrédients à utiliser : ${chosen.join(", ")||"aucun"}. Aussi disponibles : ${others.slice(0,25).join(", ")||"rien"}. Propose 4 ${({dessert:"desserts",jus:"jus de fruits ou smoothies",apero:"idées d'apéritif",petitdej:"petits-déjeuners"})[type]||"plats"} simples pour 2 personnes, différents de : ${(ckRes||[]).map(d=>d.n).join(", ")}. Réponds en JSON court : {"idees":[{"nom":"","temps":"20 min","utilise":[""],"manque":[""],"etapes":["",""]}]} avec 4 étapes maximum.`,{signal:ctl.signal});
     const a=(j&&(j.idees||j.ideas))||[];if(!a.length)throw 0;
-    const list=a.slice(0,3).map(x=>{const n=String(x.nom||"Idée"),like=dishLike(n);return {n,w:like?like.w:"",e:(like&&like.e)||"🍽️",m:String(x.temps||""),hv:(x.utilise||[]).map(String),ms:(x.manque||[]).map(String),s:(x.etapes||[]).map(String),ai:1}});
+    const list=a.slice(0,4).map(x=>{const n=String(x.nom||"Idée"),like=dishLike(n);return {n,w:like?like.w:"",e:(like&&like.e)||"🍽️",m:String(x.temps||""),hv:(x.utilise||[]).map(String),ms:(x.manque||[]).map(String),s:(x.etapes||[]).map(String),ai:1}});
     cookShow(type,list,true);snd("other");
   }catch(e){const w=$("ckAiWait");if(w)w.querySelector(".bub").textContent="L'IA met trop de temps à répondre. Les idées ci-dessous restent valables, réessayez plus tard."}
   finally{clearTimeout(t)}
@@ -2336,35 +2460,44 @@ function fuelDue(){
   const iv=ds.length>1?Math.round((dOf(last)-dOf(ds[0]))/DAY/(ds.length-1)):30;return {last,since,iv,due:since>=iv*0.8}
 }
 let drRun=0,srRun=0;
+let trSel=0,trDays=[];
 async function dayReport(){
   const el=$("dayRep");if(!el)return;const my=++drRun;const T=cfg.trip||{};
   const tix={};for(const e of monthExps()){if(e.kind==="settle"||!e.city||isWebC(e.city)||!e.place)continue;const k=e.ticket||e.id;const o=tix[k]||(tix[k]={d:e.date,pl:e.place,c:e.city,addr:e.addr||"",h:e.time||"",a:0});o.a+=e.amount;if(e.addr)o.addr=e.addr;if(e.time)o.h=e.time}
   const byD={};for(const t of Object.values(tix))(byD[t.d]=byD[t.d]||[]).push(t);
-  const days=Object.entries(byD).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,4);
-  if(!days.length){el.innerHTML="";return}
-  if(!T.home){el.innerHTML=`<div class="tip">Ajoutez l'adresse de votre domicile (« Domicile, distances et carburant ») : je calculerai les kilomètres réels de chaque journée de courses.</div>`;return}
-  el.innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub">Je calcule vos trajets<span class="dots"><i></i><i></i><i></i></span></div></div>`;
-  const home=await geocode(T.home);if(!home){el.innerHTML=`<div class="tip">Je n'ai pas trouvé l'adresse du domicile sur la carte. Vérifiez-la dans « Domicile, distances et carburant ».</div>`;return}
-  const cards=[];
+  const days=Object.entries(byD).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
+  if(!days.length||!T.home){trDays=[];if(T.home)$("trip").innerHTML="";el.innerHTML=days.length?"":`<div class="empty">Aucune sortie courses ce mois-ci.</div>`;return}
+  if(!trDays.length)el.innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub">Je calcule vos trajets<span class="dots"><i></i><i></i><i></i></span></div></div>`;
+  const home=await geocode(T.home);if(!home){el.innerHTML=`<div class="tip">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Ma voiture et mon domicile ».</div>`;return}
+  const out=[];
   for(const [d,l] of days){
     const stops={};for(const t of l){const k=(t.pl+"|"+t.c).toLowerCase();const s=stops[k]||(stops[k]={pl:t.pl,c:t.c,addr:t.addr,h:t.h,a:0});s.a+=t.a;if(t.h&&(!s.h||t.h<s.h))s.h=t.h}
     const S=Object.values(stops).sort((a,b)=>(a.h||"99").localeCompare(b.h||"99"));
     for(const s of S)s.g=await geocode(geoQ(s));
     const ok=S.filter(s=>s.g);if(!ok.length)continue;
-    const r=await routeKm([home,...ok.map(s=>s.g),home]),f=fuelCost(r.km);
-    let alt="";
-    if(ok.length>1){const main=[...ok].sort((a,b)=>b.a-a.a)[0],r2=await routeKm([home,main.g,home]),dk=r.km-r2.km;
-      if(dk>1)alt=`<div class="tip">💡 En regroupant tout chez ${esc(main.pl)}, vous auriez fait ${kmTxt(r2.km)} au lieu de ${kmTxt(r.km)} : ${kmTxt(dk)} et ${eur(f.c-fuelCost(r2.km).c)} d'essence en moins.</div>`}
-    const approx=S.some(s=>s.g&&s.g.t==="municipality")||!r.real;
-    cards.push(`<div class="rcard"><h3>${esc(dOf(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</h3>
-      <div class="rsteps"><span>🏠 Maison</span>${S.map(s=>`<i>→</i><span>${storeLogo(s.pl,1)}${esc(s.pl)}${s.h?` <small>${esc(s.h)}</small>`:""}</span>`).join("")}<i>→</i><span>🏠</span></div>
-      <div class="rk"><div><b>${kmTxt(r.km)}</b><span>parcourus${r.min?` · ${r.min} min`:""}</span></div><div><b>${String(Math.round(f.l*10)/10).replace(".",",")} L</b><span>d'essence</span></div><div><b>${eur(f.c)}</b><span>de carburant</span></div></div>
-      ${approx?'<p class="note">Distance estimée : certains magasins sont placés au centre de leur ville (adresse inconnue).</p>':""}${alt}
-      <a href="${mapsLink([T.home,...ok.map(s=>s.pl+" "+(s.addr||s.c)),T.home])}" target="_blank" rel="noopener">Voir le trajet sur la carte</a></div>`);
+    const r=await routeKm([home,...ok.map(s=>s.g),home]),f=fuelCost(r.km);let save=null;
+    if(ok.length>1){const main=[...ok].sort((a,b)=>b.a-a.a)[0],r2=await routeKm([home,main.g,home]),dk=r.km-r2.km;if(dk>1)save={pl:main.pl,km:dk,c:f.c-fuelCost(r2.km).c}}
+    out.push({d,S:ok,km:r.km,min:r.min,f,save,approx:S.some(s=>s.g&&s.g.t==="municipality")||!r.real,maps:mapsLink([T.home,...ok.map(s=>s.pl+" "+(s.addr||s.c)),T.home])});
   }
-  if(my!==drRun)return;
-  el.innerHTML=cards.length?`<h3>Bilan de vos journées de courses</h3>${cards.join("")}`:"";
+  if(my!==drRun)return;trDays=out;if(trSel>=out.length)trSel=0;trPaint();
 }
+function trPaint(){
+  const el=$("dayRep"),out=trDays;if(!out.length){el.innerHTML="";return}
+  const km=out.reduce((t,x)=>t+x.km,0),c=out.reduce((t,x)=>t+x.f.c,0);
+  $("trip").innerHTML=`<div class="trBand"><small>${esc(cur.toLocaleDateString("fr-FR",{month:"long"}))} · courses en voiture</small><div><div><b>${out.length}</b><span>sortie${out.length>1?"s":""}</span></div><div><b>${kmTxt(km)}</b><span>parcourus</span></div><div><b>${eur(c)}</b><span>d'essence</span></div></div></div>`;
+  const o=out[trSel],dl=(d,opt)=>dOf(d).toLocaleDateString("fr-FR",opt);
+  const best=[...out].filter(x=>x.save).sort((a,b)=>b.save.c-a.save.c)[0];
+  const tip=best?`Le ${esc(dl(best.d,{day:"numeric",month:"short"}))}, en faisant tout chez ${esc(best.save.pl)}, vous auriez évité ${kmTxt(best.save.km)}, soit ${eur(best.save.c)} d'essence.`:(window.__trTip||"");
+  el.innerHTML=`<div class="trSel"><div class="trSelH"><b>${esc(dl(o.d,{weekday:"long",day:"numeric",month:"long"}))}</b><a href="${o.maps}" target="_blank" rel="noopener">Ouvrir dans Maps ›</a></div>
+    <div class="trPath"><span class="trPt">🏡</span>${o.S.map(s=>`<i></i><span class="trPt" title="${esc(s.pl)}">${storeLogo(s.pl,1)}</span>`).join("")}<i></i><span class="trPt">🏡</span></div>
+    <div class="trSelK"><span><b>${kmTxt(o.km)}</b> aller-retour${o.min?` · ${o.min} min`:""}</span><span><b>${eur(o.f.c)}</b> d'essence</span></div>${o.approx?'<p class="note">Distance estimée : adresse de certains magasins inconnue.</p>':""}</div>
+   <div class="trList">${out.map((x,i)=>`<button type="button" data-trd="${i}" class="${i===trSel?"on":""}"><span class="trD">${esc(dl(x.d,{weekday:"short",day:"numeric"}))}</span><span class="trL">${x.S.map(s=>storeLogo(s.pl,1)).join("")}</span><span class="trK"><b>${kmTxt(x.km)}</b><small>${eur(x.f.c)}</small></span></button>`).join("")}</div>
+   ${tip?`<div class="tip trTip"><b>💡 Groupez :</b> ${tip}</div>`:""}`;
+}
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("[data-trd]");if(t){trSel=+t.dataset.trd;trPaint();return}
+  if(ev.target.closest("#trAddrOk")){const v=$("trAddr").value.trim();if(!v){$("trAddr").focus();return}cfg={...cfg,trip:{...(cfg.trip||{}),home:v}};routeCache={};trDays=[];$("homeAddr").value=v;try{await saveCfg();render();toast("C'est noté : je calcule vos trajets.")}catch(err){alertNote(errTxt(err))}}
+});
 async function shopRoute(){
   const el=$("shopRoute");if(!el)return;const my=++srRun;const T=cfg.trip||{};
   const L=shopItems().filter(o=>!o.ck&&o.h&&o.h.stores.length);if(!L.length){el.innerHTML="";return}
