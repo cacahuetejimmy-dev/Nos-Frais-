@@ -19,8 +19,8 @@ addEventListener("visibilitychange",function(){if(document.visibilityState==="hi
 })();</script>
 <script>window.setThc=t=>{const d=t==="dark"||t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches;document.getElementById("thc").content=d?"#1a1814":((localStorage.getItem("frais-papier")||"creme")==="blanc"?"#ffffff":"#f6f1e7")};document.documentElement.dataset.theme=localStorage.getItem("frais-theme")||"light";setThc(document.documentElement.dataset.theme);(function(){var D=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};D.dataset.acc=g("frais-accent")||"indigo";D.dataset.txt=g("frais-texte")||"m";if(g("frais-3d")==="0")D.dataset.flat="1";if(g("frais-conseils")==="0")D.dataset.notips="1";D.dataset.font=g("frais-police")||"mod";D.dataset.nav=g("frais-nav")||"bar";D.dataset.paper=g("frais-papier")||"creme";var hs=[];try{hs=JSON.parse(g("frais-masque")||"[]")}catch(e){}if(hs.length){var t=document.createElement("style");t.id="hideSt";t.textContent=hs.map(function(x){return"#"+x}).join(",")+"{display:none!important}";document.head.appendChild(t)}var st=g("frais-start");if(!location.hash&&st&&st!=="accueil")history.replaceState(null,"","#"+st)})()</script>
 
-<link rel="icon" href="icon-a-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-a-180.png">
+<link rel="icon" href="icon-p-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-p-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Playfair+Display:wght@700;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
