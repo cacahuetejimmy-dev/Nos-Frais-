@@ -222,7 +222,7 @@ section[data-sub][hidden]{display:none!important}
 @keyframes subin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.subin{animation:subin .25s ease-out}
 @media(prefers-reduced-motion:reduce){.subin{animation:none}}
 .vh{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
-#fabMenu label{cursor:pointer;display:block}#fabMenu button,#fabMenu label{background:#fff;color:var(--ink);border:0;border-radius:28px;padding:14px 20px;font-size:17px;box-shadow:0 4px 16px #0002;white-space:nowrap}
+#fabMenu label{cursor:pointer;display:block}#fabMenu button,#fabMenu label{background:var(--card);color:var(--ink);border:0;border-radius:28px;padding:14px 20px;font-size:17px;box-shadow:0 4px 16px #0002;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#1d1b2a;color:#fff;border-radius:14px;padding:12px 14px 12px 16px;display:flex;gap:10px;align-items:center;z-index:70;max-width:min(92vw,520px);box-shadow:0 8px 28px #0004;transition:.25s;font-size:15px}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast{width:min(92vw,440px)}#toast>span:nth-child(2){flex:1}#toast .tk{color:#5ee0a8;font-weight:700}
@@ -351,11 +351,22 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 @media(max-width:640px){#fab{bottom:calc(92px + env(safe-area-inset-bottom))}#fabMenu{bottom:calc(160px + env(safe-area-inset-bottom))}#toast{bottom:calc(160px + env(safe-area-inset-bottom))}}
 
 
+
+/* v60 */
+#week{display:none!important}
+#mFloat{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-90px);z-index:70;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:4px;box-shadow:0 8px 24px #0f0c222e;transition:transform .3s}
+#mFloat.show{transform:translate(-50%,0)}#mFloat.flash b{color:var(--acc)}#mFloat b{font:800 15px "Plus Jakarta Sans",system-ui;padding:0 6px;min-width:120px;white-space:nowrap;text-align:center;text-transform:capitalize}
+#mFloat button{width:34px;height:34px;min-height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--acc);font-size:20px;font-weight:700;padding:0 0 2px}
+.remB{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.remGo{font-weight:700;color:var(--red);white-space:nowrap}
+.remH{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.remH.red{color:var(--red)}
+.remR{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;display:grid;gap:8px;background:var(--card)}.remR small{display:block;color:var(--mute);font-size:13px}
+.remA{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.remA button{min-height:44px;border-radius:12px;padding:0 6px;font-weight:600}.remA .j{color:var(--red)}
+.remCook{width:100%;margin-top:10px;min-height:50px}
 /* v58 dépenses */
 .dz #dsum{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line)}
 .dsTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.dsT{font:800 34px/1.1 "Plus Jakarta Sans",system-ui;letter-spacing:-.02em}
 .dsE{font-size:13px;font-weight:700;border-radius:12px;padding:4px 9px}.dsE.dn{color:var(--reco);background:var(--recosoft)}.dsE.up{color:var(--red);background:var(--redsoft)}
-.dsS{font-size:13.5px;color:var(--mute);margin:4px 0 12px}
+.dsS{font-size:13.5px;color:var(--mute);margin:4px 0 12px}.dsM{color:var(--ink);text-transform:capitalize}
 .dsBar{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden}.dsBar button{border:0;padding:0;min-height:0;border-radius:0;transition:opacity .2s}
 .dTools{display:flex;gap:8px;align-items:center}.dchips{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.dchips::-webkit-scrollbar{display:none}
 .dchips button{flex:none;min-height:38px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px;padding:0 12px;display:flex;gap:6px;align-items:center}.dchips button i{width:9px;height:9px;border-radius:50%;background:var(--c)}.dchips button.on{border-color:var(--c,var(--acc));background:var(--soft)}
@@ -465,6 +476,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 </header>
 
 
+<div id="mFloat" aria-hidden="true"><button type="button" data-mf="-1" tabindex="-1" aria-label="Mois précédent">‹</button><b id="mFloatL"></b><button type="button" data-mf="1" tabindex="-1" aria-label="Mois suivant">›</button></div>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <a href="#accueil" data-t="accueil"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a><a href="#depenses" data-t="depenses"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Dépenses</span></a><a href="#frigo" data-t="frigo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><span>Courses</span></a><a href="#economies" data-t="economies"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9c1.7.5 2 2 2 3.5 0 2-1.3 3.5-3 4.5v3h-3v-2h-4v2H8v-3C5.6 15.7 4 13.8 4 11.5 4 7.9 7.6 5 12 5c2.8 0 4.6.7 5.6 1.6L20 5v4z"/><path d="M16 11h.01"/></svg><span>Économies</span></a><a href="#reglages" data-t="reglages"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
 </nav>
@@ -661,7 +673,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div class="stRow"><b>Taille du texte</b><div class="seg" id="txSeg"><button type="button" data-v="s">Petit</button><button type="button" data-v="m">Normal</button><button type="button" data-v="l">Grand</button></div></div>
       <div class="stRow"><b>Style d'écriture</b><div class="seg" id="fnSeg"><button type="button" data-v="mod">Moderne</button><button type="button" data-v="cla">Classique</button><button type="button" data-v="ron">Arrondi</button></div></div>
       <div class="stRow"><b>Menu du bas</b><div class="seg" id="navSeg"><button type="button" data-v="ring">Carrousel 3D</button><button type="button" data-v="bar">Barre simple</button></div></div>
-      <div class="stRow"><b>Sur l'accueil</b><div class="chipSet" id="homeSet"><button type="button" data-v="quick">Saisie rapide</button><button type="button" data-v="week">Votre semaine</button><button type="button" data-v="remind">Rappels du frigo</button><button type="button" data-v="assist">Bulle de l'assistant</button></div></div>
+      <div class="stRow"><b>Sur l'accueil</b><div class="chipSet" id="homeSet"><button type="button" data-v="quick">Saisie rapide</button><button type="button" data-v="remind">Rappels du frigo</button><button type="button" data-v="assist">Bulle de l'assistant</button></div></div>
       <div class="stRow"><b>Page à l'ouverture</b><div class="seg" id="stSeg"><button type="button" data-v="accueil">Accueil</button><button type="button" data-v="frigo">Courses</button><button type="button" data-v="depenses">Dépenses</button></div></div>
       <label class="stTog"><span><b>Sons et vibrations</b><small>Liste de courses, ajouts</small></span><input type="checkbox" id="sons"><i></i></label>
       <label class="stTog"><span><b>Animation d'ouverture</b><small>La voiture qui se remplit</small></span><input type="checkbox" id="optAnim"><i></i></label>
@@ -712,7 +724,7 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 59</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 60</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -997,7 +1009,7 @@ function render(){
   const grp=new Map();for(const e of lst){const k=grpKey(e);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(e)}
   const xrows=[...grp.values()].map(G=>{if(G.length===1)return {...G[0],ids:G[0].id};const S=[...G].sort((a,b)=>b.amount-a.amount),e=S[0];return {...e,label:e.place||e.label,amount:G.reduce((t,x)=>t+x.amount,0),lines:S.flatMap(x=>x.lines||[]),cats:S.map(x=>x.cat),by:e.by,detail:"",ids:G.map(x=>x.id).join(",")}});
   renderDep(xrows,q,real,tot,by);
-  renderSearchCard(q);renderWeek();try{renderStack(q?[]:xrows)}catch(e){}try{renderSettings()}catch(e){}if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
+  renderSearchCard(q);try{renderStack(q?[]:xrows)}catch(e){}try{renderSettings()}catch(e){}if(typeof renderAssist==="function")try{renderAssist()}catch(e){}if(typeof renderShop==="function")try{renderShop();renderCatalog();renderOcc();renderCook()}catch(e){}if(typeof routesLater==="function")routesLater();
   $("depH").textContent=q?`Résultats pour « ${$("q").value.trim()} » (tous les mois)`:"Dépenses du mois";
   // réglages
   if(!document.activeElement||!document.activeElement.closest("details"))fillCfg();
@@ -1012,7 +1024,7 @@ function renderDep(xrows,q,real,tot,by){
   const ntk=new Set(real.map(e=>e.ticket||grpKey(e))).size,narts=real.reduce((t,e)=>t+(e.lines?e.lines.length:(+e.items||0)),0);
   const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),isNow=mkey(cur)===mkey(new Date()),dd=isNow?new Date().getDate():dim;
   $("dsum").innerHTML=tot?`<div class="dsTop"><b class="dsT">${eur(sel?sel.v:tot)}</b>${ev!==null&&!sel?`<span class="dsE ${ev>0?"up":"dn"}">${ev>0?"▲":"▼"} ${Math.abs(ev)} % vs ${esc(pm.toLocaleDateString("fr-FR",{month:"long"}))}</span>`:""}</div>
-    <div class="dsS">${sel?`${esc(sel.n)} · ${Math.round(sel.v/tot*100)} % du mois · touchez encore pour tout voir`:`${ntk} ticket${ntk>1?"s":""} · ${narts} articles · ${eur(Math.round(tot/dd))} par jour`}</div>
+    <div class="dsS">${sel?`${esc(sel.n)} · ${Math.round(sel.v/tot*100)} % du mois · touchez encore pour tout voir`:`<b class="dsM">${esc(cur.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b> · ${ntk} ticket${ntk>1?"s":""} · ${narts} articles · ${eur(Math.round(tot/dd))} par jour`}</div>
     <div class="dsBar">${parts.map(p=>`<button type="button" data-dcat="${p.k}" aria-label="${esc(p.n)} ${eur(p.v)}" style="flex:${p.v};background:${p.c};opacity:${!qc||qc===p.k?1:.25}"></button>`).join("")}</div>`:`<div class="dsS">Aucune dépense ce mois-ci. Touchez + pour scanner un ticket.</div>`;
   $("dchips").innerHTML=tot?`<button type="button" data-dcat="" class="${qc?"":"on"}">Tout</button>`+parts.filter(p=>p.k!=="_autres").map(p=>`<button type="button" data-dcat="${p.k}" class="${qc===p.k?"on":""}" style="--c:${p.c}"><i></i>${esc(p.n)} <b>${eur(p.v).replace(/,\d\d/,"")}</b></button>`).join(""):"";
   const mode=q?"list":(localStorage.getItem("frais-dview")||"list");
@@ -1355,7 +1367,8 @@ function renderPantry(){
   const it=pantryItems();
   $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b> <small>${esc((FRESH_FAM.find(f=>f[0]===x.fam)||["",""])[1])} · acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br>${freshMsg(x)}</div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|jete">Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
   const soon=it.filter(x=>x.left<=2);
-  $("remind").innerHTML=soon.length?`<div class="rem"><span><b>À finir vite :</b> ${esc(soon.slice(0,4).map(x=>`${x.l.n||x.l.p} (acheté le ${fmtD(dOf(x.e.date))})`).join(", "))}${soon.length>4?" et d'autres":""}. Pas encore mangé ?</span><span class="links"><a href="#frigo" onclick="setTimeout(()=>document.getElementById('cookSec').scrollIntoView({behavior:'smooth'}),300)">Voir les idées de plats</a></span></div>`:"";
+  $("remind").innerHTML=soon.length?`<button type="button" class="rem remB" data-remopen="1"><span><b>À finir vite :</b> ${esc(soon.slice(0,4).map(x=>x.l.n||x.l.p).join(", "))}${soon.length>4?" et d'autres":""}.</span><span class="remGo">Mettre à jour ›</span></button>`:"";
+  if($("remDlg")&&$("remDlg").open)remPaint();
   try{renderCook()}catch(e){}
   // gaspillage du mois
   let jt=0,jn=0;for(const e of monthExps()){if(!e.used||!e.lines)continue;for(const [i,v] of Object.entries(e.used))if(v==="jete"&&e.lines[i]){jt+=e.lines[i].t;jn++}}
@@ -1365,7 +1378,17 @@ document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-use]");if(!b)return;
   const [id,i,v]=b.dataset.use.split("|"),e=exps.find(x=>x.id===id);if(!e)return;
   b.disabled=true;
-  try{await saveExp({...e,used:{...(e.used||{}),[i]:v}})}catch(err){b.disabled=false;alertNote(errTxt(err))}
+  try{await saveExp({...e,used:{...(e.used||{}),[i]:v}});const n=(e.lines&&e.lines[i]&&(e.lines[i].n||e.lines[i].p))||"Produit";snd(v==="jete"?"del":"check");toast(`${esc(n)} : ${v==="jete"?"jeté":v==="fini"?"fini":"mangé"}`,async()=>{const u={...(e.used||{})};delete u[i];await saveExp({...e,used:u})})}catch(err){b.disabled=false;alertNote(errTxt(err))}
+});
+function remPaint(){
+  const it=pantryItems(),soon=it.filter(x=>x.left<=2),rest=it.filter(x=>x.left>2);
+  const row=x=>`<div class="remR"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b><small>Acheté le ${fmtD(dOf(x.e.date))}${x.e.place?" chez "+esc(x.e.place):""}</small>${freshMsg(x)}</div><div class="remA"><button data-use="${esc(x.e.id)}|${x.i}|mange">😋 Mangé</button><button data-use="${esc(x.e.id)}|${x.i}|fini">✓ Fini</button><button class="j" data-use="${esc(x.e.id)}|${x.i}|jete">🗑 Jeté</button></div></div>`;
+  $("remB").innerHTML=(soon.length?`<h3 class="remH red">À finir vite</h3>${soon.map(row).join("")}`:`<div class="empty">Plus rien d'urgent. Bravo !</div>`)+(rest.length?`<h3 class="remH">Le reste du frigo</h3>${rest.slice(0,15).map(row).join("")}`:"")+`<button type="button" class="p remCook" data-remcook="1">🍳 Des idées de plats avec tout ça</button>`;
+}
+document.addEventListener("click",ev=>{
+  if(ev.target.closest("[data-remopen]")){let d=$("remDlg");if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog id="remDlg" class="sheet" aria-labelledby="remT"><div class="tkTop"><button type="button" data-remx="1">‹ Retour</button></div><h2 id="remT">Mon frigo</h2><p class="note">Touchez Mangé, Fini ou Jeté : je le retire des rappels.</p><div id="remB"></div></dialog>`);d=$("remDlg");d.addEventListener("click",e=>{if(e.target===d)d.close()})}remPaint();d.showModal();return}
+  if(ev.target.closest("[data-remx]")){$("remDlg").close();return}
+  if(ev.target.closest("[data-remcook]")){$("remDlg").close();location.hash="#frigo";setTimeout(()=>{subShow("frigo","repas",true);const c=$("cookSec");if(c)c.scrollIntoView({behavior:"smooth"})},250)}
 });
 
 
@@ -2774,6 +2797,14 @@ $("xAll").onclick=()=>{
   a.href=URL.createObjectURL(blob);a.download="notre-budget-depenses-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   $("xAllMsg").textContent=`✓ ${rows.length-1} lignes exportées (${exps.length} dépenses). Le fichier est dans vos téléchargements.`;
 };
+
+/* v60 : mois toujours visible (pastille flottante + bulle au changement) */
+{const M=document.querySelector("header .month"),F=$("mFloat");let shown=false,lastL="",ft=0;
+  const sync=()=>{const l=$("mlabel").textContent;$("mFloatL").textContent=l;if(lastL&&l!==lastL){F.classList.add("show","flash");clearTimeout(ft);ft=setTimeout(()=>{F.classList.remove("flash");if(!shown)F.classList.remove("show")},1600)}lastL=l};
+  new MutationObserver(sync).observe($("mlabel"),{childList:true,characterData:true,subtree:true});sync();
+  if(M&&"IntersectionObserver" in window)new IntersectionObserver(es=>{shown=!es[0].isIntersecting;F.classList.toggle("show",shown||F.classList.contains("flash"))}).observe(M);
+  F.addEventListener("click",e=>{const b=e.target.closest("[data-mf]");if(b)$(b.dataset.mf==="1"?"next":"prev").click()});
+}
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();$("myName").value=myName();splash();
 iaCheckLink();
