@@ -474,6 +474,11 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .jnPi i{position:absolute;top:-10px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;box-shadow:inset -3px -3px 0 #0003,0 3px 6px #0004}
 .jnPi b{display:block;font-size:22px;font-weight:700;line-height:1.1}.jnPi span{display:block;font-size:18px;line-height:1.2;margin-top:4px}
 .jnF{text-align:center;font:600 11.5px Inter,system-ui;letter-spacing:.12em;margin-top:18px;opacity:.75}
+/* v68 : post-it jamais superposés, texte qui passe à la ligne */
+:root[data-paper] .hPost>*{min-width:0}:root[data-paper] #hRem .hRow{width:100%;max-width:100%}
+:root[data-paper] #hRem .hrT,:root[data-paper] .hMeal .hmT{display:block;min-width:0;white-space:normal}
+:root[data-paper] #hRem .hrT b,:root[data-paper] #hRem .hrT small,:root[data-paper] .hMeal .hmT b,:root[data-paper] .hMeal .hmT small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.jnN{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.jnPi{min-width:0;overflow-wrap:anywhere}
 /* animations d'ouverture v64 : post-it (défaut), rotative, porte, tampon */
 .jnOv{position:absolute;pointer-events:none}
 @keyframes jnFade{from{opacity:0}to{opacity:1}}
@@ -630,7 +635,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 :root[data-paper] .qaB{border:1.5px solid var(--ink)!important;border-radius:4px!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
 :root[data-paper] .qaB:first-child{background:var(--ink)!important;color:var(--paper)!important}
 :root[data-paper] .qaB .qaI,:root[data-paper] .qaB span:first-child{background:transparent!important;box-shadow:none!important;color:inherit!important}
-:root[data-paper] .hPost{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:22px;align-items:start}
+:root[data-paper] .hPost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 14px;margin-top:22px;align-items:start}
 :root[data-paper] .hPost #hRem:empty+.hMeal{grid-column:1/-1;max-width:62%;justify-self:center}
 :root[data-paper] #hRem .hRow,:root[data-paper] .hMeal{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;padding:16px 12px 12px;min-height:112px;box-shadow:0 7px 14px #0002;font-family:var(--hand);color:#2b2b2b;text-decoration:none}
 :root[data-paper] #hRem .hRow{background:#fff59d;transform:rotate(-3deg)}:root[data-paper] .hMeal{background:#c8e6c9;transform:rotate(3deg)}
@@ -1753,7 +1758,7 @@ function renderPantry(){
   const it=pantryItems();
   $("pantry").innerHTML=it.length?it.map(x=>`<div class="pi"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b> <small>${esc((FRESH_FAM.find(f=>f[0]===x.fam)||["",""])[1])} · acheté le ${fmtD(dOf(x.e.date))} chez ${esc(x.e.place||"?")}</small><br>${freshMsg(x)}</div><div class="act"><button data-use="${esc(x.e.id)}|${x.i}|mange">✓ Consommé</button><button class="j" data-use="${esc(x.e.id)}|${x.i}|jete">🗑 Jeté</button></div></div>`).join(""):`<div class="empty">Rien à surveiller pour l'instant. Les aliments frais des prochains tickets scannés apparaîtront ici.</div>`;
   const soon=it.filter(x=>x.left<=2);
-  $("hRem").innerHTML=soon.length?`<button type="button" class="hRow" data-remopen="1"><span class="hrI">${productIcon(soon[0].l.n||soon[0].l.p,"courses")}</span><span class="hrT"><b>${soon.length} produit${soon.length>1?"s":""} à finir vite</b><small>${esc(soon.slice(0,3).map(x=>x.l.n||x.l.p).join(", "))}${soon.length>3?"…":""}</small></span><span class="hrC">›</span></button>`:"";
+  $("hRem").innerHTML=soon.length?`<button type="button" class="hRow" data-remopen="1"><span class="hrI">${productIcon(soon[0].l.n||soon[0].l.p,"courses")}</span><span class="hrT"><b>${soon.length} produit${soon.length>1?"s":""} à finir vite</b><small>${esc(soon.slice(0,3).map(x=>(x.l.n||x.l.p).replace(/\s*\(.*\)$/,"")).join(", "))}${soon.length>3?"…":""}</small></span><span class="hrC">›</span></button>`:"";
   if($("remDlg")&&$("remDlg").open)remPaint();
   try{renderCook()}catch(e){}
   // gaspillage du mois
