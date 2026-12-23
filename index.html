@@ -1335,10 +1335,10 @@ function depParts(by){let p=CATS.filter(c=>by[c[0]]).map(c=>({k:c[0],n:catName(c
 function renderDep(xrows,q,real,tot,by){
   const qc=$("qc").value,parts=depParts(by),col={};parts.forEach(p=>col[p.k]=p.c);
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((t,e)=>t+e.amount,0);
-  const ev=pt&&tot?Math.round((tot-pt)/pt*100):null,sel=parts.find(p=>p.k===qc);
+  const pc=prevCmp(tot,pt),ev=pc?1:null,sel=parts.find(p=>p.k===qc);
   const ntk=new Set(real.map(e=>e.ticket||grpKey(e))).size,narts=real.reduce((t,e)=>t+(e.lines?e.lines.length:(+e.items||0)),0);
   const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),isNow=mkey(cur)===mkey(new Date()),dd=isNow?new Date().getDate():dim;
-  $("dsum").innerHTML=tot?`<div class="dsTop"><b class="dsT">${eur(sel?sel.v:tot)}</b>${ev!==null&&!sel?`<span class="dsE ${ev>0?"up":"dn"}">${ev>0?"▲":"▼"} ${Math.abs(ev)} % vs ${esc(pm.toLocaleDateString("fr-FR",{month:"long"}))}</span>`:""}</div>
+  $("dsum").innerHTML=tot?`<div class="dsTop"><b class="dsT">${eur(sel?sel.v:tot)}</b>${ev!==null&&!sel?`<span class="dsE ${pc.up?"up":"dn"}">${pc.up?"▲":"▼"} ${pc.amt} ${pc.up?"de plus":"de moins"} qu'en ${esc(pm.toLocaleDateString("fr-FR",{month:"long"}))} (${eurR(pt)} en tout)</span>`:""}</div>
     <div class="dsS">${sel?`${esc(sel.n)} · ${Math.round(sel.v/tot*100)} % du mois · touchez encore pour tout voir`:`<b class="dsM">${esc(cur.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b> · ${ntk} ticket${ntk>1?"s":""} · ${narts} articles · ${eur(Math.round(tot/dd))} par jour`}</div>
     <div class="dsBar">${parts.map(p=>`<button type="button" data-dcat="${p.k}" aria-label="${esc(p.n)} ${eur(p.v)}" style="flex:${p.v};background:${p.c};opacity:${!qc||qc===p.k?1:.25}"></button>`).join("")}</div>`:`<div class="dsS">Aucune dépense ce mois-ci. Touchez + pour scanner un ticket.</div>`;
   $("dchips").innerHTML=tot?`<button type="button" data-dcat="" class="${qc?"":"on"}">Tout</button>`+parts.filter(p=>p.k!=="_autres").map(p=>`<button type="button" data-dcat="${p.k}" class="${qc===p.k?"on":""}" style="--c:${p.c}"><i></i>${esc(p.n)} <b>${eur(p.v).replace(/,\d\d/,"")}</b></button>`).join(""):"";
@@ -2544,7 +2544,7 @@ function renderAssist(){
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),ptot=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((s,e)=>s+e.amount,0);
   const isNow=mkey(cur)===mkey(new Date()),parts=[];
   parts.push(isNow?`${hello()}. ${pick(["Voici où vous en êtes","Petit point sur votre mois","Je veille sur votre budget"])} : <b>${eur(tot)}</b> dépensés ce mois-ci`:`En ${cur.toLocaleDateString("fr-FR",{month:"long"})}, vous avez dépensé <b>${eur(tot)}</b>`);
-  if(ptot&&tot){const d=Math.round((tot-ptot)/ptot*100);parts[0]+=d<=-5?`, ${-d} % de moins que le mois d'avant. Bravo 👏`:d>=5?`, ${d} % de plus que le mois d'avant.`:", comme le mois d'avant."}else parts[0]+=".";
+  if(ptot&&tot){const pc=prevCmp(tot,ptot),pt=`<b>${eur(ptot)}</b> sur tout le mois d'avant`;parts[0]+=pc.same?`, autant que les ${pt}.`:pc.up?`. ${isNow?"Pour le moment, c'est":"C'est"} <b>${pc.amt} de plus</b> que les ${pt}.`:`. ${isNow?"Pour le moment, c'est":"C'est"} <b>${pc.amt} de moins</b> que les ${pt}${isNow?"":". Bravo 👏"}.`}else parts[0]+=".";
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0);
   if(mb&&isNow){const r=mb-tot;parts.push(r>=0?`Il vous reste ${eur(r)} sur votre budget.`:`⚠️ Le budget est dépassé de ${eur(-r)}, je vous aide à freiner ?`)}
   const soon=pantryItems().filter(x=>x.left<=2).length;
@@ -2566,14 +2566,14 @@ function journalShow(preview){const J=$("journal");if(!J)return;const AM=animMod
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),mk=mkey(now),pmk=mkey(new Date(now.getFullYear(),now.getMonth()-1,1));
   const ok=e=>e.kind!=="settle"&&e.date;
   const t=exps.filter(e=>ok(e)&&e.date.slice(0,7)===mk).reduce((a,e)=>a+e.amount,0);
-  const pt=exps.filter(e=>ok(e)&&e.date.slice(0,7)===pmk&&+e.date.slice(8,10)<=day).reduce((a,e)=>a+e.amount,0);
+  const pt=exps.filter(e=>ok(e)&&e.date.slice(0,7)===pmk).reduce((a,e)=>a+e.amount,0);
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=dim-day+1;
   let head,sub;
   if(!exps.length){head="Bienvenue dans le journal du foyer";sub="Scannez un premier ticket : je m'occupe du reste."}
   else{if(mb&&t>mb)head=`${cap(M(0))} : budget dépassé de ${eur(t-mb).replace(/,\d\d/,"")}`;
-    else if(pt){const d=Math.round((t-pt)/pt*100);head=d<=-5?`${cap(M(0))} : ${-d} % de dépenses en moins qu'en ${M(-1)}`:d>=5?`${cap(M(0))} : ${d} % de dépenses en plus qu'en ${M(-1)}`:`${cap(M(0))} suit le même rythme que ${M(-1)}`}
+    else if(pt){const pc=prevCmp(t,pt);head=pc.same?`${cap(M(0))} : autant que tout ${M(-1)}`:`Pour le moment, ${pc.amt} de ${pc.up?"plus":"moins"} qu'en ${M(-1)}`}
     else head=`${cap(M(0))} : ${eur(t).replace(/,\d\d/,"")} dépensés`;
-    sub=`${eur(t)} dépensés en ${day} jour${day>1?"s":""}${pt?`, contre ${eur(pt)} à la même date en ${M(-1)}`:""}.`+(mb&&t<=mb?` Il reste ${eur(mb-t).replace(/,\d\d/,"")}, soit ${eur(Math.floor((mb-t)/left)).replace(/,\d\d/,"")} par jour jusqu'au ${dim}.`:"")}
+    sub=`${eur(t)} dépensés en ${day} jour${day>1?"s":""}${pt?`, contre ${eur(pt)} sur tout le mois de ${M(-1)}`:""}.`+(mb&&t<=mb?` Il reste ${eur(mb-t).replace(/,\d\d/,"")}, soit ${eur(Math.floor((mb-t)/left)).replace(/,\d\d/,"")} par jour jusqu'au ${dim}.`:"")}
   const notes=[];
   try{const soon=pantryItems().filter(x=>x.left<=2);if(soon.length)notes.push({c:"y",go:"rem",t:"À finir vite !",b:soon.slice(0,3).map(x=>(x.l.n||x.l.p).replace(/\s*\(.*\)$/,"").toLowerCase()).join(", ")+(soon.length>3?"…":"")})}catch(e){}
   try{const L=cookLocal("plat",cookStock()).filter(d=>d.hv&&d.hv.length).sort((a,b)=>(a.ms||[]).length-(b.ms||[]).length||b.hv.length-a.hv.length)[0];if(L)notes.push({c:"g",go:"meal",t:"Ce soir "+(L.e||"🍲"),b:`${L.n}${L.m?", "+L.m:""}${L.ms&&!L.ms.length?", on a tout !":""}`})}catch(e){}
@@ -3286,10 +3286,13 @@ function hdrPaint(v){v=v||(location.hash.slice(1)||"accueil");const app=(localSt
   if(!VT[v]){$("hHi").textContent=hello();$("hTitle").textContent=app}else{$("hHi").textContent=app;$("hTitle").textContent=VT[v]}
   const a=localStorage.getItem("frais-avatar"),n=myName();$("avBtn").textContent=a&&a!=="L"?a:(n?n[0].toUpperCase():"⚙︎");
   document.querySelector("header.top .month").style.visibility=v==="reglages"?"hidden":"";}
+/* v70 : bilan = montant actuel comparé au TOTAL du mois précédent, en euros */
+function eurR(c){c=Math.abs(c);return c<1000?eur(c):eur(Math.round(c/100)*100).replace(/,\d\d/,"")}
+function prevCmp(tot,pt){if(!pt||!tot)return null;const d=tot-pt;return {d,up:d>0,same:Math.abs(d)<100,amt:eurR(d)}}
 function renderHome(real,tot){
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((t,e)=>t+e.amount,0);
-  $("hTot").textContent=eur(tot);const ev=pt&&tot?Math.round((tot-pt)/pt*100):null;
-  $("hEv").hidden=ev===null;if(ev!==null){$("hEv").className="vbEv "+(ev>0?"up":"dn");$("hEv").textContent=`${ev>0?"▲":"▼"} ${Math.abs(ev)} % vs ${pm.toLocaleDateString("fr-FR",{month:"short"})}`}
+  $("hTot").textContent=eur(tot);const pc=prevCmp(tot,pt),mn=pm.toLocaleDateString("fr-FR",{month:"long"}),de=/^[aeiouo]/i.test(mn)?"d'":"de ";
+  $("hEv").hidden=!pc;if(pc){$("hEv").className="vbEv "+(pc.up?"up":"dn");$("hEv").textContent=pc.same?`= ${mn} (${eurR(pt)})`:`${pc.up?"▲":"▼"} ${pc.amt} ${pc.up?"de plus":"de moins"} qu'en ${mn}`;$("hEv").title=`Tout le mois ${de}${mn} : ${eur(pt)}`}
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0),isNow=mkey(cur)===mkey(new Date()),dl=isNow?new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate()-new Date().getDate()+1:0;
   if(mb){const r=mb-tot;$("hRest").textContent=r>=0?`Reste ${eur(r)}${dl>0?` · ${eur(Math.floor(r/dl))} / jour`:""}`:`Budget dépassé de ${eur(-r)}`;$("hBar").style.width=Math.min(100,tot/mb*100)+"%";$("hBar").classList.toggle("over",r<0);$("hBudL").textContent=`${Math.round(tot/mb*100)} % du budget`;$("hBudR").innerHTML=`Budget ${eur(mb)}`}
   else{$("hRest").textContent=tot?`${new Set(real.map(e=>e.ticket||grpKey(e))).size} tickets ce mois`:"Aucune dépense ce mois-ci";$("hBar").style.width="0";$("hBudL").textContent="";$("hBudR").innerHTML=`<a href="#reglages" style="color:#fff">Fixer un budget ›</a>`}
