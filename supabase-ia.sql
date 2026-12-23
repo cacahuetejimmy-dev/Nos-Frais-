@@ -27,6 +27,8 @@ returns jsonb language plpgsql security definer set search_path=public, extensio
 declare k text; m text; r extensions.http_response;
 begin
   select api_key, coalesce(model,'gemini-3.6-flash') into k, m from nf_secrets where foyer=p_foyer;
+  -- modèle de secours demandé par l'appli quand le premier est surchargé
+  if p_body->>'_model'='gemini-3.5-flash-lite' then m := 'gemini-3.5-flash-lite'; end if;
   if k is null then return jsonb_build_object('status',401,'body',jsonb_build_object('error',jsonb_build_object('message','no_key'))); end if;
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS','90000');
   r := extensions.http((
@@ -34,7 +36,7 @@ begin
     'https://generativelanguage.googleapis.com/v1beta/models/'||m||':generateContent',
     array[('x-goog-api-key',k)::extensions.http_header],
     'application/json',
-    p_body::text
+    (p_body - '_model')::text
   )::extensions.http_request);
   return jsonb_build_object('status',r.status,'body',case when r.content is null or r.content='' then '{}'::jsonb else r.content::jsonb end);
 end $$;

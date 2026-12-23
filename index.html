@@ -789,6 +789,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <label class="filebtn alt" for="photo" hidden><span>🖼️ Choisir une photo ou un fichier</span></label>
       <button id="scanStop" hidden>Arrêter</button>
     </div>
+    <p class="note" id="tqInfo" role="status" hidden></p>
     <div id="scanOut"></div>
     <details class="manual"><summary>Pas de ticket ? Saisir une dépense à la main</summary>
     <form class="add" id="addf">
@@ -1170,7 +1171,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <div class="tools"><button type="button" id="ssHide">Fermer</button><button type="button" id="ssStop">Arrêter</button><button type="button" class="p" id="ssSee" hidden>Voir et valider</button></div>
 </div></div>
 <button type="button" id="scanBar" hidden><span class="ssSpin sm"></span><span id="scanBarT">Ticket en cours de lecture…</span></button>
-<input type="file" id="photoCam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input type="file" id="photo" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
+<input type="file" id="photoCam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input type="file" id="photo" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
 <button id="fab" aria-expanded="false" aria-label="Ajouter une dépense">+</button>
 <div id="fabDim" hidden></div>
 <div id="fabMenu" hidden><label id="fabCam" for="photoCam" role="button" tabindex="0">📷 Scanner un ticket</label><label id="fabPhoto" for="photo" role="button" tabindex="0">🖼️ Photo ou fichier</label><button id="fabManual">✏️ Saisie à la main</button><button id="fabShop">🛒 Ma liste de courses</button></div>
@@ -1201,6 +1202,12 @@ async function saveExp(e){
   if(!e.by&&typeof sy!=="undefined"&&sy.me)e.by=sy.me;
   if(local){const i=exps.findIndex(x=>x.id===e.id);if(i<0)exps.push(e);else exps[i]=e;lsSave();render();return}
   const {id,...body}=e;await db.doc("expenses/"+id).set(body);
+}
+/* un ticket = plusieurs dépenses : une seule sauvegarde et un seul affichage */
+async function saveExps(L){
+  if(!local){for(const e of L)await saveExp(e);return}
+  for(const e of L){if(!e.by&&typeof sy!=="undefined"&&sy.me)e.by=sy.me;exps.push(e)}
+  lsSave();render();
 }
 async function delExp(id){
   if(local){exps=exps.filter(x=>x.id!==id);lsSave();render();return}
@@ -1516,7 +1523,8 @@ $("pq").oninput=()=>renderProducts(monthExps());
 let sample=null,draft=null,scanCtl=null;
 const CATLIST=CATS.map(c=>`${c[0]} = ${c[1]}`).join("; ");
 const PROMPT=`Tu lis la photo d'un ticket de caisse français. Réponds uniquement avec un objet JSON de cette forme :
-{"enseigne":"E.Leclerc","ville":"Houilles","adresse":"12 bd Jean Jaurès","heure":"13:32","cagnotte":0.37,"date":"2026-07-06","total":26.56,"lignes":[{"produit":"LAIT DEMI ECR 1L","generique":"lait demi-écrémé 1 L","quantite":2,"prix":1.78,"categorie":"courses","conservation":7,"type":"produit laitier"}]}
+{"enseigne":"E.Leclerc","ville":"Houilles","adresse":"12 bd Jean Jaurès","heure":"13:32","cagnotte":0.37,"date":"2026-07-06","total":26.56,"lignes":[["LAIT DEMI ECR 1L","lait demi-écrémé 1 L",2,1.78,"courses",7,"produit laitier"]]}
+Chaque ligne du ticket est un tableau de 7 valeurs, toujours dans cet ordre : produit (texte du ticket), generique, quantite, prix, categorie, conservation, type. Écris le JSON sur une seule ligne, sans espaces ni retours à la ligne inutiles.
 Règles : "date" est la date imprimée sur le ticket (jamais la date du jour) ; si elle est illisible ou absente, mettre "". "prix" est le montant payé pour la ligne en euros (quantité comprise), négatif pour une remise ou un bon de réduction. "generique" est un nom simple et stable du produit, sans marque si possible, avec le format (ex. "pâtes 500 g", "papier toilette x12"), pour comparer les prix entre enseignes. "categorie" est l'une de ces clés : ${CATLIST}. Classe la nourriture et les boissons dans courses, la lessive, le savon, le papier toilette dans hygiene, l'essence dans transport. "ville" est la ville du magasin si elle figure sur le ticket, sinon "". "conservation" est le nombre de jours typique pendant lequel l'aliment se garde après l'achat (viande fraîche 3, poisson 2, pain 2, produits laitiers frais 7 à 10, fruits et légumes 5 à 7, œufs 21, surgelés 90, épicerie sèche et conserves 365) ; null pour tout ce qui ne se mange pas. "type" est une famille courte (viande, poisson, légumes, fruits, produit laitier, pain, surgelé, épicerie, boisson…) ; null si ce n'est pas un aliment. "adresse" est la rue du magasin si elle figure, sinon "". Si le nom de l'enseigne n'est pas imprimé, mets "enseigne":"" (ne mets jamais un mot du ticket comme Total, TVA, Carte ou Ticket de vente). "heure" au format HH:MM si elle figure, sinon "". "cagnotte" est le montant gagné sur la carte de fidélité lors de cet achat (en euros), 0 si rien. Les remises fidélité (Lidl Plus, Carte U…) sont des lignes à prix négatif. "date" au format AAAA-MM-JJ, ou "" si illisible. Ignore les lignes de TVA, de paiement, de rendu monnaie et les sous-totaux. Si l'image n'est pas un ticket, renvoie {"erreur":"pas un ticket"}.`;
 
 /* ---------- panneau « Je lis votre ticket » ---------- */
@@ -1525,31 +1533,115 @@ function ssProg(p){p=Math.max(0,Math.min(1,p));$("ssBar").style.width=Math.round
 function ssOpen(){goAccueil();ssState="run";$("ssT").textContent="Je lis votre ticket…";$("ssSub").textContent="Vous pouvez fermer : je vous préviens à la fin.";$("ssSpin").hidden=false;$("ssSee").hidden=true;$("ssStop").hidden=false;$("ss1").className="ok";ssProg(.12);$("scanBar").hidden=true;$("scanSheet").hidden=false;$("scanSheet").classList.remove("out")}
 function ssDone(ok,msg){ssState=ok?"done":"fail";$("ssSpin").hidden=true;$("ssT").textContent=ok?"C'est lu !":"Je n'ai pas pu lire ce ticket";$("ssSub").textContent=msg;if(ok){$("ss2").className="ok";$("ss3").className="ok";$("ssBar").style.width="100%"}$("ssSee").hidden=!ok;$("ssStop").hidden=true;
   if($("scanSheet").hidden){$("scanBar").hidden=false;$("scanBarT").textContent=ok?"Ticket lu : touchez pour vérifier et valider":"La lecture a échoué : touchez pour voir"}try{snd(ok?"done":"del")}catch(e){}}
-function ssFinish(){if(ssState!=="run")return;const ok=!!$("scanOut").querySelector(".draft");ssDone(ok,ok?"Vérifiez les articles et la date, puis touchez « Enregistrer le ticket ».":($("scanOut").textContent.trim().slice(0,180)||"Réessayez avec une photo plus nette, ou saisissez la dépense à la main."))}
+function ssFinish(){if(ssState!=="run")return;const ok=!!$("scanOut").querySelector(".draft");ssDone(ok,ok?"Vérifiez les articles et la date, puis touchez « Enregistrer le ticket ».":($("scanOut").querySelector("[data-tqid]")?"Votre photo est gardée, rien n'est perdu. Touchez « Fermer » pour réessayer.":$("scanOut").textContent.trim().slice(0,180)||"Réessayez avec une photo plus nette, ou saisissez la dépense à la main."))}
 function ssHide(){$("scanSheet").hidden=true;if(ssState==="run")$("scanBar").hidden=false}
 function ssShowDraft(){$("scanSheet").hidden=true;$("scanBar").hidden=true;ssState=null;const o=$("scanOut");if(o)setTimeout(()=>o.scrollIntoView({behavior:"smooth",block:"start"}),60)}
 $("ssHide").onclick=()=>{if(ssState==="run")ssHide();else ssShowDraft()};$("ssSee").onclick=ssShowDraft;$("ssStop").onclick=()=>{scanCtl&&scanCtl.abort()};
 $("scanSheet").addEventListener("click",e=>{if(e.target===$("scanSheet"))$("ssHide").click()});
 $("scanBar").onclick=()=>{if(ssState==="run"){$("scanSheet").hidden=false;$("scanBar").hidden=true}else ssShowDraft()};
+/* ---------- file des tickets : la photo est gardée sur le téléphone jusqu'à l'enregistrement ---------- */
+let tq=[],tqBusy=false,tqCur=null,tqTimer=null;
+const TQ_RETRY=["network","rate_limited","upstream_error"];
+const tqDb=()=>new Promise((ok,ko)=>{const r=indexedDB.open("nf-tickets",1);r.onupgradeneeded=()=>r.result.createObjectStore("t",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function tqStore(fn){try{const d=await tqDb();await new Promise((ok,ko)=>{const t=d.transaction("t","readwrite");fn(t.objectStore("t"));t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});d.close()}catch(e){console.warn("tickets en attente",e)}}
+const tqPut=it=>tqStore(o=>o.put({...it}));
+function tqDrop(id){tq=tq.filter(x=>x.id!==id);if(tqCur===id)tqCur=null;return tqStore(o=>o.delete(id))}
+const tqBlob=it=>new Blob([it.buf],{type:it.type||"image/jpeg"});
+/* photo réduite une seule fois, dès la prise : envoi plus léger et stockage plus petit */
+async function shrinkPhoto(f){
+  const img=await createImageBitmap(f).catch(()=>null);if(!img)return f;
+  const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);if(img.close)img.close();
+  return await new Promise(r=>c.toBlob(r,"image/jpeg",.78))||f;
+}
+function ticketDraft(r){
+  if(!r||r.erreur||!Array.isArray(r.lignes))throw{code:"not_receipt"};
+  const badSt=/^(total|tva|carte|cb|ticket|ticket de vente|caisse|magasin|inconnu|n\/?a)$/i;
+  const L=r.lignes.map(l=>Array.isArray(l)?{produit:l[0],generique:l[1],quantite:l[2],prix:l[3],categorie:l[4],conservation:l[5],type:l[6]}:l).filter(Boolean);
+  return {place:badSt.test(String(r.enseigne||"").trim())?storeFromAddr(r.adresse):String(r.enseigne||"")||storeFromAddr(r.adresse),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:"",read:Math.round(num(r.total)*100),
+    lines:L.map(l=>({p:String(l.produit||l.generique||"Article"),n:String(l.generique||l.produit||""),q:num(l.quantite)||1,t:Math.round(num(l.prix)*100),cat:CATS.some(c=>c[0]===l.categorie)?l.categorie:"autres",d:+l.conservation>0?Math.round(+l.conservation):null,k:l.type?String(l.type):null}))};
+}
+/* deux essais courts plutôt qu'une longue attente ; le second passe par le modèle de secours quand il existe */
+async function readTicket(blob,signal){
+  let last;
+  for(let n=0;n<2;n++){
+    const c=new AbortController(),stop=()=>c.abort();let late=false;
+    if(signal.aborted)throw{code:"cancelled"};
+    signal.addEventListener("abort",stop);const t=setTimeout(()=>{late=true;c.abort()},45000);
+    try{return ticketDraft(await sample.json(PROMPT,{images:[blob],signal:c.signal,fast:true,backup:n>0}))}
+    catch(e){
+      last=late?{code:"network",message:"l'IA met trop de temps à répondre"}:e;
+      if(signal.aborted)throw{code:"cancelled"};
+      if(![...TQ_RETRY,"invalid_json"].includes(last&&last.code)||navigator.onLine===false)throw last;
+    }finally{clearTimeout(t);signal.removeEventListener("abort",stop)}
+    if(!n)await new Promise(r=>setTimeout(r,late?0:1200));
+  }
+  throw last;
+}
+const THINK=["Je regarde votre ticket…","Je lis chaque article…","Je range tout par catégorie…","Encore un instant, je vérifie les prix…"];
 const onPhoto=async ev=>{
-  const f=await grabFile(ev.target);if(!f)return;if(f.error){alert("La photo n'a pas pu être lue. Réessayez.");return}
-  ssOpen();
-  if(!sample){await ocrScan(f);return}
-  scanCtl=new AbortController();$("scanStop").hidden=false;
-  thinking(["Je regarde votre ticket…","Je lis chaque article…","Je range tout par catégorie…","Encore un instant, je vérifie les prix…"]);
-  try{
-    const r=await sample.json(PROMPT,{images:[f],signal:scanCtl.signal});
-    if(!r||r.erreur||!Array.isArray(r.lignes))throw{code:"not_receipt"};
-    const badSt=/^(total|tva|carte|cb|ticket|ticket de vente|caisse|magasin|inconnu|n\/?a)$/i;
-    draft={place:badSt.test(String(r.enseigne||"").trim())?storeFromAddr(r.adresse):String(r.enseigne||"")||storeFromAddr(r.adresse),city:String(r.ville||""),addr:String(r.adresse||""),time:/^\d\d:\d\d$/.test(r.heure||"")?r.heure:"",cb:Math.round(num(r.cagnotte)*100)||0,date:/^\d{4}-\d\d-\d\d$/.test(r.date||"")?r.date:"",read:Math.round(num(r.total)*100),
-      lines:r.lignes.map(l=>({p:String(l.produit||l.generique||"Article"),n:String(l.generique||l.produit||""),q:num(l.quantite)||1,t:Math.round(num(l.prix)*100),cat:CATS.some(c=>c[0]===l.categorie)?l.categorie:"autres",d:+l.conservation>0?Math.round(+l.conservation):null,k:l.type?String(l.type):null}))};
-    renderDraft();
-  }catch(e){
-    if(e&&["network","rate_limited","upstream_error","bad_key","no_key","invalid_json"].includes(e.code)){await ocrScan(f);$("scanOut").insertAdjacentHTML("afterbegin",`<p class="note warn">${ERRMSG[e.code]||"L'IA ne répond pas."}${e.message?" (Détail : "+esc(String(e.message).slice(0,160))+")":""} Le ticket a été lu sans IA.</p>`);return}
-    const m={...ERRMSG,cancelled:"Lecture arrêtée.",not_granted:"La lecture automatique a été refusée. Vous pouvez saisir la dépense à la main ci-dessous.",rate_limited:"Trop de demandes pour le moment, réessayez dans quelques minutes.",image_rejected:"Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG, bien cadrée.",invalid_json:"Le ticket n'a pas pu être lu correctement. Réessayez avec une photo plus nette.",not_receipt:"Cette image ne ressemble pas à un ticket de caisse."};
-    $("scanOut").innerHTML=`<div class="empty">${m[e&&e.code]||"La lecture a échoué. Réessayez avec une photo plus nette et bien éclairée."}</div>`;
-  }finally{$("scanStop").hidden=true;stopThinking();ssFinish()}
+  const fs=await grabFiles(ev.target);if(!fs.length)return;
+  if(fs.some(f=>f.error)){alert("La photo n'a pas pu être lue. Réessayez.");if(fs.every(f=>f.error))return}
+  const ok=fs.filter(f=>!f.error);
+  if(!sample){ssOpen();await ocrScan(ok[0]);if(ok.length>1)toast("Sans IA, les tickets se lisent un par un : seul le premier a été lu.");return}
+  const calm=!tqBusy&&!draft;if(calm)ssOpen();
+  for(const f of ok){const b=await shrinkPhoto(f),it={id:newId(),buf:await b.arrayBuffer(),type:b.type,st:"wait",tries:0,ts:Date.now()};tq.push(it);await tqPut(it)}
+  if(!calm)toast(ok.length>1?`${ok.length} tickets ajoutés : je les lis à la suite.`:"Ticket ajouté : je le lis à la suite.");
+  tqRun();tqPaint();
 };
+async function tqRun(){
+  if(tqBusy||!sample)return;
+  const it=tq.find(x=>x.st==="wait");if(!it){tqPaint();return}
+  tqBusy=true;it.st="run";scanCtl=new AbortController();
+  if(!draft){$("scanStop").hidden=false;thinking(THINK)}
+  const t0=Date.now();
+  try{it.d=await readTicket(tqBlob(it),scanCtl.signal);it.ms=Date.now()-t0;it.st="read";it.msg="";await tqPut(it)}
+  catch(e){
+    const code=e&&e.code;
+    if(code==="cancelled"){await tqDrop(it.id);if(!draft)$("scanOut").innerHTML='<div class="empty">Lecture arrêtée.</div>'}
+    else if(code==="not_receipt"){await tqDrop(it.id);if(!draft)$("scanOut").innerHTML='<div class="empty">Cette image ne ressemble pas à un ticket de caisse.</div>';else toast("Une des photos ne ressemble pas à un ticket de caisse.")}
+    else{it.st="fail";it.tries++;it.code=code||"";it.msg=(code==="invalid_json"?"L'IA n'a pas réussi à lire ce ticket.":ERRMSG[code]||"L'IA ne répond pas pour le moment.")+(e&&e.message?` (Détail : ${String(e.message).slice(0,160)})`:"");await tqPut(it);
+      if(TQ_RETRY.includes(it.code)&&it.tries<4){clearTimeout(tqTimer);tqTimer=setTimeout(tqRetryAll,120000)}}
+  }finally{
+    $("scanStop").hidden=true;stopThinking();tqBusy=false;
+    if(!draft)tqShow();
+    ssFinish();tqPaint();
+    if(tq.some(x=>x.st==="wait"))tqRun();
+  }
+}
+/* affiche le prochain ticket à vérifier, sinon celui qui n'a pas pu être lu */
+function tqShow(){
+  if(draft)return;
+  const r=tq.find(x=>x.st==="read");
+  if(r){tqCur=r.id;draft=r.d;renderDraft();if(r.ms)$("scanOut").insertAdjacentHTML("afterbegin",`<p class="note">Ticket lu en ${Math.max(1,Math.round(r.ms/1000))} s.</p>`);return}
+  if(tqBusy){if(!$("thinkTxt"))thinking(THINK);return}
+  const f=tq.find(x=>x.st==="fail");
+  if(f)$("scanOut").innerHTML=`<div class="empty" data-tqid="${f.id}"><b>Votre photo est gardée, rien n'est perdu.</b><br>${esc(f.msg)}${TQ_RETRY.includes(f.code)&&f.tries<4?" Je réessaie automatiquement dans 2 minutes, tant que l'appli est ouverte.":""}
+    <div class="tools" style="justify-content:center;margin-top:12px"><button type="button" class="p" data-tq="retry">Réessayer</button><button type="button" data-tq="ocr">Lire sans IA</button><button type="button" data-tq="del">Supprimer</button></div></div>`;
+}
+function tqPaint(){
+  const w=tq.filter(x=>x.id!==tqCur),n=w.length,el=$("tqInfo");el.hidden=!n||(!draft&&n===1);
+  if(n){const rd=w.filter(x=>x.st==="read").length,go=w.filter(x=>x.st==="wait"||x.st==="run").length,ko=w.filter(x=>x.st==="fail").length;
+    el.textContent="Autres tickets : "+[rd&&`${rd} prêt${rd>1?"s":""} à vérifier`,go&&`${go} en lecture`,ko&&`${ko} à relire`].filter(Boolean).join(", ")+"."}
+}
+function tqRetryAll(){let n=0;for(const x of tq)if(x.st==="fail"&&TQ_RETRY.includes(x.code)){x.st="wait";n++}if(n)tqRun()}
+function tqNext(){tqShow();tqPaint()}
+async function tqInit(){
+  let L=[];try{const d=await tqDb();L=await new Promise((ok,ko)=>{const q=d.transaction("t").objectStore("t").getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});d.close()}catch(e){return}
+  const known=new Set(tq.map(x=>x.id));
+  L=L.filter(x=>!known.has(x.id)).sort((a,b)=>a.ts-b.ts);if(!L.length)return;
+  for(const x of L){if(x.st!=="read"){x.st="wait";x.tries=0}}
+  tq=[...L,...tq];
+  if(!sample)for(const x of tq)if(x.st==="wait"){x.st="fail";x.code="no_key";x.msg="L'IA n'est pas active sur ce téléphone."}
+  tqShow();tqRun();tqPaint();
+}
+addEventListener("online",()=>tqRetryAll());
+$("scanOut").addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-tq]");if(!b)return;const id=b.closest("[data-tqid]").dataset.tqid,it=tq.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.tq==="del"){if(!confirm("Supprimer la photo de ce ticket ?"))return;await tqDrop(id);$("scanOut").innerHTML="";tqNext();return}
+  if(b.dataset.tq==="ocr"){ssOpen();tqCur=id;await ocrScan(tqBlob(it));if(!draft)tqCur=null;tqPaint();return}
+  if(!sample){toast("Activez d'abord l'IA dans Réglages.");return}
+  it.st="wait";it.tries=0;ssOpen();tqRun();
+});
 $("photo").onchange=onPhoto;$("photoCam").onchange=onPhoto;
 $("scanStop").onclick=()=>scanCtl&&scanCtl.abort();
 const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc(c[1])}</option>`).join("");
@@ -1576,7 +1668,7 @@ $("scanOut").addEventListener("input",ev=>{
 $("scanOut").addEventListener("change",ev=>{const el=ev.target;if(draft&&el.dataset.f==="cat"){draft.lines[+el.dataset.i].cat=el.value}});
 $("scanOut").addEventListener("click",async ev=>{
   const rm=ev.target.closest("[data-rm]");if(rm){draft.lines.splice(+rm.dataset.rm,1);renderDraft();return}
-  if(ev.target.id==="dCancel"){draft=null;$("scanOut").innerHTML="";return}
+  if(ev.target.id==="dCancel"){draft=null;$("scanOut").innerHTML="";if(tqCur)tqDrop(tqCur);tqNext();return}
   if(ev.target.id!=="dSave")return;
   const d=draft,payer=$("dp").value,pctA=pctFor($("ds").value),tid="t"+newId();
   const g={};for(const l of d.lines){(g[l.cat]=g[l.cat]||[]).push({p:l.p,n:l.n,q:l.q,t:l.t,u:Math.round(l.t/(l.q>0?l.q:1)),d:l.d||null,k:l.k||null})}
@@ -1587,11 +1679,12 @@ $("scanOut").addEventListener("click",async ev=>{
   for(const x of neg){groups[0].ls.push(...x.ls);groups[0].amt+=x.amt}
   ev.target.disabled=true;
   try{
-    if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};try{await saveCfg()}catch(e){}}}
-    for(const x of groups)await saveExp({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()});
+    if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};if(!local)try{await saveCfg()}catch(e){}}}
+    await saveExps(groups.map(x=>({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()})));
     {const tt=groups.reduce((s,x)=>s+x.amt,0);thanks(d,tt,groups,tid)}
     $("scanOut").innerHTML=`<div class="assist"><span class="av">✦</span><div class="bub">C'est noté : <b>${eur(groups.reduce((s,x)=>s+x.amt,0))}</b> chez ${esc(d.place||"ce magasin")}, rangé en ${groups.length} catégorie${groups.length>1?"s":""}.${(()=>{const n=new Set(exps.filter(z=>z.date===d.date&&z.place&&z.city&&!/en ligne/i.test(z.city)).map(z=>z.place.toLowerCase())).size;return n>1?` C'est votre ${n}<sup>e</sup> magasin aujourd'hui : <a href="#economies">voir le bilan des kilomètres et de l'essence</a>.`:" Un autre ticket ? Je suis là."})()}</div></div>`;draft=null;
     const dd=new Date(d.date+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
+    if(tqCur)tqDrop(tqCur);tqNext();
   }catch(err){ev.target.disabled=false;$("dtot").textContent=errTxt(err)}
 });
 
@@ -1842,27 +1935,38 @@ function iaSave(c){try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(
 function getMode(){return iaCfg().mode||""}
 async function toB64(blob){
   const img=await createImageBitmap(blob).catch(()=>null);
-  if(img){const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85))}
+  if(img){if(blob.type!=="image/jpeg"||Math.max(img.width,img.height)>1600){const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85))}}
   const buf=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
   return btoa(s);
 }
-async function callAI(prompt,{images,signal,json}={}){
-  const c=iaCfg(),p=c.mode;
+/* fast : réflexion courte (niveau « low », accepté par tous les Gemini 3) ; backup : modèle de secours */
+const GEM_BACKUP="gemini-3.5-flash-lite";
+async function callAI(prompt,o={}){
+  try{return await callAI1(prompt,o)}
+  catch(e){
+    if(!e||e.http!==400)throw e;
+    if(o.backup&&/_model/.test(e.message||""))return callAI(prompt,{...o,backup:false});
+    if(o.fast&&/thinking/i.test(e.message||""))return callAI1(prompt,{...o,fast:false});
+    throw e;
+  }
+}
+async function callAI1(prompt,{images,signal,json,fast,backup}={}){
+  const c=iaCfg(),p=c.mode,gen={...(json?{responseMimeType:"application/json"}:{}),...(fast?{thinkingConfig:{thinkingLevel:"low"}}:{})};
   if(p==="foyer"){
     if(!syOn())throw {code:"no_key",message:"rejoignez l'espace commun"};
     const img=images&&images.length?await toB64(images[0]):null;
-    const body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:json?{responseMimeType:"application/json"}:{}};
-    let out;try{out=await syRpc("nf_ai",{p_foyer:sy.f,p_body:body})}catch(e){throw {code:/404|PGRST202|nf_ai/.test(String(e.message))?"no_key":"network",message:/404|PGRST202/.test(String(e.message))?"le script IA n'est pas encore installé dans Supabase":String(e.message||"").slice(0,120)}}
+    const body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:gen,...(backup?{_model:GEM_BACKUP}:{})};
+    let out;try{out=await syRpc("nf_ai",{p_foyer:sy.f,p_body:body},signal)}catch(e){if(e&&e.name==="AbortError")throw {code:"cancelled"};throw {code:/404|PGRST202|nf_ai/.test(String(e.message))?"no_key":"network",message:/404|PGRST202/.test(String(e.message))?"le script IA n'est pas encore installé dans Supabase":String(e.message||"").slice(0,120)}}
     const st=out&&out.status,r=(out&&out.body)||{};
-    if(st!==200){const msg=r.error?.message||"";throw {code:msg==="no_key"?"no_key":st===401||st===403||st===400&&/key/i.test(JSON.stringify(r))?"bad_key":st===429?"rate_limited":"upstream_error",message:msg==="no_key"?"l'IA du foyer n'est pas encore activée":msg}}
+    if(st!==200){const msg=r.error?.message||"";throw {http:st,code:msg==="no_key"?"no_key":st===401||st===403||st===400&&/key/i.test(JSON.stringify(r))?"bad_key":st===429?"rate_limited":"upstream_error",message:msg==="no_key"?"l'IA du foyer n'est pas encore activée":msg}}
     return (r.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
   }
-  const key=(c.keys||{})[p],model=(c.models||{})[p]||PROV[p].m;
+  const key=(c.keys||{})[p],model=backup&&p==="gemini"?GEM_BACKUP:(c.models||{})[p]||PROV[p].m;
   if(!key)throw {code:"no_key"};
   const img=images&&images.length?await toB64(images[0]):null;
   let url,headers={"Content-Type":"application/json"},body,pick;
   if(p==="gemini"){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;headers["x-goog-api-key"]=key;
-    body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:json?{responseMimeType:"application/json"}:{}};
+    body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:gen};
     pick=r=>(r.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("")}
   else if(p==="claude"){url="https://api.anthropic.com/v1/messages";Object.assign(headers,{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
     body={model,max_tokens:4096,messages:[{role:"user",content:[...(img?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:img}}]:[]),{type:"text",text:prompt}]}]};
@@ -1872,7 +1976,7 @@ async function callAI(prompt,{images,signal,json}={}){
     pick=r=>r.choices?.[0]?.message?.content||""}
   let res;try{res=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal})}catch(e){throw {code:e&&e.name==="AbortError"?"cancelled":"network"}}
   const r=await res.json().catch(()=>({}));
-  if(!res.ok)throw {code:res.status===401||res.status===403||res.status===400&&/key/i.test(JSON.stringify(r))?"bad_key":res.status===429?"rate_limited":"upstream_error",message:r.error?.message||""};
+  if(!res.ok)throw {http:res.status,code:res.status===401||res.status===403||res.status===400&&/key/i.test(JSON.stringify(r))?"bad_key":res.status===429?"rate_limited":"upstream_error",message:r.error?.message||""};
   return pick(r);
 }
 function parseJSON(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e){}throw {code:"invalid_json"}}
@@ -1985,9 +2089,9 @@ const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,
 function syInviteCode(){return b64u(JSON.stringify({u:sy.u,k:sy.k,f:sy.f}))}
 function syInviteLink(){return location.origin+location.pathname+"#rejoindre="+syInviteCode()}
 function syDecode(txt){const m=String(txt).trim().match(/(?:rejoindre=)?([A-Za-z0-9_-]{40,})\s*$/);if(!m)return null;try{const o=JSON.parse(unb64u(m[1]));return o.u&&o.k&&o.f?o:null}catch(e){return null}}
-async function syRpc(fn,body){
+async function syRpc(fn,body,signal){
   const h={"Content-Type":"application/json",apikey:sy.k};if(/^eyJ/.test(sy.k))h.Authorization="Bearer "+sy.k;
-  const r=await fetch(sy.u.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body)});
+  const r=await fetch(sy.u.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal});
   if(!r.ok){let t="";try{t=await r.text()}catch(e){}throw new Error(r.status+" "+t.slice(0,200))}
   return r.json();
 }
@@ -2211,10 +2315,11 @@ async function onImportSheet(f){
 }
 /* Safari : lire le fichier AVANT de vider le champ, sinon « The I/O read operation failed » */
 async function grabFile(inp){const f=inp.files&&inp.files[0];if(!f)return null;try{const buf=await f.arrayBuffer();return new File([buf],f.name,{type:f.type})}catch(e){return {error:e,name:f.name}}finally{inp.value=""}}
+async function grabFiles(inp){const L=[...(inp.files||[])],out=[];for(const f of L)try{out.push(new File([await f.arrayBuffer()],f.name,{type:f.type}))}catch(e){out.push({error:e,name:f.name})}inp.value="";return out}
 const grabErr=g=>`Le fichier « ${esc(g.name)} » n'a pas pu être ouvert par le navigateur. Déplacez-le sur le Bureau (ou enregistrez-en une copie), puis réessayez. Vous pouvez aussi le glisser dans le cadre ci-dessous.`;
 
 /* ---------- IA du foyer (clé gardée sur le serveur Supabase) ---------- */
-const IA_SQL="-- Notre budget : IA du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\n-- La cl\u00e9 d'IA est gard\u00e9e sur votre serveur : les t\u00e9l\u00e9phones du foyer lisent les tickets sans cl\u00e9.\ncreate extension if not exists http with schema extensions;\ncreate table if not exists nf_secrets(\n  foyer text primary key,\n  provider text not null default 'gemini',\n  api_key text not null,\n  model text\n);\nalter table nf_secrets enable row level security;\nrevoke all on nf_secrets from anon, authenticated;\ncreate or replace function nf_set_key(p_foyer text, p_key text, p_model text default null)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  if coalesce(p_key,'')='' then delete from nf_secrets where foyer=p_foyer; return false; end if;\n  insert into nf_secrets(foyer,api_key,model) values(p_foyer,p_key,nullif(p_model,''))\n  on conflict(foyer) do update set api_key=excluded.api_key, model=excluded.model;\n  return true;\nend $$;\ncreate or replace function nf_has_key(p_foyer text)\nreturns boolean language sql security definer set search_path=public as $$\n  select exists(select 1 from nf_secrets where foyer=p_foyer)\n$$;\ncreate or replace function nf_ai(p_foyer text, p_body jsonb)\nreturns jsonb language plpgsql security definer set search_path=public, extensions as $$\ndeclare k text; m text; r extensions.http_response;\nbegin\n  select api_key, coalesce(model,'gemini-3.6-flash') into k, m from nf_secrets where foyer=p_foyer;\n  if k is null then return jsonb_build_object('status',401,'body',jsonb_build_object('error',jsonb_build_object('message','no_key'))); end if;\n  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS','90000');\n  r := extensions.http((\n    'POST',\n    'https://generativelanguage.googleapis.com/v1beta/models/'||m||':generateContent',\n    array[('x-goog-api-key',k)::extensions.http_header],\n    'application/json',\n    p_body::text\n  )::extensions.http_request);\n  return jsonb_build_object('status',r.status,'body',case when r.content is null or r.content='' then '{}'::jsonb else r.content::jsonb end);\nend $$;\nrevoke all on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) from public;\ngrant execute on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) to anon, authenticated;\n-- la lecture d'un ticket peut prendre 20 secondes : on laisse 60 secondes au lieu de 3\nalter role anon set statement_timeout = '60s';\nalter role authenticated set statement_timeout = '60s';\nnotify pgrst, 'reload config';\n";
+const IA_SQL="-- Notre budget : IA du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\n-- La cl\u00e9 d'IA est gard\u00e9e sur votre serveur : les t\u00e9l\u00e9phones du foyer lisent les tickets sans cl\u00e9.\ncreate extension if not exists http with schema extensions;\ncreate table if not exists nf_secrets(\n  foyer text primary key,\n  provider text not null default 'gemini',\n  api_key text not null,\n  model text\n);\nalter table nf_secrets enable row level security;\nrevoke all on nf_secrets from anon, authenticated;\ncreate or replace function nf_set_key(p_foyer text, p_key text, p_model text default null)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  if coalesce(p_key,'')='' then delete from nf_secrets where foyer=p_foyer; return false; end if;\n  insert into nf_secrets(foyer,api_key,model) values(p_foyer,p_key,nullif(p_model,''))\n  on conflict(foyer) do update set api_key=excluded.api_key, model=excluded.model;\n  return true;\nend $$;\ncreate or replace function nf_has_key(p_foyer text)\nreturns boolean language sql security definer set search_path=public as $$\n  select exists(select 1 from nf_secrets where foyer=p_foyer)\n$$;\ncreate or replace function nf_ai(p_foyer text, p_body jsonb)\nreturns jsonb language plpgsql security definer set search_path=public, extensions as $$\ndeclare k text; m text; r extensions.http_response;\nbegin\n  select api_key, coalesce(model,'gemini-3.6-flash') into k, m from nf_secrets where foyer=p_foyer;\n  -- mod\u00e8le de secours demand\u00e9 par l'appli quand le premier est surcharg\u00e9\n  if p_body->>'_model'='gemini-3.5-flash-lite' then m := 'gemini-3.5-flash-lite'; end if;\n  if k is null then return jsonb_build_object('status',401,'body',jsonb_build_object('error',jsonb_build_object('message','no_key'))); end if;\n  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS','90000');\n  r := extensions.http((\n    'POST',\n    'https://generativelanguage.googleapis.com/v1beta/models/'||m||':generateContent',\n    array[('x-goog-api-key',k)::extensions.http_header],\n    'application/json',\n    (p_body - '_model')::text\n  )::extensions.http_request);\n  return jsonb_build_object('status',r.status,'body',case when r.content is null or r.content='' then '{}'::jsonb else r.content::jsonb end);\nend $$;\nrevoke all on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) from public;\ngrant execute on function nf_set_key(text,text,text), nf_has_key(text), nf_ai(text,jsonb) to anon, authenticated;\n-- la lecture d'un ticket peut prendre 20 secondes : on laisse 60 secondes au lieu de 3\nalter role anon set statement_timeout = '60s';\nalter role authenticated set statement_timeout = '60s';\nnotify pgrst, 'reload config';\n";
 let foyerChecked=false;
 async function foyerCheck(){
   if(foyerChecked||!syOn())return;foyerChecked=true;
@@ -2412,7 +2517,7 @@ function thanks(d,tt,groups,tid){
   $("thanks").hidden=false;$("thOk").focus();
   const close=()=>{$("thanks").hidden=true;clearTimeout(t)};const t=setTimeout(close,7000);
   $("thOk").onclick=close;
-  $("thUndo").onclick=async()=>{close();for(const x of exps.filter(z=>z.ticket===tid))await delExp(x.id);$("scanOut").innerHTML='<div class="assist"><span class="av">✦</span><div class="bub">Ticket annulé, je n\'ai rien gardé.</div></div>'};
+  $("thUndo").onclick=async()=>{close();for(const x of exps.filter(z=>z.ticket===tid))await delExp(x.id);if(!draft)$("scanOut").innerHTML='<div class="assist"><span class="av">✦</span><div class="bub">Ticket annulé, je n\'ai rien gardé.</div></div>'};
 }
 function renderAssist(){
   const el=$("assist");if(!el)return;
@@ -3249,6 +3354,7 @@ local=true;lsLoad();refreshAI();render();try{hdrPaint()}catch(e){}$("myName").va
 iaCheckLink();
 $("status").textContent="";
 syInit();
+setTimeout(tqInit,1200);
 $("freshSet").innerHTML=FRESH_FAM.map(([k,n,d])=>`<label>${esc(n)}<input type="number" min="1" max="60" step="1" data-fresh="${k}" placeholder="auto (≈ ${d} j)" value="${(cfg.fresh||{})[k]||""}"></label>`).join("");
 $("saveFresh").onclick=async()=>{const f={};document.querySelectorAll("[data-fresh]").forEach(i=>{const v=parseInt(i.value,10);if(v>0)f[i.dataset.fresh]=v});cfg={...cfg,fresh:f};await saveCfg();$("freshMsg").textContent="Enregistré."};
 $("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.error){$("xlsOut").innerHTML=`<div class="empty">${grabErr(f)}</div>`;return}onImportSheet(f)};

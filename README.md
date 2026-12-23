@@ -16,3 +16,6 @@ Les deux téléphones partagent un même budget grâce à une base Supabase grat
 2. Dans l'appli : Réglages › Partage à deux › Créer notre espace commun (adresse du projet + clé publishable).
 3. « Afficher le QR code » : l'autre téléphone le scanne avec son appareil photo puis appuie sur « Rejoindre » (ou « Envoyer le lien par message »). La clé d'IA peut aussi passer par QR code : Réglages › IA › « Afficher le QR de ma clé ».
 Le code foyer (dans le lien) est la clé de l'espace : ne le partager qu'avec son ou sa partenaire.
+
+## Lecture des tickets
+Chaque photo est réduite puis gardée dans IndexedDB (`nf-tickets`) jusqu'à l'enregistrement du ticket. Les photos sont lues l'une après l'autre ; en cas de panne de l'IA, un second essai passe par le modèle de secours (`GEM_BACKUP`), puis la photo reste en attente. Pour le mode « IA du foyer », le modèle de secours demande la dernière version de `supabase-ia.sql`.
