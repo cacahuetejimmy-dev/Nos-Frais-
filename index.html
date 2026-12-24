@@ -430,6 +430,15 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .dkLiked{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dkLiked b{width:100%;color:var(--reco);font-size:14px}.dkLiked>span{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 12px;font-size:13.5px}.dkLiked>span button{min-height:28px;width:28px;padding:0;border:0;background:none;color:var(--mute)}
 .dkEnd{background:var(--card);border-radius:22px;padding:24px;text-align:center;display:grid;gap:8px;justify-items:center}.dkEnd>span{font-size:48px}
 :root[data-flat] .dkIn{transition:none}
+/* v71 : attente de la photo d'un plat = assiette dessinée sur papier, puis fondu vers la photo */
+.dkF .ph,.dish .ph{background:radial-gradient(circle at 50% 44%,light-dark(#fffdf8,#37312a),light-dark(#efe5d2,#221e19))}
+.phW{display:grid;justify-items:center;gap:6px;transition:opacity .4s}.phW svg{width:min(170px,46vw);height:auto;color:var(--brick,#b4472a);overflow:visible}
+.phW .pl{fill:light-dark(#fff,#2b2620);stroke:currentColor;stroke-width:1.6}.phW .ln{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.phW .in{opacity:.35}
+.phW .st{opacity:.25}.phW em{font:italic 500 15px/1.3 "Playfair Display",Georgia,serif;color:var(--mute)}
+.phW .e{font-size:34px;text-anchor:middle;dominant-baseline:central;display:none}.ph.none .phW .e{display:block}.ph.none .phW .st,.ph.none .phW em{display:none}
+.ph.got .phW{opacity:0}.ph img.now{transition:none!important}
+@media(prefers-reduced-motion:no-preference){.ph:not(.none):not(.got) .st{animation:phSt 2.4s ease-in-out infinite}.ph:not(.none):not(.got) .st:nth-of-type(2){animation-delay:.4s}.ph:not(.none):not(.got) .st:nth-of-type(3){animation-delay:.8s}}
+@keyframes phSt{0%{opacity:0;transform:translateY(5px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-6px)}}
 /* v57 réglages */
 .avSet{display:flex;flex-wrap:wrap;gap:8px}.avSet button{width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:22px;padding:0;display:grid;place-items:center;font-weight:800;color:var(--acc)}.avSet button.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
 .chipSet{display:flex;flex-wrap:wrap;gap:8px}.chipSet button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:0 14px;font-weight:600}.chipSet button.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}.chipSet button.on::before{content:"✓ "}
@@ -2829,20 +2838,36 @@ function cookLocal(type,have){
   const sc=DISHES.filter(d=>d.t===type).map(d=>{let a=0,b=0;const hv=[],ms=[];for(const [lab,re] of d.i){const s=sel.some(t=>re.test(t)),o=all.some(t=>re.test(t));if(s)a++;if(s||o){b++;hv.push(lab)}else ms.push(lab)}return {...d,hv,ms,score:a*3+b*2-ms.length*1.5+(a?5:0)}}).sort((x,y)=>y.score-x.score);
   return sc;
 }
-async function dishPhoto(title){
-  if(!title)return null;const C=JSON.parse(localStorage.getItem("frais-photos2")||"{}");if(title in C)return C[title];
-  const base="https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&redirects=1";
-  let r=null;
-  try{const j=await (await fetch(base+"&titles="+encodeURIComponent(title))).json();const p=Object.values(j.query?.pages||{})[0];if(p&&p.thumbnail)r={u:p.thumbnail.source,l:p.fullurl}}catch(e){return null}
-  C[title]=r;try{localStorage.setItem("frais-photos2",JSON.stringify(C))}catch(e){}return r;
+const phRead=()=>{try{return JSON.parse(localStorage.getItem("frais-photos2")||"{}")}catch(e){return {}}},phBusy={},phReady=new Set();
+function dishPhoto(title){
+  if(!title)return Promise.resolve(null);const C=phRead();if(title in C)return Promise.resolve(C[title]);
+  return phBusy[title]=phBusy[title]||(async()=>{
+    const base="https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&redirects=1";
+    let r=null;
+    try{const j=await (await fetch(base+"&titles="+encodeURIComponent(title))).json();const p=Object.values(j.query?.pages||{})[0];if(p&&p.thumbnail)r={u:p.thumbnail.source,l:p.fullurl}}catch(e){return null}finally{delete phBusy[title]}
+    const N=phRead();N[title]=r;try{localStorage.setItem("frais-photos2",JSON.stringify(N))}catch(e){}return r})();
+}
+/* charge l'image en mémoire ; vrai quand elle est prête à s'afficher d'un coup */
+const phLoad=u=>phReady.has(u)?Promise.resolve(true):new Promise(ok=>{const im=new Image();im.onload=()=>{phReady.add(u);ok(true)};im.onerror=()=>ok(false);im.src=u});
+/* photos des idées suivantes préparées pendant qu'on regarde la carte du dessus */
+function phAhead(L){for(const d of L)if(d&&d.w)dishPhoto(d.w).then(r=>r&&phLoad(r.u))}
+const phCr=r=>`<a class="cr" href="${esc(r.l||"https://fr.wikipedia.org")}" target="_blank" rel="noopener">Photo Wikipédia</a>`;
+/* cadre photo d'un plat : photo directe si elle est prête, sinon assiette dessinée */
+function phBox(d,extra=""){
+  const r=d.w?phRead()[d.w]:null,now=r&&phReady.has(r.u),none=!d.w;
+  return `<div class="ph${now?" got":none?" none":""}"${d.w&&!now?` data-wiki="${esc(d.w)}"`:""}><div class="phW" aria-hidden="true"><svg viewBox="0 0 170 130"><path class="ln st" d="M71 26c-5-6 5-9 0-16"/><path class="ln st" d="M85 24c-5-6 5-9 0-16"/><path class="ln st" d="M99 26c-5-6 5-9 0-16"/><circle class="pl" cx="85" cy="80" r="43"/><circle class="ln in" cx="85" cy="80" r="30"/><path class="ln" d="M20 44v18c0 9 14 9 14 0V44M27 44v76M150 120V44c-10 5-12 24-10 38h10"/><text class="e" x="85" y="81">${esc(d.e||"🍽️")}</text></svg><em>La photo arrive…</em></div><img alt="${esc(d.n)}"${now?` class="ok now" src="${esc(r.u)}"`:" hidden"}>${extra}${now?phCr(r):""}</div>`;
 }
 function dishCard(d,i){
-  return `<article class="dish"><div class="ph"${d.w?` data-wiki="${esc(d.w)}"`:""}>${esc(d.e||"🍽️")}<img alt="${esc(d.n)}" hidden>${d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:""}</div>
+  return `<article class="dish">${phBox(d,d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:"")}
    <div class="bd"><h4>${esc(d.n)}</h4>${d.hv.length?`<div class="hv">✓ Vous avez : ${esc(d.hv.join(", "))}</div>`:""}${d.ms.length?`<div class="ms">Il manque : ${esc(d.ms.join(", "))}</div>`:'<div class="hv"><b>Vous avez tout !</b></div>'}
    ${d.s&&d.s.length?`<details><summary>Voir la préparation</summary><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`:""}
    ${d.ms.length?`<div class="tools"><button data-ckmiss="${i}">🛒 Ajouter ce qui manque à la liste</button></div>`:""}</div></article>`;
 }
-function loadPhotos(){document.querySelectorAll("#ckOut .ph[data-wiki]").forEach(async ph=>{const r=await dishPhoto(ph.dataset.wiki);if(!r||!ph.isConnected)return;const im=ph.querySelector("img");im.onload=()=>im.classList.add("ok");im.src=r.u;im.hidden=false;ph.insertAdjacentHTML("beforeend",`<a class="cr" href="${esc(r.l||"https://fr.wikipedia.org")}" target="_blank" rel="noopener">Photo Wikipédia</a>`)})}
+function loadPhotos(){document.querySelectorAll("#ckOut .ph[data-wiki]").forEach(async ph=>{
+  const none=()=>ph.classList.add("none"),slow=setTimeout(none,10000);
+  const r=await dishPhoto(ph.dataset.wiki),ok=r&&await phLoad(r.u);clearTimeout(slow);if(!ph.isConnected)return;if(!ok)return none();
+  const im=ph.querySelector("img");im.src=r.u;im.hidden=false;try{await im.decode()}catch(e){}
+  ph.classList.remove("none");im.classList.add("ok");ph.classList.add("got");ph.insertAdjacentHTML("beforeend",phCr(r))})}
 /* idées de repas : tout de suite avec les recettes de l'appli ; l'IA seulement sur demande, 10 s maximum */
 const nrmW=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const dishLike=n=>{const w=nrmW(n).split(/[^a-z]+/).filter(x=>x.length>3);let best=null,sc=0;for(const d of DISHES){const dn=nrmW(d.n);const k=w.filter(x=>dn.includes(x)).length;if(k>sc){sc=k;best=d}}return sc>=2||(best&&nrm(n)===nrm(best.n))?best:null};
@@ -2857,10 +2882,10 @@ function deckPaint(){
   ckKeptPaint();const LO=[];
   const lk=LO.length?`<div class="dkLiked"><b>⭐ Mis de côté</b><p class="note">Gardez les idées qui vous tentent, puis choisissez la meilleure et touchez « Cuisiner ».</p>${LO.map((x,k)=>`<div class="dkK"><span class="dkKe">${esc(x.e||"🍽️")}</span><span class="dkKn"><b>${esc(x.n)}</b>${x.m?`<small>⏱ ${esc(x.m)}</small>`:""}</span><button type="button" class="p" data-dkcook="${k}">👩‍🍳 Cuisiner</button><button type="button" class="dkKx" data-dkrm="${k}" aria-label="Retirer ${esc(x.n)}">✕</button></div>`).join("")}</div>`:"";
   if(!d){out.innerHTML=`<div class="dkEnd"><span>🍽️</span><b>C'est tout pour cette fois</b><p class="note">Vous avez gardé ${L.length} idée${L.length>1?"s":""}.</p><div class="tools"><button class="p" data-dkagain="1">Revoir les idées</button>${sample&&sample.json?`<button data-cookai="${D.type}">✨ D'autres idées (IA, 10 s max)</button>`:""}</div></div>${lk}`;return}
-  const n=d.hv.length+d.ms.length,ph=x=>`<div class="ph"${x.w?` data-wiki="${esc(x.w)}"`:""}>${esc(x.e||"🍽️")}<img alt="${esc(x.n)}" hidden></div>`;
+  const n=d.hv.length+d.ms.length;
   out.innerHTML=`<div class="deck"><div class="dkStack">${[2,1].map(k=>D.list[D.i+k]?`<div class="dkU dkU${k}"></div>`:"").join("")}
    <div class="dkC" id="dkTop"><div class="dkIn${D.flip?" fl":""}">
-    <div class="dkF">${ph(d)}<span class="stp yes">MIAM ♥</span><span class="stp no">PASSER</span>${d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:""}
+    <div class="dkF">${phBox(d)}<span class="stp yes">MIAM ♥</span><span class="stp no">PASSER</span>${d.m?`<span class="tm">⏱ ${esc(d.m)}</span>`:""}
      <div class="dkTx"><h4>${esc(d.n)}</h4><div class="dkHv">${d.ms.length?`✓ Vous avez ${d.hv.length} sur ${n}`:"✓ Vous avez tout"}</div><small>Touchez pour la recette ↻</small></div></div>
     <div class="dkB"><h4>${esc(d.e||"")} ${esc(d.n)}</h4><div class="dkH">Ingrédients</div><div class="dkIng">${d.hv.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join("")}${d.ms.map(x=>`<span class="ko">+ ${esc(x)}</span>`).join("")}</div>
      ${d.s&&d.s.length?`<div class="dkH">Préparation</div><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}
@@ -2868,7 +2893,7 @@ function deckPaint(){
    </div></div>${D.ask?`<div class="dkAsk"><b>Ça vous tente !</b><span>${esc(d.n)}</span><button type="button" class="p" data-dkgo="cook">👩‍🍳 On le cuisine maintenant</button><button type="button" data-dkgo="keep">⭐ Mettre de côté et voir d'autres idées</button><button type="button" class="lnk" data-dkgo="back">Annuler</button></div>`:""}</div>
    <div class="dkBtns"><button type="button" class="dkNo" data-dk="no" aria-label="Passer">✕</button><button type="button" class="dkUn" data-dk="undo" aria-label="Revenir" ${D.hist.length?"":"disabled"}>↺</button><button type="button" class="dkYes" data-dk="yes" aria-label="Garder">♥</button></div>
    <p class="note dkHint">Glissez à droite pour garder, à gauche pour passer. ${D.i+1} / ${D.list.length}</p></div>${lk}`;
-  loadPhotos();deckDrag($("dkTop"));
+  loadPhotos();phAhead(D.list.slice(D.i+1,D.i+4));deckDrag($("dkTop"));
 }
 function deckDecide(ok){
   const D=ckDeck;if(!D)return;const d=D.list[D.i];if(!d)return;const c=$("dkTop");
