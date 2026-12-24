@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="voiture.png"><link rel="preload" as="image" href="voiture-hayon.png">
 <meta name="theme-color" content="#e3e0ef" id="thc">
 <script>/* Sauvegarde de secours : l'iPhone peut effacer le stockage de l'appli ; on garde une copie dans IndexedDB et on la remet si besoin */
-(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque","frais-papier","frais-repas-ok","frais-fab","frais-fabt","frais-encre","frais-mot"];
+(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque","frais-papier","frais-repas-ok","frais-fab","frais-fabt","frais-encre","frais-mot","frais-dyn"];
 function db(cb){try{var r=indexedDB.open("nf-secours",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){}}catch(e){}}
 window.nfBackup=function(){db(function(d){try{var t=d.transaction("kv","readwrite"),s=t.objectStore("kv");K.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)s.put(v,k)})}catch(e){}})};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -730,6 +730,27 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 :root[data-paper] .stList details,:root[data-paper] .stCard,:root[data-paper] .stPage>details{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent)!important}
 :root[data-paper] dialog{background:var(--paper);color:var(--ink)}
 :root[data-paper] .tip.reco{background:transparent;border-left:3px solid var(--reco)}
+/* ---------- v72 : appli animée ---------- */
+#hNow{all:unset;display:block}.nwT{font:900 23px/1.15 var(--serif,Georgia,serif);color:var(--ink);margin:2px 0 4px}.nwX{color:var(--reco)}
+#assist .nwB{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 16px;margin-top:8px;border:1.5px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--paper,#fff);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+#hList{display:none}:root[data-paper] .hPost #hList{position:relative;box-sizing:border-box;padding:16px 12px 12px;min-height:112px;box-shadow:0 7px 14px #0002;font-family:var(--hand);color:#2b2b2b;text-decoration:none;background:#b3e5fc;transform:rotate(-2deg)}
+:root[data-paper] .hPost[data-m=courses] #hList.has{display:block;order:-1}#hList:before{content:"";position:absolute;top:-10px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#1e88e5;box-shadow:inset -3px -3px 0 #0003,0 2px 5px #0004}#hList b{display:block;font:700 21px/1.05 var(--hand)}#hList small{display:block;font:600 17px/1.15 var(--hand);margin-top:4px;overflow-wrap:anywhere}
+.hPost[data-m=courses]:has(#hList.has):has(#hRem>*) .hMeal{display:none!important}:root[data-paper] .hPost[data-m=courses]:has(#hList.has) #hRem:empty{display:none}:root[data-paper] .hPost[data-m=courses]:has(#hList.has) #hRem:empty+.hMeal{grid-column:auto;max-width:none;justify-self:stretch}.hPost[data-m=soir] #hMeal{order:-1}.hPost[data-m=soir] #hRem:empty{display:none}
+.rdk{position:relative;height:216px;margin:22px 14px 14px}.rdN{position:absolute;inset:0;padding:32px 20px 16px;font:600 21px/1.15 var(--hand,cursive);color:#26231f;box-shadow:0 7px 14px #0003;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}.rdN:last-child{cursor:grab}
+.rdN:before{content:"";position:absolute;top:6px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:#e53935;box-shadow:inset -3px -3px 0 #0003,0 2px 5px #0004}.rdN b{display:block;font:700 30px/1 var(--hand,cursive);margin-bottom:6px;overflow-wrap:anywhere}.rdN span{color:inherit!important;font-weight:600}.rdN small{display:block;font:600 17px var(--hand,cursive);color:#26231f;margin-top:6px}
+.rdA{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rdA button{min-height:50px;white-space:nowrap;padding:0 6px;border-radius:4px;font-weight:700}.rdH{text-align:center;font-size:13px;color:var(--mute);margin:8px 0}.rdS{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--ink);margin-top:10px;padding-top:10px;font-size:14px}.rdS b{font:900 28px/1 var(--serif,Georgia,serif);color:var(--reco);white-space:nowrap}
+#ssFly{position:relative}#ssFly[hidden]{display:none}.flT{background:#fff;color:#1c1a17;padding:8px 12px;box-shadow:0 5px 12px #0002;max-height:176px;overflow:hidden;font-size:13.5px}.flT div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted #aaa;transition:opacity .2s}.flT span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flT span:last-child{white-space:nowrap}.flT .gone{opacity:.28}
+.flJ{display:grid;grid-template-columns:minmax(80px,34%) 1fr 74px;gap:8px;align-items:center;font-size:13.5px;margin-top:8px}.flJ i{height:14px;background:color-mix(in srgb,var(--ink) 10%,transparent);display:block}.flJ u{display:block;height:100%;width:0;transition:width .4s cubic-bezier(.2,1.4,.4,1)}.flJ b{text-align:right;white-space:nowrap}.flX{position:absolute;z-index:3;background:#fff59d;color:#26231f;font:700 17px var(--hand,cursive);padding:2px 9px;box-shadow:0 4px 8px #0003;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.flS{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:14px}.flS b{font:900 28px/1 var(--serif,Georgia,serif)}
+#dCurve{margin-top:12px}#dCurve[hidden]{display:none}#dcv{display:block;width:100%;height:128px;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;border-radius:4px}#dcv:focus:not(:focus-visible){outline:none}#dcv:focus-visible{outline:2px solid var(--brick);outline-offset:3px}.dcH{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:36px}.dcH button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:4px;min-height:34px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.dcP{display:flex;gap:12px;overflow-x:auto;padding:14px 6px 10px}.dcP button{flex:1 0 150px;max-width:260px;text-align:left;border:0;border-radius:0;background:#fff59d;color:#26231f;font:600 17px/1.15 var(--hand,cursive);padding:12px;box-shadow:0 5px 10px #0002;transform:rotate(-1.5deg)}.dcP button:nth-child(even){transform:rotate(1.5deg);background:#c8e6c9}.dcP b{display:block;font:700 21px/1.05 var(--hand,cursive)}
+.si .nm{position:relative}.si.ck .nm,:root[data-paper] #shopList .si.ck .nm{text-decoration:none;width:fit-content;max-width:100%;white-space:nowrap}.si.ck .nm:after{content:"";position:absolute;left:0;right:0;top:52%;height:2.5px;border-radius:3px;background:#3a5fa0;transform:rotate(-.6deg);transform-origin:0 50%}
+.si.pen .nm:after{animation:penL .38s ease-out both}@keyframes penL{from{transform:rotate(-.6deg) scaleX(0)}}
+#shopCart{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0 4px;font-size:14px}#shopCart[hidden],#shopWho[hidden]{display:none}#shopCart b{font:900 26px/1 var(--serif,Georgia,serif);white-space:nowrap}#shopWho{font:700 20px/1.15 var(--hand,cursive);background:#c8e6c9;color:#26231f;padding:9px 14px;margin:10px 4px;box-shadow:0 5px 10px #0002;transform:rotate(-1deg)}
+#stampF{position:fixed;left:50%;top:44%;z-index:80;font:900 32px/1 var(--serif,Georgia,serif);color:#b4472a;border:6px double;padding:16px 20px;background:#f6f1e7f2;text-align:center;transform:translate(-50%,-50%) rotate(-11deg);pointer-events:none;width:250px}
+@media(max-width:899px){:root[data-flip] #nav4{view-transition-name:nfnav}:root[data-flip] #ring{view-transition-name:nfring}:root[data-flip] #fab{view-transition-name:nffab}:root[data-flip] header.top{view-transition-name:nfhead}
+:root[data-flip]::view-transition-image-pair(root){isolation:auto}:root[data-flip]::view-transition-old(root),:root[data-flip]::view-transition-new(root){mix-blend-mode:normal;animation:none;transform-origin:0 50%;backface-visibility:hidden}
+:root[data-flip=fw]::view-transition-old(root){z-index:2;animation:pgT .44s ease-in-out both}:root[data-flip=bk]::view-transition-old(root){z-index:1}:root[data-flip=bk]::view-transition-new(root){z-index:2;animation:pgT .44s ease-in-out reverse both}}
+@keyframes pgT{from{transform:perspective(1300px) rotateY(0)}50%{filter:brightness(.88)}to{transform:perspective(1300px) rotateY(-100deg);filter:brightness(.8)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -770,7 +791,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 </div>
 <div id="qaForm" hidden></div>
 <div class="hPost"><div id="hRem"></div>
-<a href="#frigo" class="hMeal" id="hMeal"><span class="hmE">🍽️</span><span class="hmT"><b>Qu'est-ce qu'on mange ce soir ?</b><small id="hMealS">Des idées avec ce que vous avez</small></span><span class="hmC">›</span></a></div>
+<a href="#frigo" class="hMeal" id="hMeal"><span class="hmE">🍽️</span><span class="hmT"><b>Qu'est-ce qu'on mange ce soir ?</b><small id="hMealS">Des idées avec ce que vous avez</small></span><span class="hmC">›</span></a><a href="#frigo" id="hList"><b>La liste est prête</b><small></small></a></div>
 <div id="hLastW"><div class="hSec"><b>Derniers tickets</b><a href="#depenses">Tout voir</a></div>
 <div class="hLast" id="hLast"></div></div>
 </div>
@@ -841,7 +862,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 </main>
 </div>
 <div class="view" data-v="depenses" hidden>
-<div class="vband"><div class="w" id="dsum"></div></div>
+<div class="vband"><div class="w"><div id="dsum"></div><div id="dCurve" hidden></div></div></div>
 <div class="w lift">
   <div class="subtabs" role="tablist" aria-label="Sous-pages des dépenses"><button data-sub="liste">Tickets</button><button data-sub="mois">Analyse</button></div>
   <section data-sub="liste" class="dz">
@@ -883,7 +904,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
     <div class="shopAdd"><input id="shopIn" list="shopKnown" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
     <datalist id="shopKnown"></datalist>
     <label class="note shopGrp"><input type="checkbox" id="shopByStore"> Ranger par magasin le moins cher</label>
-    <div id="shopList"></div>
+    <div id="shopWho" role="status" hidden></div><div id="shopList"></div><div id="shopCart" hidden><span id="shopCartL"></span><b id="shopCartV"></b></div>
     <div class="tools shopTools"><button class="p" id="shopShare">📤 Envoyer la liste (SMS, WhatsApp…)</button><button id="shopCopy">Copier</button><button id="shopClear">Retirer les produits cochés</button></div>
     <p class="note" id="shopMsg"></p>
     <div id="shopRoute"></div>
@@ -995,6 +1016,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div class="stRow"><b>Couleur de l'encre</b><small class="note" style="margin:0">Rubriques, liens et bouton +</small><div class="sw" id="inkSet"><button type="button" data-v="brique" style="--c:#b4472a"><i></i><small>Brique</small></button><button type="button" data-v="marine" style="--c:#24436e"><i></i><small>Marine</small></button><button type="button" data-v="sapin" style="--c:#2f6b3a"><i></i><small>Sapin</small></button><button type="button" data-v="prune" style="--c:#7a2f5c"><i></i><small>Prune</small></button><button type="button" data-v="encre" style="--c:#1c1a17"><i></i><small>Noir</small></button></div></div>
       <div class="stRow"><b>Bouton +</b><small class="note" style="margin:0">Faites-le glisser du doigt pour le poser où vous voulez sur l'écran.</small><div class="seg" id="fabSeg"><button type="button" data-v="s">Petit</button><button type="button" data-v="m">Normal</button><button type="button" data-v="l">Grand</button></div><button type="button" class="stBig alt" id="fabReset" style="margin-top:4px">↺ Remettre le + à sa place</button></div>
       <div class="stRow"><label style="margin:0"><b>Mot du post-it d'ouverture</b><input id="motIn" maxlength="40" placeholder="Bonsoir Elodie !"></label></div>
+      <label class="stTog"><span><b>Animations</b><small>Pages qui se tournent, post-it qui s'envolent, montants qui défilent</small></span><input type="checkbox" id="optDyn"><i></i></label>
       <label class="stTog"><span><b>Effets 3D</b><small>Cartes en relief, tickets qui tournent</small></span><input type="checkbox" id="opt3d"><i></i></label>
       <label class="stTog"><span><b>Conseils de l'assistant</b><small>Sur l'accueil</small></span><input type="checkbox" id="optTips"><i></i></label>
     </div>
@@ -1191,7 +1213,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 <div id="scanSheet" hidden><div class="ssIn" role="dialog" aria-modal="true" aria-labelledby="ssT"><span class="ssGrip"></span>
   <div class="ssHead"><span class="ssSpin" id="ssSpin"></span><div><b id="ssT">Je lis votre ticket…</b><small id="ssSub">Vous pouvez fermer : je vous préviens à la fin.</small></div></div>
   <ol class="ssSteps"><li id="ss1" class="ok">Photo reçue</li><li id="ss2">Lecture des articles</li><li id="ss3">Classement par catégorie</li></ol>
-  <div class="ssBar"><i id="ssBar"></i></div>
+  <div class="ssBar"><i id="ssBar"></i></div><div id="ssFly" hidden></div>
   <div class="tools"><button type="button" id="ssHide">Fermer</button><button type="button" id="ssStop">Arrêter</button><button type="button" class="p" id="ssSee" hidden>Voir et valider</button></div>
 </div></div>
 <button type="button" id="scanBar" hidden><span class="ssSpin sm"></span><span id="scanBarT">Ticket en cours de lecture…</span></button>
@@ -1276,7 +1298,7 @@ function storeLogo(name,small){
 function fillSelects(){
   const co=CATS.map(c=>`<option value="${c[0]}">${catEmoji(c[0])} ${esc(c[1])}</option>`).join("");
   $("fc").innerHTML=co;$("ec").innerHTML=co;{const q=$("qCat");if(q){const v=q.value;q.innerHTML=co;q.value=v||"courses"}}
-  $("qc").innerHTML=`<option value="">Toutes catégories</option>`+co;
+  {const v=$("qc").value;$("qc").innerHTML=`<option value="">Toutes catégories</option>`+co;$("qc").value=v}
   const po=`<option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option>`;
   for(const id of["fp","ep"]){const v=$(id).value;$(id).innerHTML=po;if(v)$(id).value=v}
   const p=defaultPctA();
@@ -1341,6 +1363,7 @@ function render(){
 
 /* ---------- v58 : Dépenses épurées ---------- */
 function depParts(by){let p=CATS.filter(c=>by[c[0]]).map(c=>({k:c[0],n:catName(c[0]).split(" (")[0],v:by[c[0]]})).sort((a,b)=>b.v-a.v);if(p.length>7){const r=p.slice(6);p=p.slice(0,6).concat([{k:"_autres",n:"Autres",v:r.reduce((t,x)=>t+x.v,0)}])}return p.map((x,i)=>({...x,c:x.k==="_autres"?PIE_COL[7]:PIE_COL[i]}))}
+var dsWas=null;
 function renderDep(xrows,q,real,tot,by){
   const qc=$("qc").value,parts=depParts(by),col={};parts.forEach(p=>col[p.k]=p.c);
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((t,e)=>t+e.amount,0);
@@ -1350,6 +1373,7 @@ function renderDep(xrows,q,real,tot,by){
   $("dsum").innerHTML=tot?`<div class="dsTop"><b class="dsT">${eur(sel?sel.v:tot)}</b>${ev!==null&&!sel?`<span class="dsE ${pc.up?"up":"dn"}">${pc.up?"▲":"▼"} ${pc.amt} ${pc.up?"de plus":"de moins"} qu'en ${esc(pm.toLocaleDateString("fr-FR",{month:"long"}))} (${eurR(pt)} en tout)</span>`:""}</div>
     <div class="dsS">${sel?`${esc(sel.n)} · ${Math.round(sel.v/tot*100)} % du mois · touchez encore pour tout voir`:`<b class="dsM">${esc(cur.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))}</b> · ${ntk} ticket${ntk>1?"s":""} · ${narts} articles · ${eur(Math.round(tot/dd))} par jour`}</div>
     <div class="dsBar">${parts.map(p=>`<button type="button" data-dcat="${p.k}" aria-label="${esc(p.n)} ${eur(p.v)}" style="flex:${p.v};background:${p.c};opacity:${!qc||qc===p.k?1:.25}"></button>`).join("")}</div>`:`<div class="dsS">Aucune dépense ce mois-ci. Touchez + pour scanner un ticket.</div>`;
+  {const o=dsWas;dsWas={k:mkey(cur),v:sel?sel.v:tot};rollTo(document.querySelector("#dsum .dsT"),dsWas.v,500,o?o.v:undefined);dcRender(real,tot,pt);dcShown=null;dcSet(99)}
   $("dchips").innerHTML=tot?`<button type="button" data-dcat="" class="${qc?"":"on"}">Tout</button>`+parts.filter(p=>p.k!=="_autres").map(p=>`<button type="button" data-dcat="${p.k}" class="${qc===p.k?"on":""}" style="--c:${p.c}"><i></i>${esc(p.n)} <b>${eur(p.v).replace(/,\d\d/,"")}</b></button>`).join(""):"";
   const mode=q?"list":(localStorage.getItem("frais-dview")||"list");
   $("dView").textContent=mode==="list"?"🂠":"☰";$("dView").setAttribute("aria-label",mode==="list"?"Voir en cartes":"Voir en liste");
@@ -1554,9 +1578,9 @@ Règles : "date" est la date imprimée sur le ticket (jamais la date du jour) ; 
 /* ---------- panneau « Je lis votre ticket » ---------- */
 let ssState=null;
 function ssProg(p){p=Math.max(0,Math.min(1,p));$("ssBar").style.width=Math.round(p*100)+"%";$("ss2").className=p>=.6?"ok":"go";$("ss3").className=p>=.6?"go":"";$("scanBarT").textContent=`Ticket en cours de lecture… ${Math.round(p*100)} %`}
-function ssOpen(){goAccueil();ssState="run";$("ssT").textContent="Je lis votre ticket…";$("ssSub").textContent="Vous pouvez fermer : je vous préviens à la fin.";$("ssSpin").hidden=false;$("ssSee").hidden=true;$("ssStop").hidden=false;$("ss1").className="ok";ssProg(.12);$("scanBar").hidden=true;$("scanSheet").hidden=false;$("scanSheet").classList.remove("out")}
+function ssOpen(){goAccueil();flyRun++;$("ssFly").hidden=true;document.querySelector("#scanSheet .ssSteps").hidden=false;ssState="run";$("ssT").textContent="Je lis votre ticket…";$("ssSub").textContent="Vous pouvez fermer : je vous préviens à la fin.";$("ssSpin").hidden=false;$("ssSee").hidden=true;$("ssStop").hidden=false;$("ss1").className="ok";ssProg(.12);$("scanBar").hidden=true;$("scanSheet").hidden=false;$("scanSheet").classList.remove("out")}
 function ssDone(ok,msg){ssState=ok?"done":"fail";$("ssSpin").hidden=true;$("ssT").textContent=ok?"C'est lu !":"Je n'ai pas pu lire ce ticket";$("ssSub").textContent=msg;if(ok){$("ss2").className="ok";$("ss3").className="ok";$("ssBar").style.width="100%"}$("ssSee").hidden=!ok;$("ssStop").hidden=true;
-  if($("scanSheet").hidden){$("scanBar").hidden=false;$("scanBarT").textContent=ok?"Ticket lu : touchez pour vérifier et valider":"La lecture a échoué : touchez pour voir"}try{snd(ok?"done":"del")}catch(e){}}
+  if($("scanSheet").hidden){$("scanBar").hidden=false;$("scanBarT").textContent=ok?"Ticket lu : touchez pour vérifier et valider":"La lecture a échoué : touchez pour voir"}try{snd(ok?"done":"del")}catch(e){}if(ok)flyTicket().catch(e=>console.warn(e))}
 function ssFinish(){if(ssState!=="run")return;const ok=!!$("scanOut").querySelector(".draft");ssDone(ok,ok?"Vérifiez les articles et la date, puis touchez « Enregistrer le ticket ».":($("scanOut").querySelector("[data-tqid]")?"Votre photo est gardée, rien n'est perdu. Touchez « Fermer » pour réessayer.":$("scanOut").textContent.trim().slice(0,180)||"Réessayez avec une photo plus nette, ou saisissez la dépense à la main."))}
 function ssHide(){$("scanSheet").hidden=true;if(ssState==="run")$("scanBar").hidden=false}
 function ssShowDraft(){$("scanSheet").hidden=true;$("scanBar").hidden=true;ssState=null;const o=$("scanOut");if(o)setTimeout(()=>o.scrollIntoView({behavior:"smooth",block:"start"}),60)}
@@ -1786,14 +1810,21 @@ function renderPantry(){
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-use]");if(!b)return;
-  const [id,i,v]=b.dataset.use.split("|"),e=exps.find(x=>x.id===id);if(!e)return;
+  const [id,i,v]=b.dataset.use.split("|");if(!exps.some(x=>x.id===id))return;
   b.disabled=true;
-  try{await saveExp({...e,used:{...(e.used||{}),[i]:v},usedAt:{...(e.usedAt||{}),[i]:today()}});const n=(e.lines&&e.lines[i]&&(e.lines[i].n||e.lines[i].p))||"Produit";snd(v==="jete"?"del":"check");toast(`${esc(n)} : ${v==="jete"?"jeté":"consommé"}`,async()=>{const u={...(e.used||{})},ua={...(e.usedAt||{})};delete u[i];delete ua[i];await saveExp({...e,used:u,usedAt:ua})})}catch(err){b.disabled=false;alertNote(errTxt(err))}
+  await anim(b.closest(".remR,.pi"),v==="jete"?[{transform:"none",opacity:1},{transform:"rotate(12deg) translateY(120px) scale(.4)",opacity:0}]:[{transform:"none",opacity:1},{transform:"rotate(8deg) translate(60%,-60px)",opacity:0}],{duration:280,easing:"ease-in",fill:"forwards"});
+  if(!await useSet(id,i,v))b.disabled=false;
 });
+async function useSet(id,i,v){
+  const e=exps.find(x=>x.id===id);if(!e)return false;
+  try{await saveExp({...e,used:{...(e.used||{}),[i]:v},usedAt:{...(e.usedAt||{}),[i]:today()}});const n=(e.lines&&e.lines[i]&&(e.lines[i].n||e.lines[i].p))||"Produit";snd(v==="jete"?"del":"check");toast(`${esc(n)} : ${v==="jete"?"jeté":"consommé"}`,async()=>{const u={...(e.used||{})},ua={...(e.usedAt||{})};delete u[i];delete ua[i];await saveExp({...e,used:u,usedAt:ua})});return true}catch(err){alertNote(errTxt(err));renderPantry();return false}
+}
 function remPaint(){
+  if(remBusy)return;const old=$("rdSv")&&$("rdSv")._v;
   const it=pantryItems(),soon=it.filter(x=>x.left<=2),rest=it.filter(x=>x.left>2);
   const row=x=>`<div class="remR"><div><b>${productIcon(x.l.n||x.l.p,"courses")}${esc(x.l.n||x.l.p)}</b><small>Acheté le ${fmtD(dOf(x.e.date))}${x.e.place?" chez "+esc(x.e.place):""}</small>${freshMsg(x)}</div><div class="remA"><button data-use="${esc(x.e.id)}|${x.i}|mange">✓ Consommé</button><button class="j" data-use="${esc(x.e.id)}|${x.i}|jete">🗑 Jeté</button></div></div>`;
-  $("remB").innerHTML=(soon.length?`<h3 class="remH red">À finir vite</h3>${soon.map(row).join("")}`:`<div class="empty">Plus rien d'urgent. Bravo !</div>`)+(rest.length?`<h3 class="remH">Le reste du frigo</h3>${rest.slice(0,15).map(row).join("")}`:"")+`<button type="button" class="p remCook" data-remcook="1">🍳 Des idées de plats avec tout ça</button>`;
+  $("remB").innerHTML=(soon.length?remDeck(soon):`<div class="empty">Plus rien d'urgent. Bravo !</div>`)+remSaved()+(rest.length?`<h3 class="remH">Le reste du frigo</h3>${rest.slice(0,15).map(row).join("")}`:"")+`<button type="button" class="p remCook" data-remcook="1">🍳 Des idées de plats avec tout ça</button>`;
+  rollTo($("rdSv"),savedMonth(),500,old);
 }
 document.addEventListener("click",ev=>{
   if(ev.target.closest("[data-remopen]")){let d=$("remDlg");if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog id="remDlg" class="sheet" aria-labelledby="remT"><div class="tkTop"><button type="button" data-remx="1">‹ Retour</button></div><h2 id="remT">Mon frigo</h2><p class="note">Touchez « Consommé » ou « Jeté » : je le retire des rappels. Ce qui est jeté rejoint votre bilan « Ce qu\'on a jeté ».</p><div id="remB"></div></dialog>`);d=$("remDlg");d.addEventListener("click",e=>{if(e.target===d)d.close()})}remPaint();d.showModal();return}
@@ -1880,7 +1911,7 @@ function subShow(view,sub,save){
   dispatchEvent(new CustomEvent("nf-sub",{detail:sub}));
 }
 document.querySelectorAll(".subtabs").forEach(st=>{const v=st.closest(".view").dataset.v;st.addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(b){subShow(v,b.dataset.sub,true);window.scrollTo({top:0,behavior:"smooth"})}});subShow(v,sessionStorage.getItem("nf-sub-"+v)||"",false)});
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",()=>flipRoute());route();
 
 /* ---------- conseil du comptable ---------- */
 function renderAdvice(me){
@@ -2142,13 +2173,13 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
-      if(isShop){const k=r.id.slice(7),was=shop[k];if(was&&was.st==="list"&&!was.ck){const gone=r.deleted||!r.data||r.data.ck||r.data.st!=="list";const who=r.data&&r.data.by;if(gone&&(r.deleted||(who&&who!==myName())))(window.__shopTaken=window.__shopTaken||[]).push([who||"L'autre téléphone",was.n,r.data&&r.data.ck])}if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
+      if(isShop){const k=r.id.slice(7),was=shop[k];if(was&&was.st==="list"&&!was.ck){const gone=r.deleted||!r.data||r.data.ck||r.data.st!=="list";const who=r.data&&r.data.by;if(gone&&(r.deleted||(who&&who!==myName())))(window.__shopTaken=window.__shopTaken||[]).push([who||"L'autre téléphone",was.n,r.data&&r.data.ck,k])}if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
       if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de l'autre téléphone : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
     }
-    if(window.__shopTaken&&window.__shopTaken.length){const L=window.__shopTaken;window.__shopTaken=[];const who=L[0][0],tk=L.filter(x=>x[2]).map(x=>x[1]),rm=L.filter(x=>!x[2]).map(x=>x[1]),lst=a=>esc(a.slice(0,3).join(", "))+(a.length>3?` et ${a.length-3} autre${a.length>4?"s":""}`:"");snd("check");toast(`${tk.length?"✓":"➖"} ${esc(who)} a ${[tk.length?"pris "+lst(tk):"",rm.length?"retiré "+lst(rm):""].filter(Boolean).join(" et ")}`)}
+    if(window.__shopTaken&&window.__shopTaken.length){const L=window.__shopTaken;window.__shopTaken=[];const who=L[0][0],tk=L.filter(x=>x[2]).map(x=>x[1]),rm=L.filter(x=>!x[2]).map(x=>x[1]),lst=a=>esc(a.slice(0,3).join(", "))+(a.length>3?` et ${a.length-3} autre${a.length>4?"s":""}`:"");{const T=L.filter(x=>x[2]);if(T.length)shopRemote(who,T)}snd("check");toast(`${tk.length?"✓":"➖"} ${esc(who)} a ${[tk.length?"pris "+lst(tk):"",rm.length?"retiré "+lst(rm):""].filter(Boolean).join(" et ")}`)}
     if(window.__shopNew&&window.__shopNew.length){const L=window.__shopNew;window.__shopNew=[];const who=L[0][0];snd("other");toast(`🔔 ${esc(who)} a ajouté ${esc(L.slice(0,3).map(x=>x[1]).join(", "))}${L.length>3?` et ${L.length-3} autre${L.length>4?"s":""}`:""} à la liste de courses`)}
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
@@ -2392,7 +2423,8 @@ const catEmoji=c=>CICONS[c]==="JERRICAN"?"⛽":(CICONS[c]||"📦");
 /* ---------- message de confirmation avec Annuler ---------- */
 let toastT=null;
 function toast(html,undo){
-  let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}
+  let t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");}
+  (document.querySelector("dialog[open]")||document.body).appendChild(t);
   t.innerHTML=`<span class="tk">✓</span><span>${html}</span>${undo?'<button id="toastUndo">Annuler</button>':""}`;t.className="show";
   if(undo)$("toastUndo").onclick=async()=>{t.className="";clearTimeout(toastT);await undo()};
   clearTimeout(toastT);toastT=setTimeout(()=>t.className="",6000);
@@ -2551,7 +2583,7 @@ function renderAssist(){
   if(!exps.length){el.innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${hello()} ! Je suis là pour tenir vos comptes. Envoyez-moi une photo de ticket avec le bouton <b>+</b>, je fais le reste.</div>`;return}
   const me=monthExps().filter(e=>e.kind!=="settle"),tot=me.reduce((s,e)=>s+e.amount,0);
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),ptot=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((s,e)=>s+e.amount,0);
-  const isNow=mkey(cur)===mkey(new Date()),parts=[];
+  const isNow=mkey(cur)===mkey(new Date()),parts=[];if(isNow){nowPaint(el);return}el._h="";
   parts.push(isNow?`${hello()}. ${pick(["Voici où vous en êtes","Petit point sur votre mois","Je veille sur votre budget"])} : <b>${eur(tot)}</b> dépensés ce mois-ci`:`En ${cur.toLocaleDateString("fr-FR",{month:"long"})}, vous avez dépensé <b>${eur(tot)}</b>`);
   if(ptot&&tot){const pc=prevCmp(tot,ptot),pt=`<b>${eur(ptot)}</b> sur tout le mois d'avant`;parts[0]+=pc.same?`, autant que les ${pt}.`:pc.up?`. ${isNow?"Pour le moment, c'est":"C'est"} <b>${pc.amt} de plus</b> que les ${pt}.`:`. ${isNow?"Pour le moment, c'est":"C'est"} <b>${pc.amt} de moins</b> que les ${pt}${isNow?"":". Bravo 👏"}.`}else parts[0]+=".";
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0);
@@ -2659,6 +2691,7 @@ function rayOf(o){const f=famOf(o.n,o.h&&o.h.cat);return f==="cremerie"?"frais":
 function dispName(n,cat){n=String(n||"");n=n.charAt(0).toUpperCase()+n.slice(1);const f=famOf(n,cat);if(f==="eau"&&!/\beaux?\b/i.test(n))return "Eau "+n;if(f==="boisson"&&!/jus|soda|sirop|boisson|café|cafe|thé|vin|bière|biere|lait|limonade|cidre|champagne/i.test(n))return "Boisson "+n;return n}
 function renderShop(){
   if(!$("shopList"))return;
+  if(shopHold>Date.now()){cartPaint(shopItems());return}
   const L=shopItems(),byStore=$("shopByStore").checked;
   const row=o=>{const best=o.h&&o.h.stores[0];return `<div class="si${o.ck?" ck":""}"><input type="checkbox" data-sck="${esc(o.k)}"${o.ck?" checked":""} aria-label="Acheté : ${esc(o.n)}"><div class="sn"><span class="nm">${productIcon(o.n,o.h&&o.h.cat)}${esc(dispName(o.n,o.h&&o.h.cat))}</span>${o.h?`<small>${o.h.nd>1?`acheté ${o.h.nd} fois`:o.h?"acheté 1 fois":""}${best?` · ${esc(best[0])} ${eur(best[1])}`:""}</small>`:""}</div><div class="act">${o.ck?"":`<span class="qs"><button data-sq="${esc(o.k)}|-1" aria-label="Moins">−</button><b>${o.q||1}</b><button data-sq="${esc(o.k)}|1" aria-label="Plus">+</button></span>`}<button class="x" data-sdel="${esc(o.k)}" aria-label="Retirer ${esc(o.n)}">✕</button></div></div>`};
   const nd=o=>(o.h&&o.h.nd)||0,srt=l=>l.sort((a,b)=>(a.ck-b.ck)||nd(b)-nd(a)||a.n.localeCompare(b.n));
@@ -2674,7 +2707,7 @@ function renderShop(){
   const H=shopHabits().filter(h=>h.nd>=2).sort((a,b)=>b.nd-a.nd).slice(0,18),inL=new Set(L.map(o=>o.k));
   $("shopHabits").innerHTML=H.map(h=>`<button data-sfin="${esc(h.k)}" class="${inL.has(h.k)?"on":""}">${productIcon(h.n,h.cat)}${esc(h.n)}${inL.has(h.k)?" ✓":""}</button>`).join("")||'<span class="note">Vos produits habituels apparaîtront après quelques tickets.</span>';
   $("shopKnown").innerHTML=[...new Set(shopHabits().map(h=>h.n))].slice(0,300).map(n=>`<option value="${esc(n)}">`).join("");
-  $("shopClear").disabled=!L.some(o=>o.ck);
+  $("shopClear").disabled=!L.some(o=>o.ck);cartPaint(L);
 }
 function shopText(){
   const L=shopItems().filter(o=>!o.ck),g={};
@@ -2688,7 +2721,7 @@ document.addEventListener("click",ev=>{
   else if(t.dataset.sdel){const k=t.dataset.sdel,h=shopHabits().find(x=>x.k===k);if(h&&h.nd>=2){shopSet(k,{n:h.n,st:"have",until:isoD(new Date(Date.now()+Math.max(7,h.iv||7)*DAY)),ck:false})}else shopDel(k);$("shopMsg").textContent="";snd("del");toast(h&&h.nd>=2?`${esc(h.n)} retiré, je vous le reproposerai plus tard`:`${esc((h&&h.n)||k)} retiré de la liste`)}
   else if(t.dataset.sfin){const k=t.dataset.sfin,h=shopHabits().find(x=>x.k===k),prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:k,st:"list",ck:false});$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:k)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")})}
 });
-document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked});if(c.checked){const left=shopItems().filter(x=>!x.ck).length;if(!left){snd("done");toast("🎉 Liste terminée, bravo ! Pensez à scanner le ticket.")}else snd("check")}else snd("add")});
+document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);if(c.checked){shopWait(650);penRow(k)}else shopHold=0;shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked});if(c.checked){const left=shopItems().filter(x=>!x.ck).length;if(!left){snd("done");stampDone();toast("🎉 Liste terminée, bravo ! Pensez à scanner le ticket.")}else snd("check")}else snd("add")});
 $("shopByStore").onchange=()=>{try{localStorage.setItem("frais-courses-mag",$("shopByStore").checked?"1":"")}catch(e){}renderShop()};
 $("shopByStore").checked=!!localStorage.getItem("frais-courses-mag");
 const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);const prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:v)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")});$("shopIn").focus()};
@@ -3240,6 +3273,7 @@ function avPaint(){const n=myName(),a=localStorage.getItem("frais-avatar");$("st
    $("motIn").value=g("frais-mot")||"";$("motIn").placeholder=(hello()+" !");$("motIn").addEventListener("change",()=>{setPref("frais-mot",$("motIn").value.trim())});
    segOn("anSeg",v=>{setPref("frais-anim",v);if(v!=="0")setTimeout(()=>journalShow(true),150)})}
   $("opt3d").checked=g("frais-3d")!=="0";$("opt3d").onchange=()=>{setPref("frais-3d",$("opt3d").checked?"1":"0");if($("opt3d").checked)delete D.dataset.flat;else D.dataset.flat="1"};
+  $("optDyn").checked=g("frais-dyn")!=="0";$("optDyn").onchange=()=>setPref("frais-dyn",$("optDyn").checked?"1":"0");
   $("optTips").checked=g("frais-conseils")!=="0";$("optTips").onchange=()=>{setPref("frais-conseils",$("optTips").checked?"1":"0");if($("optTips").checked)delete D.dataset.notips;else D.dataset.notips="1"};
   $("myName").addEventListener("input",avPaint);
   $("payTrack").onchange=async()=>{cfg={...cfg,payTrack:$("payTrack").checked};await saveCfg();renderSettings()};
@@ -3316,7 +3350,7 @@ function eurR(c){c=Math.abs(c);return c<1000?eur(c):eur(Math.round(c/100)*100).r
 function prevCmp(tot,pt){if(!pt||!tot)return null;const d=tot-pt;return {d,up:d>0,same:Math.abs(d)<100,amt:eurR(d)}}
 function renderHome(real,tot){
   const pm=new Date(cur.getFullYear(),cur.getMonth()-1,1),pt=exps.filter(e=>e.kind!=="settle"&&(e.date||"").slice(0,7)===mkey(pm)).reduce((t,e)=>t+e.amount,0);
-  $("hTot").textContent=eur(tot);const pc=prevCmp(tot,pt),mn=pm.toLocaleDateString("fr-FR",{month:"long"}),de=/^[aeiouo]/i.test(mn)?"d'":"de ";
+  rollTo($("hTot"),tot);const pc=prevCmp(tot,pt),mn=pm.toLocaleDateString("fr-FR",{month:"long"}),de=/^[aeiouo]/i.test(mn)?"d'":"de ";
   $("hEv").hidden=!pc;if(pc){$("hEv").className="vbEv "+(pc.up?"up":"dn");$("hEv").textContent=pc.same?`= ${mn} (${eurR(pt)})`:`${pc.up?"▲":"▼"} ${pc.amt} ${pc.up?"de plus":"de moins"} qu'en ${mn}`;$("hEv").title=`Tout le mois ${de}${mn} : ${eur(pt)}`}
   const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0),isNow=mkey(cur)===mkey(new Date()),dl=isNow?new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate()-new Date().getDate()+1:0;
   if(mb){const r=mb-tot;$("hRest").textContent=r>=0?`Reste ${eur(r)}${dl>0?` · ${eur(Math.floor(r/dl))} / jour`:""}`:`Budget dépassé de ${eur(-r)}`;$("hBar").style.width=Math.min(100,tot/mb*100)+"%";$("hBar").classList.toggle("over",r<0);$("hBudL").textContent=`${Math.round(tot/mb*100)} % du budget`;$("hBudR").innerHTML=`Budget ${eur(mb)}`}
@@ -3395,6 +3429,157 @@ function renderEco(){try{
 document.addEventListener("click",ev=>{if(ev.target.closest("[data-wgo]")){location.hash="#economies";setTimeout(()=>subShow("economies","jete",true),200);return}const g=ev.target.closest("[data-ecgo]");if(g){subShow("economies",g.dataset.ecgo,true);scrollTo({top:0,behavior:"smooth"});return}
   const p=ev.target.closest("[data-jp]");if(p){jtP=p.dataset.jp;document.querySelectorAll("#jtSeg [data-jp]").forEach(b=>b.classList.toggle("on",b===p));if(jtP==="d"&&!$("jtFrom").value){const t=new Date();$("jtFrom").value=isoD(new Date(t.getFullYear(),t.getMonth()-1,1));$("jtTo").value=today()}renderJete()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="jtFrom"||ev.target.id==="jtTo")renderJete()});
+/* ---------- v72 : appli animée (réglage « Animations », frais-dyn) ---------- */
+var calmMq=matchMedia("(prefers-reduced-motion: reduce)");
+function dynOn(){return !calmMq.matches&&localStorage.getItem("frais-dyn")!=="0"&&!document.hidden}
+function anim(el,k,o){if(!el||!el.animate||!dynOn())return Promise.resolve();const a=el.animate(k,{easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards",...o});return a.finished.catch(()=>{})}
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+/* un montant qui défile jusqu'à sa nouvelle valeur */
+function rollTo(el,to,ms=600,from){
+  if(!el)return;const a=from!==undefined?from:el._v;el._v=to;const k=el._k=(el._k||0)+1;
+  if(a===undefined||a===to||!dynOn()||!el.offsetParent){el.textContent=eur(to);return}
+  const t0=performance.now(),f=t=>{if(k!==el._k)return;const p=Math.min(1,Math.max(0,(t-t0)/ms));el.textContent=eur(Math.round(a+(to-a)*(1-(1-p)**3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+  setTimeout(()=>{if(k===el._k)el.textContent=eur(to)},ms+300);
+}
+function dropIn(L){L.filter(e=>e&&e.offsetParent).forEach((e,i)=>{const t=getComputedStyle(e).transform,b=t==="none"?"":t;anim(e,[{transform:"translateY(-60px) "+b+" rotate(9deg) scale(1.12)",opacity:0},{transform:b||"none",opacity:1}],{duration:480,delay:i*120,easing:"cubic-bezier(.2,1.4,.4,1)"})})}
+
+/* 1. l'accueil change avec le moment de la journée */
+var nowKey="",nowDish=null;
+function shopDay(){ // le jour de la semaine où le foyer fait le plus souvent ses courses
+  const lim=isoD(new Date(Date.now()-120*DAY)),S=new Set(),c=[0,0,0,0,0,0,0];
+  for(const e of exps)if(e.kind!=="settle"&&e.cat==="courses"&&e.date>=lim)S.add(e.date);
+  for(const d of S)c[dOf(d).getDay()]++;const m=Math.max(...c);return m>=3?{d:c.indexOf(m),known:true}:{d:6,known:false}}
+function nowMoment(){
+  const n=new Date(),h=n.getHours(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),day=n.getDate();
+  if(h>=18&&day===dim||day===1&&h>=5&&h<18)return "bilan";
+  if(h>=5&&h<18&&shopDay().d===n.getDay()&&shopItems().some(o=>!o.ck))return "courses";
+  return h>=5&&h<11?"matin":h>=11&&h<17?"midi":h>=17&&h<22?"soir":"nuit";
+}
+function nowPaint(el){
+  const m=nowMoment(),n=new Date(),td=today(),mk=mkey(n),real=exps.filter(e=>e.kind!=="settle"),sum=k=>real.filter(e=>(e.date||"").startsWith(k)).reduce((s,e)=>s+e.amount,0);
+  const pm=new Date(n.getFullYear(),n.getMonth()-1,1),tot=sum(mk),ptot=sum(mkey(pm)),tdy=sum(td),mn=d=>d.toLocaleDateString("fr-FR",{month:"long"}),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const mb=+cfg.monthBudget||Object.values(cfg.budgets||{}).reduce((a,b)=>a+(+b||0),0),left=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()+1;
+  const cmp=(t,p,now)=>{const c=prevCmp(t,p);return !c?"":c.same?"Autant que tout le mois d'avant.":`${now?"Pour le moment, ":""}${c.amt} de ${c.up?"plus":"moins"} que le mois d'avant (${eur(p)} en tout).`};
+  let t="",x="",b="",go="";const bye=hello();
+  if(m==="bilan"){const first=n.getDate()===1,a=first?pm:n,p=new Date(a.getFullYear(),a.getMonth()-1,1),T=first?ptot:tot;t=first?`${cap(mn(a))} est bouclé`:`${cap(mn(a))} se termine`;x=`${eur(T)} dépensés. ${cmp(T,sum(mkey(p)),false)}`;b="Lire le bilan";go=first?"bilanp":"bilan"}
+  else if(m==="courses"){const L=shopItems().filter(o=>!o.ck),est=L.filter(o=>o.h&&o.h.stores[0]).reduce((s,o)=>s+o.h.stores[0][1]*(o.q||1),0);t="C'est jour de courses";x=`${L.length} produit${L.length>1?"s":""} sur la liste${est?`, environ ${eur(est)}`:""}.${shopDay().known?` Vous y allez souvent le ${n.toLocaleDateString("fr-FR",{weekday:"long"})}.`:""}`;b="Ouvrir la liste";go="liste"}
+  else if(m==="matin"){t=bye;x=mb?(mb>=tot?`Il reste ${eur(Math.floor((mb-tot)/left))} par jour jusqu'à la fin du mois. `:`Le budget du mois est dépassé de ${eur(tot-mb)}. `):"";x+=cmp(tot,ptot,true)||(mb?"":`${eur(tot)} dépensés ce mois-ci.`);b="Noter une dépense";go="main"}
+  else if(m==="midi"){t=tdy?"C'est noté pour aujourd'hui":"Un ticket à ranger ?";x=tdy?`${eur(tdy)} dépensés aujourd'hui. Un autre ticket ?`:"Prenez-le en photo, il se range tout seul.";b="Scanner un ticket";go="scan"}
+  else if(m==="soir"){const L=cookLocal("plat",cookStock()).filter(d=>d.hv&&d.hv.length).sort((a,b)=>(a.ms||[]).length-(b.ms||[]).length||b.hv.length-a.hv.length);nowDish=L[0]||null;
+    if(nowDish){t=`Ce soir, ${nowDish.n.charAt(0).toLowerCase()+nowDish.n.slice(1)} ?`;x=`${nowDish.m}. ${nowDish.ms.length?`Il manque : ${nowDish.ms.slice(0,3).join(", ")}.`:"Vous avez tout ce qu'il faut."}`;b="Voir la recette";go="plat"}
+    else{t="Qu'est-ce qu'on mange ce soir ?";x="J'ai des idées, même avec un frigo presque vide.";b="Voir les idées";go="repas"}}
+  else{t="La journée est finie";x=(tdy?`${eur(tdy)} dépensés aujourd'hui. `:"Rien dépensé aujourd'hui. ")+cmp(tot,ptot,true);b="Voir les dépenses";go="dep"}
+  const H=document.querySelector(".hPost");if(H)H.dataset.m=m;
+  {const L=shopItems().filter(o=>!o.ck),l=$("hList");l.classList.toggle("has",!!L.length);l.querySelector("small").textContent=L.slice(0,4).map(o=>o.n.replace(/\s*\(.*\)$/,"").toLowerCase()).join(", ")+(L.length>4?"…":"")}
+  const html=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small><div class="nwT">${esc(t)}</div><div class="nwX">${esc(x)}</div>${go==="scan"?`<label for="photoCam" class="nwB" role="button" tabindex="0">${b}</label>`:`<button type="button" class="nwB" data-nwgo="${go}">${esc(b)}</button>`}</div>`;
+  if(el._h!==html||!el.firstChild){el._h=html;el.innerHTML=html}
+  if(nowKey!==m){nowKey=m;nowDrop()}
+}
+function nowDrop(){let n=0;const go=()=>{const J=$("journal");if(J&&!J.hidden&&n++<60){setTimeout(go,300);return}dropIn([...document.querySelectorAll("#hRem .hRow,#hMeal,#hList")])};go()}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-nwgo]");if(!b)return;const g=b.dataset.nwgo,later=f=>setTimeout(f,220);
+  if(g==="main"){if($("qaForm").hidden)$("qaHand").click();$("qaForm").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  else if(g==="liste"){subShow("frigo","liste",true);location.hash="#frigo"}
+  else if(g==="repas"||g==="plat"){subShow("frigo","repas",true);location.hash="#frigo";if(g==="plat"&&nowDish){const d=nowDish;later(()=>{const L=cookLocal("plat",cookStock()).filter(z=>z.n!==d.n);cookShow("plat",[d,...L],false);ckDeck.flip=true;deckPaint()})}}
+  else{if(g==="bilanp"){const n=new Date();cur=new Date(n.getFullYear(),n.getMonth()-1,1);render()}subShow("depenses",g==="dep"?"liste":"mois",true);location.hash="#depenses"}
+});
+setInterval(()=>{if(!document.hidden&&nowKey&&nowMoment()!==nowKey)renderAssist()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nowKey&&nowMoment()!==nowKey)render()});
+
+/* 2. les post-it « à finir vite » se décrochent */
+var remBusy=false;
+function savedMonth(){const mk=mkey(new Date());let s=0;for(const e of exps){if(!e.used||!e.lines)continue;for(const [i,v] of Object.entries(e.used)){const l=e.lines[i],d=(e.usedAt||{})[i];if(v!=="mange"||!l||!d||d.slice(0,7)!==mk)continue;const fr=freshInfo(l);if(!fr)continue;const left=Math.round((dOf(e.date).getTime()+fr.days*DAY-dOf(d).getTime())/DAY);if(left<=2)s+=Math.max(0,l.t||0)}}return s}
+function remDeck(soon){const C=["#fff59d","#b3e5fc","#c8e6c9","#ffccbc"],col=x=>C[[...String(x.e.id+x.i)].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
+  return `<h3 class="remH red">À finir vite · ${soon.length}</h3><div class="rdk">${soon.slice(0,3).reverse().map((x,j,A)=>`<div class="rdN" data-rdk="${esc(x.e.id)}|${x.i}" style="background:${col(x)};transform:rotate(${[-1,4,-4][A.length-1-j]}deg)"><b>${esc(x.l.n||x.l.p)}</b>${freshMsg(x)}<small>${x.l.t>0?eur(x.l.t)+" · ":""}${esc(x.e.place||"")} le ${fmtD(dOf(x.e.date))}</small></div>`).join("")}</div>
+  <div class="rdA"><button type="button" class="j" data-rd="jete">🗑 Jeté</button><button type="button" class="p" data-rd="mange">✓ Consommé</button></div><p class="rdH">Ou faites glisser le post-it : à gauche jeté, à droite consommé.</p>`}
+const remSaved=()=>`<div class="rdS"><span>Sauvé de la poubelle ce mois-ci</span><b id="rdSv"></b></div>`;
+async function remLeave(v){
+  const e=document.querySelector("#remB .rdN:last-child");if(!e||remBusy)return;remBusy=true;
+  try{const [id,i]=e.dataset.rdk.split("|"),T=e.style.transform;
+    await anim(e,v==="mange"?[{transform:T,opacity:1},{transform:"translate(200px,-320px) rotate(50deg) scale(.7)",opacity:0}]:[{transform:T,opacity:1},{transform:"rotate(30deg) scale(.35)",opacity:1,offset:.45},{transform:"translate(-80px,320px) rotate(200deg) scale(.15)",opacity:0}],{duration:440,easing:"ease-in",fill:"forwards"});
+    await useSet(id,i,v)}
+  finally{remBusy=false;if($("remDlg")&&$("remDlg").open)remPaint()}
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-rd]");if(b)remLeave(b.dataset.rd)});
+(function(){let e=null,x0=0,dx=0;
+  document.addEventListener("pointerdown",ev=>{const n=ev.target.closest(".rdN");if(!n||remBusy||n!==n.parentNode.lastElementChild)return;e=n;x0=ev.clientX;dx=0;try{n.setPointerCapture(ev.pointerId)}catch(_){}});
+  document.addEventListener("pointermove",ev=>{if(!e)return;dx=ev.clientX-x0;e.style.transform=`translateX(${dx}px) rotate(${(dx/12).toFixed(1)}deg)`});
+  const end=ev=>{if(!e)return;const n=e;e=null;if(ev.type==="pointerup"&&Math.abs(dx)>80)remLeave(dx>0?"mange":"jete");else n.style.transform="rotate(-1deg)"};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
+
+/* 3. le ticket lu se range article par article */
+var flyRun=0;
+async function flyTicket(){
+  const run=++flyRun,F=$("ssFly"),L=draft&&draft.lines||[];F.hidden=true;if(!L.length||$("scanSheet").hidden)return;
+  const by={};for(const l of L)by[l.cat]=(by[l.cat]||0)+l.t;
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),mx=Math.max(1,...Object.values(by)),tot=L.reduce((s,l)=>s+l.t,0),go=dynOn(),acc={};
+  F.innerHTML=`<div class="flT" aria-hidden="true">${L.map(l=>`<div><span>${esc(l.n||l.p)}</span><span>${eur(l.t)}</span></div>`).join("")}</div>${cats.map((c,i)=>`<div class="flJ"><span>${esc(catName(c).split(" (")[0])}</span><i><u style="background:${PIE_COL[i%8]}"></u></i><b>${eur(go?0:by[c])}</b></div>`).join("")}<div class="flS"><span>${L.length} article${L.length>1?"s":""}</span><b>${eur(go?0:tot)}</b></div>`;
+  F.hidden=false;document.querySelector("#scanSheet .ssSteps").hidden=true;
+  const T=F.querySelector(".flT"),J=[...F.querySelectorAll(".flJ")],S=F.querySelector(".flS b"),bar=(c,v)=>{J[cats.indexOf(c)].querySelector("u").style.width=Math.max(0,Math.min(100,v/mx*100))+"%"};
+  const finish=()=>{cats.forEach((c,i)=>{bar(c,by[c]);J[i].querySelector("b").textContent=eur(by[c])});rollTo(S,tot,300);[...T.children].forEach(r=>r.classList.add("gone"))};
+  if(!go){cats.forEach(c=>bar(c,by[c]));return}
+  const dur=Math.max(110,Math.min(400,4200/L.length));let sum=0;
+  await anim(T,[{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)"}],{duration:600,easing:"steps(12)"});
+  for(const [i,l] of L.entries()){
+    if(run!==flyRun||$("scanSheet").hidden)return;if(!dynOn()||i>=40){finish();return}
+    const row=T.children[i];T.scrollTop=Math.max(0,row.offsetTop-T.offsetTop-60);
+    const o=F.getBoundingClientRect(),a=row.getBoundingClientRect(),z=J[cats.indexOf(l.cat)].getBoundingClientRect(),f=document.createElement("div");
+    f.className="flX";f.textContent=l.n||l.p;f.style.left=a.left-o.left+"px";f.style.top=a.top-o.top+"px";F.append(f);row.classList.add("gone");
+    await anim(f,[{transform:"none"},{transform:"translate(24px,-14px) rotate(-6deg) scale(1.1)",offset:.35},{transform:`translate(${z.left-a.left+90}px,${z.top-a.top}px) scale(.5)`,opacity:.3}],{duration:dur,easing:"ease-in-out"});f.remove();if(run!==flyRun)return;
+    acc[l.cat]=(acc[l.cat]||0)+l.t;sum+=l.t;bar(l.cat,acc[l.cat]);J[cats.indexOf(l.cat)].querySelector("b").textContent=eur(acc[l.cat]);rollTo(S,sum,dur,S._v||0)}
+  finish();
+}
+
+/* 4. remonter le mois au doigt sur la courbe */
+var dcD=null,dcDay=0,dcDrag=false,dcShown=null;
+function dcRender(real,tot,pt){
+  const el=$("dCurve"),qc=$("qc").value,q=$("q").value.trim(),R=qc?real.filter(e=>e.cat===qc):real;el.hidden=!tot||!!q||!R.length;if(el.hidden){dcD=null;return}
+  const dim=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),isNow=mkey(cur)===mkey(new Date());
+  const add=Array(dim+1).fill(0),G=Array.from({length:dim+1},()=>new Map());let lastD=1;
+  for(const e of R){const d=+(e.date||"").slice(8,10);if(!d||d>dim)continue;add[d]+=e.amount;lastD=Math.max(lastD,d);const k=grpKey(e),o=G[d].get(k)||{id:e.id,n:e.place||e.label,v:0};o.v+=e.amount;G[d].set(k,o)}
+  const end=isNow?Math.max(new Date().getDate(),lastD):dim,cum=[0];for(let i=1;i<=dim;i++)cum[i]=cum[i-1]+add[i];
+  dcD={dim,end,cum,G,pt:qc?0:pt,qc,key:mkey(cur)+qc};dcDay=end;dcShown=null;
+  if(!$("dcv"))el.innerHTML=`<svg id="dcv" tabindex="0" role="slider" aria-label="Jour du mois" aria-valuemin="1"></svg><div class="dcH"><span id="dcL"></span><button type="button" id="dcB" hidden>Revenir à la fin</button></div><div class="dcP" id="dcP" hidden></div>`;
+  dcDraw();
+}
+function dcDraw(){
+  const D=dcD,s=$("dcv");if(!D||!s)return;const W=s.clientWidth,H=128;if(!W)return;
+  const mx=Math.max(D.cum[D.end],D.pt,1)*1.06,x=d=>10+(d-1)/(D.dim-1)*(W-20),y=v=>H-22-v/mx*(H-46),path=n=>{let p=`M${x(1).toFixed(1)} ${y(D.cum[1]).toFixed(1)}`;for(let i=2;i<=n;i++)p+=`H${x(i).toFixed(1)}V${y(D.cum[i]).toFixed(1)}`;return p},d=dcDay,mn=new Date(cur.getFullYear(),cur.getMonth()-1,1).toLocaleDateString("fr-FR",{month:"long"});
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("aria-valuemax",D.end);s.setAttribute("aria-valuenow",d);s.setAttribute("aria-valuetext",`Le ${d}, ${eur(D.cum[d])}`);
+  s.innerHTML=(D.pt?`<path d="M10 ${y(D.pt)}H${W-10}" stroke="var(--mute)" stroke-dasharray="4 5"/><text x="10" y="${y(D.pt)+(y(D.pt)<16?14:-6)}" font-size="12.5" fill="var(--mute)">Tout ${esc(mn)} : ${eurR(D.pt)}</text>`:"")+`<path d="M10 ${H-22}H${W-10}" stroke="var(--ink)"/><path d="${path(D.end)}" fill="none" stroke="var(--ink)" stroke-opacity=".22" stroke-width="3"/><path d="${path(d)}V${H-22}H${x(1)}Z" fill="var(--brick)" fill-opacity=".14"/><path d="${path(d)}" fill="none" stroke="var(--brick)" stroke-width="3.5" stroke-linejoin="round"/><path d="M${x(d)} ${y(D.cum[d])}V${H-22}" stroke="var(--brick)"/><circle cx="${x(d)}" cy="${y(D.cum[d])}" r="9" fill="var(--brick)" stroke="var(--paper)" stroke-width="3"/><text x="10" y="${H-5}" font-size="12.5" fill="var(--mute)">1er</text><text x="${W-10}" y="${H-5}" text-anchor="end" font-size="12.5" fill="var(--mute)">${D.dim}</text>`;
+}
+function dcSet(d){
+  const D=dcD;if(!D)return;d=Math.max(1,Math.min(D.end,Math.round(d)));if(d===dcDay&&dcShown!==null)return;dcDay=d;dcDraw();
+  const at=d===D.end,T=document.querySelector("#dsum .dsT"),E=document.querySelector("#dsum .dsE");if(T&&dcShown!==null){T._v=D.cum[d];T._k=(T._k||0)+1;T.textContent=eur(D.cum[d])}
+  if(E){if(E._t===undefined)E._t=E.textContent;const c=prevCmp(D.cum[d],D.pt),mn=new Date(cur.getFullYear(),cur.getMonth()-1,1).toLocaleDateString("fr-FR",{month:"long"});E.className="dsE "+(c&&c.up?"up":"dn");E.textContent=at?E._t:c?(c.same?`= ${mn} (${eurR(D.pt)})`:`${c.up?"▲":"▼"} ${c.amt} ${c.up?"de plus":"de moins"} qu'en ${mn} (${eurR(D.pt)} en tout)`):"Rien dépensé à cette date"}
+  $("dcL").textContent=at?"Glissez sur la courbe pour remonter le mois":`Au ${d===1?"1er":d} ${cur.toLocaleDateString("fr-FR",{month:"long"})}`;$("dcB").hidden=at;
+  let k=d;while(k>1&&!D.G[k].size)k--;const P=$("dcP"),L=at?[]:[...D.G[k].values()].sort((a,b)=>b.v-a.v),key=at?"":String(k);
+  if(key!==dcShown){dcShown=key;P.hidden=!L.length;P.innerHTML=L.map(o=>`<button type="button" data-tko="${esc(o.id)}"><b>${esc(o.n)}</b>${eur(o.v)}, le ${k===1?"1er":k}</button>`).join("");if(L.length){dropIn([...P.children]);if(dcDrag)try{navigator.vibrate&&localStorage.getItem("frais-sons")!=="0"&&navigator.vibrate(8)}catch(e){}}}
+}
+(function(){const el=$("dCurve"),at=ev=>{const s=$("dcv"),b=s.getBoundingClientRect();dcSet(1+(ev.clientX-b.left-10)/(b.width-20)*(dcD.dim-1))};
+  el.addEventListener("pointerdown",ev=>{if(!dcD||!ev.target.closest("#dcv"))return;dcDrag=true;try{$("dcv").setPointerCapture(ev.pointerId)}catch(e){}at(ev)});
+  el.addEventListener("pointermove",ev=>{if(dcDrag&&dcD)at(ev)});
+  for(const t of ["pointerup","pointercancel"])el.addEventListener(t,()=>{dcDrag=false});
+  el.addEventListener("keydown",ev=>{if(ev.target.id!=="dcv"||!dcD)return;const m={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,Home:-99,End:99}[ev.key];if(m){ev.preventDefault();dcSet(dcDay+m)}});
+  el.addEventListener("click",ev=>{if(ev.target.id==="dcB"){dcSet(99);return}const b=ev.target.closest("[data-tko]");if(b)openTicket(b.dataset.tko)});
+  if(window.ResizeObserver)new ResizeObserver(()=>dcDraw()).observe(el)})();
+
+/* 5. la liste se barre au stylo, même quand c'est l'autre téléphone qui coche */
+var shopHold=0,shopT=null,whoT=null;
+function shopWait(ms){if(!dynOn()||$("shopSec").hidden||!$("shopSec").offsetParent)return;shopHold=Math.max(shopHold,Date.now()+ms);clearTimeout(shopT);shopT=setTimeout(()=>{shopHold=0;renderShop()},shopHold-Date.now()+20)}
+function penRow(k){const c=document.querySelector(`#shopList [data-sck="${CSS.escape(k)}"]`),r=c&&c.closest(".si");if(!r)return;c.checked=true;r.classList.add("ck","pen")}
+function cartPaint(L){const C=L.filter(o=>o.ck),v=C.filter(o=>o.h&&o.h.stores[0]).reduce((s,o)=>s+o.h.stores[0][1]*(o.q||1),0),el=$("shopCart");el.hidden=!C.length;$("shopCartL").textContent=`Dans le chariot : ${C.length} produit${C.length>1?"s":""}${v?", environ":""}`;const b=$("shopCartV");b.hidden=!v;rollTo(b,v,450,b._v||0);if(!C.length)b._v=0}
+function shopRemote(who,T){if(!$("shopSec").offsetParent)return;shopWait(1500);for(const x of T)penRow(x[3]);const w=$("shopWho");w.textContent=`${who} vient de prendre : ${T.slice(0,3).map(x=>String(x[1]).toLowerCase()).join(", ")}${T.length>3?"…":""}`;w.hidden=false;anim(w,[{opacity:0,transform:"translateX(-24px) rotate(-1deg)"},{opacity:1,transform:"rotate(-1deg)"}],{duration:400});clearTimeout(whoT);whoT=setTimeout(()=>{w.hidden=true},9000);cartPaint(shopItems())}
+async function stampDone(){if(!dynOn())return;const s=document.createElement("div");s.id="stampF";s.innerHTML="Courses<br>faites\u00a0!";s.setAttribute("aria-hidden","true");document.body.append(s);
+  await anim(s,[{transform:"translate(-50%,-50%) rotate(-25deg) scale(2.6)",opacity:0},{transform:"translate(-50%,-50%) rotate(-11deg) scale(1)",opacity:1}],{duration:300,easing:"ease-in"});await nap(1500);await anim(s,[{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});s.remove()}
+
+/* 6. changer d'onglet tourne la page */
+var pgAt=(()=>{const v=document.querySelector(".view:not([hidden])");return v?v.dataset.v:"accueil"})();
+function flipRoute(){
+  const D=document.documentElement,h=location.hash.slice(1),to=h==="pantrySec"||h==="courses"?"frigo":VIEWS.includes(h)?h:"accueil",shown=document.querySelector(".view:not([hidden])"),from=shown?shown.dataset.v:pgAt;pgAt=to;
+  if(from===to||!document.startViewTransition||!dynOn()||/^rejoindre=/.test(h)||document.querySelector("dialog[open]")||innerWidth>=900){route();return}
+  D.dataset.flip=VIEWS.indexOf(to)>VIEWS.indexOf(from)?"fw":"bk";const id=D._f=(D._f||0)+1;
+  try{const t=document.startViewTransition(()=>route());t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(D._f===id)delete D.dataset.flip})}catch(e){delete D.dataset.flip;route()}
+}
 /* ---------- démarrage ---------- */
 local=true;lsLoad();refreshAI();render();try{hdrPaint()}catch(e){}$("myName").value=myName();splash();
 iaCheckLink();
