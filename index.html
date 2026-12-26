@@ -1056,14 +1056,12 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <section data-sub="trajets" class="trz">
     <div id="gas"></div><div id="trip"></div><div id="dayRep"></div><div id="tips"></div>
     <details class="trCar" id="trCar"><summary><span>🚗 Ma voiture et mon domicile</span><small id="trCarS"></small></summary>
-          <p class="note">Avec l'adresse de votre domicile, je calcule les kilomètres réels entre chez vous et vos magasins (cartes de l'IGN, gratuites). L'adresse reste sur vos téléphones.</p>
+          <p class="note">Je trouve seule l'adresse de vos magasins et le prix du carburant. Il me faut juste d'où vous partez et ce que consomme la voiture.</p>
           <div class="row"><label class="wide">Adresse du domicile<input id="homeAddr" placeholder="12 rue des Lilas, 78260 Achères" autocomplete="street-address"></label></div>
-          <p class="note">Sans adresse : indiquez la distance aller-retour pour chaque ville.</p>
-          <div class="row" id="kmRow"></div>
           <div class="row">
             <label>Consommation (L/100 km)<input id="conso" inputmode="decimal"></label>
-            <label>Prix du carburant (€/L)<input id="fuel" inputmode="decimal"></label>
           </div>
+          <p class="note" id="fuelNote"></p>
           <button class="p" id="saveTrip">Enregistrer</button>
     </details>
   </section>
@@ -1143,7 +1141,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 79</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 80</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1313,7 +1311,8 @@ const parseEur=s=>{const n=parseFloat(String(s).replace(/\s/g,"").replace(",",".
 const pc=n=>String(Math.round(n*10)/10).replace(".",",");
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const DEF={names:{a:"Personne 1",b:"Personne 2"},mode:"equal",inc:{a:0,b:0},pctA:50,budgets:{},fixed:[],trip:{km:{},conso:6.5,fuel:1.8}};
+let trMon="",trDays=[]; // sorties calculées, et leur mois
+const DEF={names:{a:"Personne 1",b:"Personne 2"},mode:"equal",inc:{a:0,b:0},pctA:50,budgets:{},fixed:[],trip:{conso:6.5}};
 
 let cfg=structuredClone(DEF),exps=[],db=null,local=false,cur=new Date();cur.setDate(1);
 let editing=null;
@@ -1608,39 +1607,34 @@ function renderSearchCard(q){
 }
 
 /* ---------- trajets ---------- */
+function fuelShow(){
+  const T={conso:6.5,...(cfg.trip||{})};
+  $("trCarS").textContent=`${String(T.conso).replace(".",",")} L · ${fuelPx().toFixed(2).replace(".",",")} €/L ›`;
+  $("fuelNote").textContent=`Prix du carburant : ${fuelPx().toFixed(2).replace(".",",")} € le litre${localStorage.getItem("frais-fuel-px")?", moyenne officielle autour de chez vous, mise à jour toute seule":" en attendant les prix officiels autour de chez vous"}.`;
+}
 function renderTrips(real){
-  const T={km:{},conso:6.5,fuel:1.8,...(cfg.trip||{})};
+  const T={conso:6.5,...(cfg.trip||{})};
   const trips=new Map();for(const e of real){const c=(e.city||"").trim();if(!c||/en ligne|internet|web/i.test(c))continue;const k=e.date+"|"+c.toLowerCase();const t=trips.get(k)||{c,d:e.date,a:0};t.a+=e.amount;trips.set(k,t)}
   const list=[...trips.values()],days=new Set(list.map(t=>t.d)).size;
-  const kmOf=c=>+T.km[c.toLowerCase()]||0;
-  const km=list.reduce((s,t)=>s+kmOf(t.c),0),cost=Math.round(km*T.conso/100*T.fuel*100);
-  const hasKm=list.some(t=>kmOf(t.c)>0);
   const nSt=new Set(real.filter(e=>e.place&&!isWebC(e.city)).map(e=>placeKey(e.place))).size;
-  $("trCarS").textContent=`${String(T.conso).replace(".",",")} L · ${String(T.fuel).replace(".",",")} €/L ›`;
+  fuelShow();
   if(!T.home)$("trip").innerHTML=`<div class="trHome"><span class="trHi">🏡</span><b>D'où partez-vous ?</b><p>Avec votre adresse, je calcule les kilomètres et l'essence de chaque sortie courses. Elle reste sur vos téléphones.</p><input id="trAddr" placeholder="12 rue des Lilas, Achères" autocomplete="street-address"><button class="p" id="trAddrOk" type="button">C'est mon adresse</button></div>${days?`<div class="trWait">En attendant : <b>${days} jour${days>1?"s":""} de courses</b> ce mois, dans <b>${nSt} magasin${nSt>1?"s":""}</b>.</div>`:""}`;
   else if(!$("trip").querySelector(".trBand"))$("trip").innerHTML=`<div class="trBand"><small>${esc(cur.toLocaleDateString("fr-FR",{month:"long"}))} · courses en voiture</small><div><div><b>${days}</b><span>sortie${days>1?"s":""}</span></div><div><b>…</b><span>parcourus</span></div><div><b>…</b><span>d'essence</span></div></div></div>`;
   const tips=[];
   if(!list.length)tips.push("Renseignez la ville de vos achats (ou scannez vos tickets) pour suivre vos déplacements.");
-  else if(!hasKm&&!T.home)tips.push("Indiquez l'adresse de votre domicile dans « Domicile, distances et carburant » : je calculerai les kilomètres réels et le coût en essence.");
-  const isNow=mkey(cur)===mkey(new Date()),weeks=Math.max(1,Math.ceil((isNow?new Date().getDate():new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate())/7));
-  if(hasKm&&days>weeks+1){const avg=km/list.length,extra=list.length-weeks;tips.push(`Vous êtes allés faire des achats ${days} jours ce mois-ci. En regroupant sur un jour par semaine (environ ${weeks} trajets), vous économiseriez près de ${Math.round(extra*avg)} km, soit environ ${eur(Math.round(extra*avg*T.conso/100*T.fuel*100))} d'essence.`)}
-  const small=list.filter(t=>{const k=kmOf(t.c);return k>0&&k*T.conso/100*T.fuel*100>t.a*0.15});
-  if(small.length)tips.push(`${small.length} passage${small.length>1?"s":""} où l'essence pèse lourd par rapport aux achats (plus de 15 %) : ${esc(small.slice(0,3).map(t=>`${t.c} le ${new Date(t.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} (${eur(t.a)})`).join(", "))}. À regrouper avec d'autres courses.`);
+  else if(!T.home)tips.push("Indiquez l'adresse de votre domicile dans « Ma voiture et mon domicile » : je calculerai les kilomètres réels et le coût en essence.");
   const byCity={};for(const t of list)byCity[t.c]=(byCity[t.c]||0)+1;
   const cities=Object.entries(byCity).sort((a,b)=>b[1]-a[1]);
   if(cities.length>1)tips.push(`Villes fréquentées : ${esc(cities.map(([c,n])=>`${c} (${n} fois)`).join(", "))}. Privilégier une seule ville par sortie limite les kilomètres.`);
   if(prodSave>0)tips.push(`En achetant chaque produit dans l'enseigne où il est le moins cher, ce mois-ci vous auriez payé environ ${eur(prodSave)} de moins. À mettre en balance avec la distance.`);
   window.__trTip=T.home?tips.find(t=>!/domicile|ville de vos achats/i.test(t))||"":"";$("tips").innerHTML="";
   if(!document.activeElement||!document.activeElement.closest("details")){
-    const all=[...new Set(exps.map(e=>(e.city||"").trim()).filter(c=>c&&!/en ligne|internet|web/i.test(c)))];
-    $("kmRow").innerHTML=all.length?all.map(c=>`<label>${esc(c)} (km aller-retour)<input data-km="${esc(c.toLowerCase())}" inputmode="decimal" value="${T.km[c.toLowerCase()]||""}"></label>`).join(""):`<p class="note">Aucune ville saisie pour l'instant.</p>`;
-    $("homeAddr").value=T.home||"";$("conso").value=String(T.conso).replace(".",",");$("fuel").value=String(T.fuel).replace(".",",");
+    $("homeAddr").value=T.home||"";$("conso").value=String(T.conso).replace(".",",");
   }
 }
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
 $("saveTrip").onclick=async()=>{
-  const km={};document.querySelectorAll("[data-km]").forEach(i=>{const v=num(i.value);if(v>0)km[i.dataset.km]=v});
-  cfg={...cfg,trip:{...(cfg.trip||{}),km,conso:num($("conso").value)||6.5,fuel:num($("fuel").value)||1.8,home:$("homeAddr").value.trim()}};routeCache={};
+  cfg={...cfg,trip:{...(cfg.trip||{}),conso:num($("conso").value)||6.5,home:$("homeAddr").value.trim()}};routeCache={};
   try{await saveCfg();document.activeElement.blur();render()}catch(err){alertNote(errTxt(err))}
 };
 $("pq").oninput=()=>renderProducts(monthExps());
@@ -1774,7 +1768,7 @@ const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc
 function renderDraft(){
   const d=draft;
   $("scanOut").innerHTML=`<div class="draft">
-  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" data-sug="place" autocomplete="off" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" data-sug="city" autocomplete="off"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
+  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" data-sug="place" autocomplete="off" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" data-sug="city" autocomplete="off"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
   <label hidden>Payé par<select id="dp"><option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option></select></label>
   <label hidden>Répartition<select id="ds">${$("fs").innerHTML}</select></label></div>
   <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix"></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`).join("")}</tbody></table></div>
@@ -2031,8 +2025,8 @@ function renderAdvice(me){
   if(by.restaurants)out.push([by.restaurants/tot>0.12?"reco":"good","Repas à l'extérieur",`${eur(by.restaurants)} en restaurants, boulangeries et plats à emporter, soit ${String(Math.round(by.restaurants/tot*1000)/10).replace(".",",")} % du mois.`]);
   const cb=T.reduce((s,t)=>s+t.cb,0);
   if(cb)out.push(["reco","Cagnotte fidélité",`${eur(cb)} cagnottés ce mois-ci sur vos cartes de fidélité. Pensez à les utiliser au prochain passage.`]);
-  const tr=cfg.trip||{},km=Object.keys(byDay).length?Object.values(byDay).reduce((s,l)=>s+[...new Set(l.map(t=>t.c.toLowerCase()))].reduce((x,c)=>x+(+(tr.km||{})[c]||0),0),0):0;
-  if(km)out.push(["good","Bilan kilomètres et carburant",`${Math.round(km)} km pour les courses, environ ${String(Math.round(km*(tr.conso||6.5)/10)/10).replace(".",",")} L de carburant, soit ${eur(Math.round(km*(tr.conso||6.5)/100*(tr.fuel||1.8)*100))}.`]);
+  if(trMon===mkey(cur)&&trDays.length){const km=trDays.reduce((t,x)=>t+x.km,0),c=trDays.reduce((t,x)=>t+x.f.c,0),l=trDays.reduce((t,x)=>t+x.f.l,0);
+    out.push(["good","Bilan kilomètres et carburant",`${Math.round(km)} km pour vos ${trDays.length>1?trDays.length+" dernières sorties":"dernières courses"} du mois, environ ${String(Math.round(l*10)/10).replace(".",",")} L de carburant, soit ${eur(c)}.`])}
   if(!out.length)out.push(["good","Rien à signaler",real.length?"Scannez vos prochains tickets pour obtenir des conseils sur vos prix et vos habitudes.":"Aucune dépense ce mois-ci. Changez de mois avec les flèches en haut, ou scannez un ticket."]);
   {const rk={alert:0,reco:1,good:2};out.sort((x,y)=>(rk[x[0]]??3)-(rk[y[0]]??3))}
   const first=[out.find(x=>x[0]==="alert"),out.find(x=>x[0]==="reco")].filter(Boolean);if(!first.length)first.push(out[0]);
@@ -3153,7 +3147,41 @@ async function routeKm(pts){
   if(!out){let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);out={km:d*1.3,min:Math.round(d*1.3/35*60),real:false}}
   routeCache[key]=out;return out;
 }
-const fuelCost=km=>{const T={conso:6.5,fuel:1.8,...(cfg.trip||{})};return {l:km*T.conso/100,c:Math.round(km*T.conso/100*T.fuel*100)}};
+// Prix du litre : moyenne officielle des stations autour du domicile, gardée sur le téléphone et relue deux fois par jour
+function fuelPx(){try{const c=JSON.parse(localStorage.getItem("frais-fuel-px"));if(c&&c.f===gasFuel()&&c.p>0)return c.p}catch(e){}return +(cfg.trip||{}).fuel||1.8}
+async function fuelRefresh(home){
+  const f=gasFuel();try{const c=JSON.parse(localStorage.getItem("frais-fuel-px"));if(c&&c.f===f&&Date.now()-c.ts<432e5)return}catch(e){}
+  const job=gasLoad(home,f,10).then(d=>{if(!d.S.length)return;localStorage.setItem("frais-fuel-px",JSON.stringify({f,p:Math.round(d.S.reduce((t,x)=>t+x.p,0)/d.S.length*1000)/1000,ts:Date.now()}));fuelShow()}).catch(()=>{});
+  await Promise.race([job,new Promise(r=>setTimeout(r,4000))]);
+}
+const fuelCost=km=>{const l=km*(+(cfg.trip||{}).conso||6.5)/100;return {l,c:Math.round(l*fuelPx()*100)}};
+/* ---------- adresse des magasins : trouvée toute seule (dossier magasins/, tiré d'OpenStreetMap) ---------- */
+const shopsF={},brandN=t=>nrm(t).replace(/^e(?=leclerc)/,"");
+async function shopsOf(n){
+  const l=/^[a-z]/.test(n)?n[0]:"0";if(shopsF[l])return shopsF[l];
+  try{const r=await fetch(`magasins/${l}.json`);if(r.ok)return shopsF[l]=await r.json()}catch(e){}
+  return {};
+}
+const words=t=>sugKey(t).replace(/\bst\b/g,"saint").split(/[^a-z0-9]+/).filter(Boolean);
+// Le magasin d'une enseigne dans une ville : l'adresse du ticket si on l'a, sinon la carte, sinon le centre-ville (t:"municipality" = estimé)
+async function storeFind(e,home){
+  if(/station.?service|emporter|pr[eé]cis[eé]|locker/i.test(e.city||""))return null; // pas un lieu
+  if(e.addr){const g=await geocode(geoQ(e));if(g&&g.t!=="municipality")return {...g,a:e.addr}}
+  const n=brandN(e.place),q=geoQ({city:e.city}),mid=await geocode(q);if(!n)return mid;
+  const D=await shopsOf(n),all=Object.keys(D).map(k=>[brandN(k),k]),of=K=>K.flatMap(([,k])=>D[k].map(x=>({lat:x[0],lon:x[1],c:x[2],a:x[3]||"",t:"shop"})));
+  // Le nom exact d'abord (« Carrefour »), puis les noms voisins (« Carrefour Market »)
+  const same=of(all.filter(([b])=>b===n)),near=of(all.filter(([b])=>b!==n&&Math.min(b.length,n.length)>3&&(b.startsWith(n)||n.startsWith(b))));
+  const town=words(q).join(" "),cw=c=>words(c).filter(w=>!/^(\d+(er|e|eme)?|arrondissement)$/.test(w)).join(" ");
+  // Un quartier (« La Défense ») n'est pas une commune : on cherche alors tout autour. Pour une vraie commune, jamais le magasin de la ville d'à côté
+  const quarter=mid&&cw(mid.c)!==cw(q);
+  // « Colombes (Allende) » : les mots en plus de la ville désignent la rue
+  const H=words(e.city).filter(w=>w.length>3&&!town.split(" ").includes(w)),hit=x=>H.filter(h=>words(x.a).some(w=>w.startsWith(h))).length,from=quarter?mid:home||mid,far=x=>from?hav(from,x):0;
+  for(const L of [same,near]){
+    let C=L.filter(x=>cw(x.c)===cw(q));if(!C.length&&quarter)C=L.filter(x=>hav(mid,x)<2.5);
+    if(C.length)return C.sort((a,b)=>hit(b)-hit(a)||far(a)-far(b))[0];
+  }
+  return mid;
+}
 const kmTxt=k=>(k<10?String(Math.round(k*10)/10).replace(".",","):Math.round(k))+" km";
 const mapsLink=qs=>"https://www.google.com/maps/dir/"+qs.map(q=>encodeURIComponent(q)).join("/");
 function fuelDue(){
@@ -3162,7 +3190,7 @@ function fuelDue(){
   const iv=ds.length>1?Math.round((dOf(last)-dOf(ds[0]))/DAY/(ds.length-1)):30;return {last,since,iv,due:since>=iv*0.8}
 }
 let drRun=0,srRun=0;
-let trSel=0,trDays=[];
+let trSel=0;
 async function dayReport(){
   const el=$("dayRep");if(!el)return;const my=++drRun;const T=cfg.trip||{};
   const tix={};for(const e of monthExps()){if(e.kind==="settle"||!e.city||isWebC(e.city)||!e.place)continue;const k=e.ticket||e.id;const o=tix[k]||(tix[k]={d:e.date,pl:e.place,c:e.city,addr:e.addr||"",h:e.time||"",a:0});o.a+=e.amount;if(e.addr)o.addr=e.addr;if(e.time)o.h=e.time}
@@ -3171,28 +3199,31 @@ async function dayReport(){
   if(!days.length||!T.home){trDays=[];if(T.home)$("trip").innerHTML="";el.innerHTML=days.length?"":`<div class="empty">Aucune sortie courses ce mois-ci.</div>`;return}
   if(!trDays.length)el.innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub">Je calcule vos trajets<span class="dots"><i></i><i></i><i></i></span></div></div>`;
   const home=await geocode(T.home);if(!home){el.innerHTML=`<div class="tip">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Ma voiture et mon domicile ».</div>`;return}
+  await fuelRefresh(home);if(my!==drRun)return;
   const out=[];
   for(const [d,l] of days){
     const stops={};for(const t of l){const k=(t.pl+"|"+t.c).toLowerCase();const s=stops[k]||(stops[k]={pl:t.pl,c:t.c,addr:t.addr,h:t.h,a:0});s.a+=t.a;if(t.h&&(!s.h||t.h<s.h))s.h=t.h}
     const S=Object.values(stops).sort((a,b)=>(a.h||"99").localeCompare(b.h||"99"));
-    for(const s of S)s.g=await geocode(geoQ(s));
+    for(const s of S)s.g=await storeFind({place:s.pl,city:s.c,addr:s.addr},home);
     const ok=S.filter(s=>s.g);if(!ok.length)continue;
     const r=await routeKm([home,...ok.map(s=>s.g),home]),f=fuelCost(r.km);let save=null;
     if(ok.length>1){const main=[...ok].sort((a,b)=>b.a-a.a)[0],r2=await routeKm([home,main.g,home]),dk=r.km-r2.km;if(dk>1)save={pl:main.pl,km:dk,c:f.c-fuelCost(r2.km).c}}
-    out.push({d,S:ok,km:r.km,min:r.min,f,save,approx:S.some(s=>s.g&&s.g.t==="municipality")||!r.real,maps:mapsLink([T.home,...ok.map(s=>s.pl+" "+(s.addr||s.c)),T.home])});
+    out.push({d,S:ok,km:r.km,min:r.min,f,save,far:ok.filter(s=>s.g.t==="municipality").map(s=>s.pl),real:r.real,maps:mapsLink([T.home,...ok.map(s=>s.pl+" "+[s.g.a,s.g.c||s.c].filter(Boolean).join(" ")),T.home])});
   }
-  if(my!==drRun)return;trDays=out;if(trSel>=out.length)trSel=0;trPaint();
+  if(my!==drRun)return;const first=trMon!==mkey(cur)||trDays.length!==out.length;trDays=out;trMon=mkey(cur);if(trSel>=out.length)trSel=0;trPaint();
+  if(first)renderAdvice(monthExps());
 }
 function trPaint(){
   const el=$("dayRep"),out=trDays;if(!out.length){el.innerHTML="";return}
   const km=out.reduce((t,x)=>t+x.km,0),c=out.reduce((t,x)=>t+x.f.c,0);
   $("trip").innerHTML=`<div class="trBand"><small>${esc(cur.toLocaleDateString("fr-FR",{month:"long"}))} · courses en voiture</small><div><div><b>${out.length}</b><span>sortie${out.length>1?"s":""}</span></div><div><b>${kmTxt(km)}</b><span>parcourus</span></div><div><b>${eur(c)}</b><span>d'essence</span></div></div></div>`;
   const o=out[trSel],dl=(d,opt)=>dOf(d).toLocaleDateString("fr-FR",opt);
+  const heavy=out.find(x=>x.f.c>x.S.reduce((t,s)=>t+s.a,0)*.15);
   const best=[...out].filter(x=>x.save).sort((a,b)=>b.save.c-a.save.c)[0];
-  const tip=best?`Le ${esc(dl(best.d,{day:"numeric",month:"short"}))}, en faisant tout chez ${esc(best.save.pl)}, vous auriez évité ${kmTxt(best.save.km)}, soit ${eur(best.save.c)} d'essence.`:(window.__trTip||"");
+  const tip=best?`Le ${esc(dl(best.d,{day:"numeric",month:"short"}))}, en faisant tout chez ${esc(best.save.pl)}, vous auriez évité ${kmTxt(best.save.km)}, soit ${eur(best.save.c)} d'essence.`:heavy?`Le ${esc(dl(heavy.d,{day:"numeric",month:"short"}))}, l'essence (${eur(heavy.f.c)}) a pesé lourd pour ${eur(heavy.S.reduce((t,s)=>t+s.a,0))} d'achats. À regrouper avec d'autres courses.`:(window.__trTip||"");
   el.innerHTML=`<div class="trSel"><div class="trSelH"><b>${esc(dl(o.d,{weekday:"long",day:"numeric",month:"long"}))}</b><a href="${o.maps}" target="_blank" rel="noopener">Ouvrir dans Maps ›</a></div>
     <div class="trPath"><span class="trPt">🏡</span>${o.S.map(s=>`<i></i><span class="trPt" title="${esc(s.pl)}">${storeLogo(s.pl,1)}</span>`).join("")}<i></i><span class="trPt">🏡</span></div>
-    <div class="trSelK"><span><b>${kmTxt(o.km)}</b> aller-retour${o.min?` · ${o.min} min`:""}</span><span><b>${eur(o.f.c)}</b> d'essence</span></div>${o.approx?'<p class="note">Distance estimée : adresse de certains magasins inconnue.</p>':""}</div>
+    <div class="trSelK"><span><b>${kmTxt(o.km)}</b> aller-retour${o.min?` · ${o.min} min`:""}</span><span><b>${eur(o.f.c)}</b> d'essence</span></div><p class="note">${o.S.filter(s=>s.g.a).map(s=>`${esc(s.pl)} : ${esc(s.g.a)}, ${esc(s.g.c||s.c)}<br>`).join("")}${o.far.length?`Distance estimée pour ${esc(o.far.join(", "))} (centre-ville).<br>`:!o.real?"Distance estimée.<br>":""}Adresses : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p></div>
    <div class="trList">${out.map((x,i)=>`<button type="button" data-trd="${i}" class="${i===trSel?"on":""}"><span class="trD">${esc(dl(x.d,{weekday:"short",day:"numeric"}))}</span><span class="trL">${x.S.map(s=>storeLogo(s.pl,1)).join("")}</span><span class="trK"><b>${kmTxt(x.km)}</b><small>${eur(x.f.c)}</small></span></button>`).join("")}</div>
    ${tip?`<div class="tip trTip"><b>💡 Groupez :</b> ${tip}</div>`:""}`;
 }
@@ -3280,11 +3311,12 @@ async function shopRoute(){
   const S=all.slice(0,4);
   const fd=fuelDue(),fst=(pl&&STATION.test(pl.n)?pl:S.find(m=>STATION.test(m.n)));
   const fuelLine=fd&&fd.due?`<div class="fuelTip">⛽ Dernier plein il y a ${fd.since} jours (environ tous les ${fd.iv} jours). ${fst?`Faites le plein chez ${esc(fst.n)} pendant vos courses : la station est sur place.`:"Prévoyez un passage à la station d'une grande surface (Leclerc, Intermarché, Carrefour…), souvent moins chère."}</div>`:"";
-  if(!T.home){el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p>Pour cette liste : ${esc(S.map(m=>m.n).join(", "))}.</p><p class="note">Ajoutez l'adresse du domicile (Économies › Domicile, distances et carburant) et je calcule le trajet le plus court et le moins cher, essence comprise.</p>${fuelLine}</div>`;planSet(null);return}
+  if(!T.home){el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p>Pour cette liste : ${esc(S.map(m=>m.n).join(", "))}.</p><p class="note">Ajoutez l'adresse du domicile (Économies › Trajets › Ma voiture et mon domicile) et je calcule le trajet le plus court et le moins cher, essence comprise.</p>${fuelLine}</div>`;planSet(null);return}
   if(!el.querySelector(".ropt"))el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p class="note">Je compare les trajets…</p></div>`;
   const home=await geocode(T.home);if(my!==srRun)return;if(!home){el.innerHTML="";planSet(null);return}
+  await fuelRefresh(home);if(my!==srRun)return;
   const town=e=>goTown(e.city);
-  const way=async(k,e)=>{if(goWay[k]&&goWay[k].h===T.home)return goWay[k];const g=await geocode(geoQ(e))||await geocode(town(e));if(!g)return null;return goWay[k]={h:T.home,g,r:await routeKm([home,g,home])}};
+  const way=async(k,e)=>{if(goWay[k]&&goWay[k].h===T.home)return goWay[k];const g=await storeFind(e,home);if(!g)return null;return goWay[k]={h:T.home,g,r:await routeKm([home,g,home])}};
   for(const [i,m] of places.entries())if(i<8||m.own||m===pl){await way(m.k,m.e);if(my!==srRun)return}
   // Même enseigne à plusieurs endroits : le conseil prend le plus proche du domicile
   const fill=async m=>{m.id=goKey(m.n,m.e.city);const w=await way(m.id,m.e);m.g=w&&w.g;m.r=w&&w.r;m.f=m.r?fuelCost(m.r.km).c:0;m.tot=m.b+m.f};
@@ -3312,7 +3344,7 @@ async function shopRoute(){
   el.innerHTML=`<div class="rcard"><h3>Mon itinéraire ${mine?"choisi":"conseillé"}</h3>${fuelLine}<p>${whyT}</p>${opts.map((o,i)=>`<div class="ropt${i?"":" best"}"><b class="t">${i?"":"✓ "}${esc(o.n)}</b>
     <div class="rsteps"><span>🏠</span>${o.o.map(m=>`<i>→</i><span>${storeLogo(m.n,1)}${esc(m.n)}${STATION.test(m.n)?" ⛽":""}</span>`).join("")}<i>→</i><span>🏠</span></div>
     <small>${i&&!sure.has(o)?`Trop peu de prix connus ici pour comparer le total${o.r?` · ${kmTxt(o.r.km)}, essence ${eur(o.f)}`:""}`:`Courses ≈ ${eur(o.b)}${o.r?` · essence ${eur(o.f)} (${kmTxt(o.r.km)}${o.r.min?`, ${o.r.min} min`:""}) · <b>total ≈ ${eur(o.tot)}</b>`:" · trajet non calculé (adresse introuvable)"}`}<br>${o.seen} prix vu${s(o.seen)} sur vos tickets${o.k==="*"?"":" dans ce magasin"}${o.est&&(!i||sure.has(o))?`, ${o.est} estimé${s(o.est)} d'après un autre magasin`:""}</small>
-    ${i?`<br><button type="button" data-gost="${esc(o.k)}">Je préfère ce trajet</button>`:`<br><a href="${mapsLink([T.home,...o.o.map(m=>m.n+" "+(m.e.addr||m.e.city)),T.home])}" target="_blank" rel="noopener">Lancer l'itinéraire</a>`}</div>`).join("")}
+    ${i?`<br><button type="button" data-gost="${esc(o.k)}">Je préfère ce trajet</button>`:`<br><a href="${mapsLink([T.home,...o.o.map(m=>m.n+" "+[m.g&&m.g.a,(m.g&&m.g.c)||m.e.city].filter(Boolean).join(" ")),T.home])}" target="_blank" rel="noopener">Lancer l'itinéraire</a>`}</div>`).join("")}
     <p class="note">Même liste et mêmes quantités pour chaque trajet.${none?` ${none} produit${s(none)} sans prix connu ${none>1?"ne sont pas comptés":"n'est pas compté"}.`:""}</p>${mine?`<button type="button" data-gost="">Revenir au trajet conseillé</button>`:""}</div>`;
 }
 document.addEventListener("click",ev=>{
@@ -3382,7 +3414,7 @@ async function gasPaint(){
 addEventListener("nf-sub",()=>gasPaint());addEventListener("hashchange",()=>setTimeout(gasPaint,60));
 document.addEventListener("change",ev=>{if(ev.target.id==="gasKm"){localStorage.setItem("frais-gas-km",ev.target.value);gasAll=false;gasPaint()}});
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("[data-gasf]");if(t){gasAll=false;cfg={...cfg,trip:{...(cfg.trip||{}),fuelT:t.dataset.gasf}};gasPaint();try{await saveCfg()}catch(e){alertNote(errTxt(e))}return}
+  const t=ev.target.closest("[data-gasf]");if(t){gasAll=false;cfg={...cfg,trip:{...(cfg.trip||{}),fuelT:t.dataset.gasf}};gasPaint();routesLater();try{await saveCfg()}catch(e){alertNote(errTxt(e))}return}
   if(ev.target.closest("[data-gasall]")){gasAll=!gasAll;gasPaint();return}
   if(ev.target.closest("[data-gasre]")){gasPaint();return}
   if(ev.target.closest("[data-gashome]")){gasHere=null;gasAll=false;gasPaint();return}

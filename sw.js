@@ -1,5 +1,5 @@
 // À CHANGER à chaque mise en ligne (avec « Version de l'appli » dans index.html) : c'est ce qui prévient les téléphones.
-const C="nos-frais-v79";
+const C="nos-frais-v80";
 // Gros fichiers et polices : gardés d'une version à l'autre (changer le nom si ces fichiers changent)
 const KEEP="nos-frais-fixe-1";
 const FILES=["./","qr.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-a-180.png","icon-a-192.png","icon-a-512.png","icon-p-180.png","icon-p-192.png","icon-p-512.png"];
