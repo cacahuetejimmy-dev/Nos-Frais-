@@ -299,6 +299,9 @@ section[data-sub][hidden]{display:none!important}
 .thIn h2{font-size:32px}.thIn .thMsg{font-size:18px;margin:6px 0 14px}.thIn .thSum{background:var(--soft);border-radius:14px;padding:12px;font-size:15px;margin-bottom:16px}
 .thIn .tools{justify-content:center}
 .shopAdd{display:flex;gap:8px;margin:12px 0 6px}.shopAdd input{flex:1}
+.sug{display:grid;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.sug[hidden]{display:none}
+.sug button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.sug button:first-child{border-top:0}
+:has(>label>.sug){align-items:start!important}body:has(.sug) #fab{visibility:hidden}
 .shopGrp{display:flex!important;flex-direction:row;grid-template-columns:none;gap:10px;align-items:center;margin:6px 0 10px;font-size:15px;color:var(--ink)}.shopGrp input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--acc)}
 .sl{display:grid;gap:8px}.sl h4{margin:10px 0 0;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .si{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -897,8 +900,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
     <details class="manual"><summary>Pas de ticket ? Saisir une dépense à la main</summary>
     <form class="add" id="addf">
       <label class="wide">Description<input id="fl" required placeholder="Courses Carrefour, loyer, électricité…" autocomplete="off"></label>
-      <label>Enseigne<input id="fw" list="places" placeholder="Lidl, E.Leclerc…" autocomplete="off"></label>
-      <label>Ville<input id="fv" list="cities" placeholder="Houilles…" autocomplete="off"></label>
+      <label>Enseigne<input id="fw" data-sug="place" placeholder="Lidl, E.Leclerc…" autocomplete="off"></label>
+      <label>Ville<input id="fv" data-sug="city" placeholder="Houilles…" autocomplete="off"></label>
       <label>Nb d'articles<input id="fn" type="number" min="0" step="1" inputmode="numeric"></label>
       <label>Montant (€)<input id="fa" required inputmode="decimal" placeholder="0,00"></label>
       <label>Date du ticket ou de l'achat<input id="fd" type="date" required></label>
@@ -907,7 +910,6 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <label hidden>Répartition<select id="fs"></select></label>
       <button class="p" type="submit">Ajouter</button>
     </form>
-    <datalist id="places"></datalist><datalist id="cities"></datalist>
     <p class="note" id="addmsg"></p>
   </details>
   </section>
@@ -959,8 +961,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <section id="shopSec" data-sub="liste">
     <h2>Ma liste de courses</h2>
     <div class="assist" id="shopAssist"></div>
-    <div class="shopAdd"><input id="shopIn" list="shopKnown" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
-    <datalist id="shopKnown"></datalist>
+    <div class="shopAdd"><input id="shopIn" data-sug="shop" enterkeyhint="done" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
     <label class="note shopGrp"><input type="checkbox" id="shopByStore"> Ranger par magasin le moins cher</label>
     <div id="shopWho" role="status" hidden></div><div id="shopList"></div><div id="shopCart" hidden><span id="shopCartL"></span><b id="shopCartV"></b></div>
     <div class="tools shopTools"><button class="p" id="shopShare">📤 Envoyer la liste (SMS, WhatsApp…)</button><button id="shopCopy">Copier</button><button id="shopClear">Retirer les produits cochés</button></div>
@@ -1125,7 +1126,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 74</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 75</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1234,7 +1235,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <form id="dlgf" method="dialog">
     <h2 id="dlgt" style="margin:0">Modifier</h2>
     <label>Description<input id="el" required></label>
-    <div class="row" style="margin:0" id="eww"><label>Enseigne<input id="ew" list="places"></label><label>Ville<input id="ev" list="cities"></label><label>Nb d'articles<input id="en" type="number" min="0"></label></div>
+    <div class="row" style="margin:0" id="eww"><label>Enseigne<input id="ew" data-sug="place" autocomplete="off"></label><label>Ville<input id="ev" data-sug="city" autocomplete="off"></label><label>Nb d'articles<input id="en" type="number" min="0"></label></div>
     <label id="etw">Détail (articles, remarque)<input id="et"></label>
     <div class="row" style="margin:0">
       <label>Montant (€)<input id="ea" required inputmode="decimal"></label>
@@ -1396,8 +1397,6 @@ function render(){
   const pl={};for(const e of real){const k=(e.place||"").trim();if(!k)continue;const c=(e.city||"").trim(),key=(k+"|"+c).toLowerCase();const o=pl[key]||(pl[key]={n:c?k+" ("+c+")":k,t:0,a:0,v:new Set()});o.t+=e.amount;o.a+=+e.items||0;o.v.add(e.ticket||e.date+"|"+e.id)}
   const pls=Object.values(pl).sort((a,b)=>b.t-a.t),pmax=Math.max(1,...pls.map(p=>p.t));
   $("places2").innerHTML=pls.length?pls.map(p=>`<div class="cat"><span>${storeLogo(p.n,1)}${esc(p.n)}<small> · ${p.v.size} passage${p.v.size>1?"s":""}${p.a?` · ${p.a} articles`:""}</small></span><div class="track"><i style="width:${p.t/pmax*100}%"></i></div><span class="n">${eur(p.t)} <small>moy. ${eur(Math.round(p.t/p.v.size))}</small></span></div>`).join(""):`<div class="empty">Indiquez l'enseigne de chaque dépense pour voir où part l'argent et combien de fois vous y allez.</div>`;
-  $("places").innerHTML=[...new Set(exps.map(e=>(e.place||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
-  $("cities").innerHTML=[...new Set(exps.map(e=>(e.city||"").trim()).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
   const tk=new Set(real.map(e=>e.ticket||e.id)).size,days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
   const isNow=mkey(cur)===mkey(new Date()),dd=isNow?new Date().getDate():days;
   const food=(by.courses||0)+(by.restaurants||0);
@@ -1758,7 +1757,7 @@ const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc
 function renderDraft(){
   const d=draft;
   $("scanOut").innerHTML=`<div class="draft">
-  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" list="places" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" list="cities"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
+  <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" data-sug="place" autocomplete="off" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" data-sug="city" autocomplete="off"></label><label>Adresse<input data-h="addr" value="${esc(d.addr||"")}"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
   <label hidden>Payé par<select id="dp"><option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option></select></label>
   <label hidden>Répartition<select id="ds">${$("fs").innerHTML}</select></label></div>
   <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix"></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`).join("")}</tbody></table></div>
@@ -2769,7 +2768,6 @@ function renderShop(){
   $("shopAssist").innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${L.length?`J'ai préparé votre liste d'après vos habitudes : <b>${left} produit${left>1?"s":""}</b> à acheter${est?`, environ ${eur(est)}`:""}. Dites-moi si vous en avez encore (« J'en ai ») ou ce qui manque.`:"Votre liste est vide pour l'instant. Je la remplis au fil de vos tickets, selon ce que vous achetez souvent."}</div>`;
   const H=shopHabits().filter(h=>h.nd>=2).sort((a,b)=>b.nd-a.nd).slice(0,18),inL=new Set(L.map(o=>o.k));
   $("shopHabits").innerHTML=H.map(h=>`<button data-sfin="${esc(h.k)}" class="${inL.has(h.k)?"on":""}">${productIcon(h.n,h.cat)}${esc(h.n)}${inL.has(h.k)?" ✓":""}</button>`).join("")||'<span class="note">Vos produits habituels apparaîtront après quelques tickets.</span>';
-  $("shopKnown").innerHTML=[...new Set(shopHabits().map(h=>h.n))].slice(0,300).map(n=>`<option value="${esc(n)}">`).join("");
   $("shopClear").disabled=!L.some(o=>o.ck);cartPaint(L);
 }
 function shopText(){
@@ -2787,7 +2785,39 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{const c=ev.target.closest("[data-sck]");if(!c)return;const k=c.dataset.sck,o=shopItems().find(x=>x.k===k);if(c.checked){shopWait(650);penRow(k)}else shopHold=0;shopSet(k,{n:o?o.n:k,st:"list",ck:c.checked});if(c.checked){const left=shopItems().filter(x=>!x.ck).length;if(!left){snd("done");stampDone();toast("🎉 Liste terminée, bravo ! Pensez à scanner le ticket.")}else snd("check")}else snd("add")});
 $("shopByStore").onchange=()=>{try{localStorage.setItem("frais-courses-mag",$("shopByStore").checked?"1":"")}catch(e){}renderShop()};
 $("shopByStore").checked=!!localStorage.getItem("frais-courses-mag");
-const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);const prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:v)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")});$("shopIn").focus()};
+const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey(v),h=shopHabits().find(x=>x.k===k);const prev=shop[k]?{...shop[k]}:null;shopSet(k,{n:h?h.n:v,st:"list",ck:false});$("shopIn").value="";sugHide();$("shopMsg").textContent="";snd("add");toast(`🛒 ${esc(h?h.n:v)} ajouté à la liste`,()=>{prev?shopSet(k,prev):shopDel(k);snd("del")});$("shopIn").focus()};
+// Suggestions sous le champ, seulement après la première lettre (une <datalist> s'ouvre seule sur iPhone dès qu'on touche le champ)
+const sugKey=s=>String(s||"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'");
+const sugCount=f=>{const m=new Map();for(const e of exps){const v=(e[f]||"").trim();if(v)m.set(v,(m.get(v)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).map(([v])=>({v,t:v}))};
+const SUGS={shop:()=>shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>({v:h.n,t:dispName(h.n,h.cat),i:productIcon(h.n,h.cat)})),place:()=>sugCount("place"),city:()=>sugCount("city")};
+function sugFind(kind,txt){
+  const q=sugKey(txt).trim();if(!q)return [];
+  const start=[],word=[],seen=new Set();
+  for(const o of SUGS[kind]()){const k=sugKey(o.t),n=sugKey(o.v);if(seen.has(k))continue;
+    if(k.startsWith(q)||n.startsWith(q)){seen.add(k);start.push(o)}
+    else if(k.split(/[\s'(/-]+/).some((w,i,a)=>a.slice(i).join(" ").startsWith(q))){seen.add(k);word.push(o)}}
+  const out=[...start,...word].slice(0,5);
+  return kind!=="shop"&&out.length===1&&sugKey(out[0].v)===q?[]:out;
+}
+let sugBox=null,sugIn=null,sugMute=false;
+function sugHide(){if(sugBox)sugBox.remove();sugBox=sugIn=null}
+function sugShow(el){
+  const L=sugFind(el.dataset.sug,el.value);if(!L.length){sugHide();return}
+  if(sugIn!==el||!sugBox||!sugBox.isConnected){sugHide();sugIn=el;sugBox=document.createElement("div");sugBox.className="sug";sugBox.setAttribute("role","group");sugBox.setAttribute("aria-label","Suggestions");(el.closest(".shopAdd")||el).after(sugBox)}
+  sugBox.innerHTML=L.map(o=>`<button type="button" data-sugv="${esc(o.v)}">${o.i||""}<span>${esc(o.t)}</span></button>`).join("");
+  const vv=window.visualViewport,bot=vv?vv.offsetTop+vv.height:innerHeight,over=sugBox.getBoundingClientRect().bottom+8-bot;
+  if(over>0&&!el.closest("dialog"))scrollBy({top:Math.min(over,Math.max(0,el.getBoundingClientRect().top-120)),behavior:"smooth"});
+}
+document.addEventListener("input",ev=>{const el=ev.target;if(!sugMute&&el.dataset&&el.dataset.sug)sugShow(el)});
+addEventListener("hashchange",sugHide);
+document.addEventListener("focusin",ev=>{if(sugIn&&ev.target!==sugIn&&!ev.target.closest(".sug"))sugHide()});
+document.addEventListener("mousedown",ev=>{if(ev.target.closest&&ev.target.closest(".sug"))ev.preventDefault()}); // le clavier reste ouvert
+document.addEventListener("click",ev=>{
+  if(!sugIn)return;const b=ev.target.closest&&ev.target.closest("[data-sugv]");
+  if(b){ev.preventDefault();const el=sugIn;el.value=b.dataset.sugv;sugHide();
+    if(el.id==="shopIn")shopAdd();else{sugMute=true;el.dispatchEvent(new Event("input",{bubbles:true}));sugMute=false}}
+  else if(ev.target!==sugIn)sugHide();
+});
 $("shopAddBtn").onclick=shopAdd;$("shopIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();shopAdd()}});
 $("shopClear").onclick=()=>{for(const o of shopItems().filter(x=>x.ck)){const h=o.h;if(h&&h.nd>=2)shop[o.k]={n:o.n,st:"have",until:isoD(new Date(Date.now()+Math.max(3,h.iv||7)*DAY)),ck:false,ts:Date.now()};else delete shop[o.k]}shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();$("shopMsg").textContent="Produits cochés retirés. Je les reproposerai le moment venu."};
 $("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
