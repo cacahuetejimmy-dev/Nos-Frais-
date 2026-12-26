@@ -827,6 +827,21 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 :root[data-land] .dkBtns{flex-direction:column;gap:14px;margin:0}:root[data-land] .dkHint{grid-column:1/-1;margin:22px 0 0}
 :root[data-land] header.top .month[style*=hidden]{display:none!important}:root[data-land] .view h2{font-size:27px}:root[data-land] .vband .vbBig.fbBig{font-size:25px!important}
 :root[data-paper] .vbLeg a{color:var(--brick)!important}
+/* mémos vocaux et appel */
+#talk{margin:14px 0 4px}.mvGo{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}.mvGo button{min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;padding:0 10px}.mvGo svg,.mvBig svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#talk h3{font:900 20px/1.2 var(--serif,Georgia,serif);margin:0 0 8px}
+.mvL{display:grid;gap:14px;margin:16px 4px 6px}.mvL:empty{display:none}
+.mvN{background:#fff3a8;color:#26231f;padding:12px 14px;box-shadow:0 6px 14px #0002;transform:rotate(-.7deg)}.mvN:nth-child(even){transform:rotate(.6deg)}.mvN.me{background:#dcebf7}
+.mvT{display:flex;align-items:center;gap:12px}.mvT .mvP{width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;border:0;background:#26231f;color:#fff;flex:none;display:grid;place-items:center}.mvP svg{width:22px;height:22px;fill:currentColor}
+.mvT div{flex:1;min-width:0}.mvT b{display:block;font:700 24px/1.05 var(--hand,cursive)}.mvT small{font-size:13.5px;color:#4d473c}.mvX{width:44px;min-height:44px;border:0;padding:0;background:none;color:#4d473c;font-size:18px}
+.mvR{display:flex;gap:8px;margin-top:10px}.mvR button{flex:1;padding:0 6px;border:1.5px solid #26231f;color:#26231f;background:#fff8;font-size:15px}.mvA{margin:8px 0 0;font:700 22px/1.1 var(--hand,cursive)}
+.mvBar{height:4px;background:#0002;margin-top:8px;border-radius:2px;overflow:hidden}.mvBar i{display:block;height:100%;width:0;background:#b4472a}
+#mvBan{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:61;max-width:560px;margin:0 auto;background:#fff3a8;color:#26231f;box-shadow:0 12px 26px #0005;padding:10px 6px 10px 14px;display:flex;align-items:center;gap:10px;transform:rotate(-.6deg)}#mvBan[hidden]{display:none}#mvBan b{flex:1;font:700 22px/1.1 var(--hand,cursive)}#mvBan .go{background:#26231f;color:#fff;border:0;white-space:nowrap}
+#mvDlg{text-align:center}#mvDlg h2{margin:4px 0 6px}.mvClk{font:900 56px/1 var(--serif,Georgia,serif);margin:16px 0 6px;font-variant-numeric:tabular-nums}
+.mvW{display:flex;gap:4px;align-items:center;justify-content:center;height:56px}.mvW i{width:5px;height:6px;border-radius:3px;background:var(--brick,#b4472a)}
+.mvBig{display:grid;gap:10px;margin-top:16px}.mvBig button,.mvBig a{min-height:58px;font-size:18px;font-weight:600;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:8px;text-decoration:none;box-sizing:border-box}.mvBig a{border:2px solid var(--ink);color:var(--ink)}.mvBig a.p{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff)}
+.mvS{text-align:left;padding-left:22px;display:grid;gap:14px;margin:14px 0}.mvS .p,.mvS a.b{margin-top:6px}.mvS a.b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none}
+#mvDlg input{width:100%;box-sizing:border-box}#mvDlg label{text-align:left;display:block}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -977,6 +992,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
     <h2>Ma liste de courses</h2>
     <div class="assist" id="shopAssist"></div>
     <div class="shopAdd"><input id="shopIn" data-sug="shop" enterkeyhint="done" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
+    <div id="talk"><h3>Un doute en rayon ?</h3><div class="mvGo"><button type="button" class="p" data-mva="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Laisser un mémo</button><button type="button" data-mva="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z"/></svg>Appeler</button></div><div class="mvL" id="mvList" aria-live="polite"></div><button type="button" id="mvBell" data-mva="bell" hidden>🔔 M'avertir quand l'appli est fermée</button></div>
     <div id="shopGo"></div><dialog class="sheet" id="goDlg" aria-label="Choisir le magasin"></dialog>
     <label class="note shopGrp"><input type="checkbox" id="shopByStore"> Ranger par magasin le moins cher</label>
     <div id="shopWho" role="status" hidden></div><div id="shopList"></div><div id="shopCart" hidden><span id="shopCartL"></span><b id="shopCartV"></b></div>
@@ -1141,7 +1157,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 80</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 81</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1293,6 +1309,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <div class="ssBar"><i id="ssBar"></i></div><div id="ssFly" hidden></div>
   <div class="tools"><button type="button" id="ssHide">Fermer</button><button type="button" id="ssStop">Arrêter</button><button type="button" class="p" id="ssSee" hidden>Voir et valider</button></div>
 </div></div>
+<div id="mvBan" role="status" hidden><b id="mvBanT"></b><button type="button" class="go" data-mva="ban">Écouter</button><button type="button" class="mvX" data-mva="banx" aria-label="Plus tard">✕</button></div>
 <div id="newVer" role="status" hidden><span>Nouvelle version prête. Terminez votre saisie avant de mettre à jour.</span><button type="button" id="newVerGo">Mettre à jour</button><button type="button" id="newVerNo" aria-label="Plus tard">✕</button></div>
 <button type="button" id="scanBar" hidden><span class="ssSpin sm"></span><span id="scanBarT">Ticket en cours de lecture…</span></button>
 <input type="file" id="photoCam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input type="file" id="photo" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
@@ -3924,6 +3941,193 @@ $("saveFresh").onclick=async()=>{const f={};document.querySelectorAll("[data-fre
 $("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.error){$("xlsOut").innerHTML=`<div class="empty">${grabErr(f)}</div>`;return}onImportSheet(f)};
 {const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(!f)return;f.arrayBuffer().then(b=>onImportSheet(new File([b],f.name,{type:f.type}))).catch(()=>{$("xlsOut").innerHTML=`<div class="empty">${grabErr({name:f.name})}</div>`})};
 $("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
+/* ---------- mémos vocaux et appel ---------- */
+const MEMO_SQL="-- Notre budget : mémos vocaux et alertes (à coller une seule fois dans Supabase › SQL Editor, puis Run)\ncreate extension if not exists http with schema extensions;\ncreate table if not exists nf_memos(\n  foyer text not null,\n  id text not null,\n  auteur text,\n  dev text not null,\n  mime text not null,\n  duree int not null default 0,\n  audio text not null,\n  ecoute boolean not null default false,\n  reponse text,\n  reponse_par text,\n  created_at timestamptz not null default clock_timestamp(),\n  primary key(foyer,id)\n);\ncreate table if not exists nf_alertes(\n  foyer text not null,\n  dev text not null,\n  adresse text not null,\n  primary key(foyer,dev)\n);\ncreate table if not exists nf_alertes_cle(\n  foyer text primary key,\n  pub text not null,\n  priv jsonb not null\n);\nalter table nf_memos enable row level security;\nalter table nf_alertes enable row level security;\nalter table nf_alertes_cle enable row level security;\nrevoke all on nf_memos, nf_alertes, nf_alertes_cle from anon, authenticated;\n\n-- seul un foyer qui existe déjà dans l'espace commun peut écrire\ncreate or replace function nf_foyer_ok(p_foyer text)\nreturns void language plpgsql security definer set search_path=public as $$\nbegin\n  if length(coalesce(p_foyer,''))<20 or not exists(select 1 from nf_items where foyer=p_foyer) then\n    raise exception 'foyer inconnu';\n  end if;\nend $$;\n\ncreate or replace function nf_memo_add(p_foyer text, p_id text, p_auteur text, p_dev text, p_mime text, p_duree int, p_audio text)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_foyer_ok(p_foyer);\n  if length(p_audio)>4000000 then raise exception 'mémo trop long'; end if;\n  -- les mémos s'effacent seuls au bout de 7 jours\n  delete from nf_memos where foyer=p_foyer and created_at<now()-interval '7 days';\n  insert into nf_memos(foyer,id,auteur,dev,mime,duree,audio)\n  values(p_foyer,p_id,left(p_auteur,40),p_dev,left(p_mime,60),p_duree,p_audio)\n  on conflict(foyer,id) do nothing;\n  return true;\nend $$;\n\ncreate or replace function nf_memo_list(p_foyer text)\nreturns jsonb language sql security definer set search_path=public as $$\n  select coalesce(jsonb_agg(jsonb_build_object('id',id,'auteur',auteur,'dev',dev,'mime',mime,'duree',duree,'ecoute',ecoute,\n    'reponse',reponse,'reponse_par',reponse_par,'le',created_at) order by created_at desc),'[]'::jsonb)\n  from (select * from nf_memos where foyer=p_foyer and length(p_foyer)>=20 and created_at>=now()-interval '7 days'\n        order by created_at desc limit 20) t\n$$;\n\ncreate or replace function nf_memo_audio(p_foyer text, p_id text)\nreturns text language sql security definer set search_path=public as $$\n  select audio from nf_memos where foyer=p_foyer and id=p_id and length(p_foyer)>=20\n$$;\n\ncreate or replace function nf_memo_mark(p_foyer text, p_id text, p_reponse text, p_par text)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_foyer_ok(p_foyer);\n  update nf_memos set ecoute=true, reponse=coalesce(left(p_reponse,80),reponse),\n    reponse_par=case when p_reponse is null then reponse_par else left(p_par,40) end\n  where foyer=p_foyer and id=p_id;\n  return found;\nend $$;\n\ncreate or replace function nf_memo_del(p_foyer text, p_id text)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_foyer_ok(p_foyer);\n  delete from nf_memos where foyer=p_foyer and id=p_id;\n  return found;\nend $$;\n\n-- clé qui signe les alertes : la première proposée est gardée pour tout le foyer\ncreate or replace function nf_alerte_cle(p_foyer text, p_pub text, p_priv jsonb)\nreturns jsonb language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_foyer_ok(p_foyer);\n  insert into nf_alertes_cle(foyer,pub,priv) values(p_foyer,p_pub,p_priv) on conflict(foyer) do nothing;\n  return (select jsonb_build_object('pub',pub,'priv',priv) from nf_alertes_cle where foyer=p_foyer);\nend $$;\n\ncreate or replace function nf_alerte_on(p_foyer text, p_dev text, p_adresse text)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_foyer_ok(p_foyer);\n  if p_adresse is null then delete from nf_alertes where foyer=p_foyer and dev=p_dev; return false; end if;\n  -- seulement les services officiels de Google, Apple et Mozilla\n  if p_adresse !~ '^https://(fcm\\.googleapis\\.com|web\\.push\\.apple\\.com|updates\\.push\\.services\\.mozilla\\.com)/' then\n    raise exception 'service d''alerte inconnu';\n  end if;\n  delete from nf_alertes where foyer=p_foyer and adresse=p_adresse;\n  insert into nf_alertes(foyer,dev,adresse) values(p_foyer,p_dev,p_adresse)\n  on conflict(foyer,dev) do update set adresse=excluded.adresse;\n  return true;\nend $$;\n\n-- prévient les autres téléphones du foyer ; p_sig = {\"https://service\": \"signature\"}\ncreate or replace function nf_alerte_envoi(p_foyer text, p_dev text, p_sig jsonb)\nreturns int language plpgsql security definer set search_path=public, extensions as $$\ndeclare a record; k text; s text; r extensions.http_response; n int := 0;\nbegin\n  perform nf_foyer_ok(p_foyer);\n  select pub into k from nf_alertes_cle where foyer=p_foyer;\n  if k is null then return 0; end if;\n  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS','8000');\n  for a in select * from nf_alertes where foyer=p_foyer and dev<>p_dev loop\n    s := p_sig->>substring(a.adresse from '^https://[^/]+');\n    if s is null then continue; end if;\n    begin\n      r := extensions.http((\n        'POST', a.adresse,\n        array[('Authorization','vapid t='||s||', k='||k)::extensions.http_header,\n              ('TTL','86400')::extensions.http_header,\n              ('Urgency','high')::extensions.http_header],\n        'application/octet-stream', ''\n      )::extensions.http_request);\n      if r.status in (404,410) then delete from nf_alertes where foyer=a.foyer and dev=a.dev;\n      elsif r.status between 200 and 299 then n := n+1; end if;\n    exception when others then null;\n    end;\n  end loop;\n  return n;\nend $$;\n\nrevoke all on function nf_foyer_ok(text), nf_memo_add(text,text,text,text,text,int,text), nf_memo_list(text), nf_memo_audio(text,text),\n  nf_memo_mark(text,text,text,text), nf_memo_del(text,text), nf_alerte_cle(text,text,jsonb), nf_alerte_on(text,text,text), nf_alerte_envoi(text,text,jsonb) from public;\ngrant execute on function nf_memo_add(text,text,text,text,text,int,text), nf_memo_list(text), nf_memo_audio(text,text),\n  nf_memo_mark(text,text,text,text), nf_memo_del(text,text), nf_alerte_cle(text,text,jsonb), nf_alerte_on(text,text,text), nf_alerte_envoi(text,text,jsonb) to anon, authenticated;\nnotify pgrst, 'reload schema';\n";
+const MV_MAX=60,MV_HOSTS=["https://fcm.googleapis.com","https://web.push.apple.com","https://updates.push.services.mozilla.com"];
+const MV_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',MV_TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z"/></svg>',MV_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',MV_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+let mvReady=null,mvList=[],mvPend=[],mvRec=null,mvKey=null,mvAu=null,mvSending=false,mvBusy=false,mvHide="";
+const mvUrl={},mvGet={};
+const mvDev=(()=>{let d=localStorage.getItem("frais-mv-dev");if(!d){d=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("frais-mv-dev",d)}catch(e){}}return d})();
+const mvStore=()=>caches.open("nos-frais-memos");
+const mvSec=s=>Math.floor(s/60)+":"+pad(Math.floor(s%60));
+const mvMine=m=>m.dev===mvDev;
+function mvOther(){const r=mvList.find(m=>!mvMine(m)&&m.auteur);if(r)return r.auteur;const me=myName().toLowerCase();return [cfg.names&&cfg.names.a,cfg.names&&cfg.names.b].find(n=>n&&!/^(personne \d|partenaire)$/i.test(n)&&n.toLowerCase()!==me&&!me.startsWith(n.toLowerCase()))||""}
+function mvWhen(t){const d=new Date(t),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return isoD(d)===isoD(new Date())?h:d.toLocaleDateString("fr-FR",{weekday:"long"})+" "+h}
+function mvDlg(html){let d=$("mvDlg");if(!d){document.body.insertAdjacentHTML("beforeend",'<dialog id="mvDlg" class="sheet"></dialog>');d=$("mvDlg");d.addEventListener("close",()=>mvStop(false))}d.innerHTML=html;if(!d.open)d.showModal();return d}
+const mvClose=()=>{const d=$("mvDlg");if(d&&d.open)d.close()};
+
+/* liste : relue toutes les 8 secondes quand l'appli est à l'écran */
+async function mvSync(){
+  if(!syOn()||mvBusy||mvReady===false)return;mvBusy=true;
+  try{
+    const l=await syRpc("nf_memo_list",{p_foyer:sy.f});
+    const old=mvReady?new Set(mvList.map(m=>m.id)):null,rep=mvReady?new Map(mvList.map(m=>[m.id,m.reponse])):null,first=!mvReady;
+    mvList=l;mvReady=true;
+    if(old&&l.some(m=>!mvMine(m)&&!m.ecoute&&!old.has(m.id)))snd("other");
+    if(rep)for(const m of l)if(mvMine(m)&&m.reponse&&rep.has(m.id)&&rep.get(m.id)!==m.reponse){snd("other");toast(`${esc(m.reponse_par||"Votre partenaire")} a répondu : ${esc(m.reponse)}`)}
+    mvPaint();for(const m of l)if(!mvMine(m)&&!m.ecoute)mvAudio(m).catch(()=>{});
+    if(first)mvAlertInit();
+    if(mvPend.length)mvFlush();
+  }catch(e){if(/PGRST202|^404/.test(String(e.message))){mvReady=false;mvPaint()}}
+  finally{mvBusy=false}
+}
+async function mvAudio(m){
+  if(mvUrl[m.id])return mvUrl[m.id];
+  if(!mvGet[m.id])mvGet[m.id]=(async()=>{const b=await syRpc("nf_memo_audio",{p_foyer:sy.f,p_id:m.id});if(!b)throw new Error("vide");const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return mvUrl[m.id]=URL.createObjectURL(new Blob([u],{type:m.mime}))})().finally(()=>{delete mvGet[m.id]});
+  return mvGet[m.id];
+}
+let mvSig="";
+function mvPaint(){
+  const box=$("mvList");if(!box)return;
+  const L=[...mvPend.map(p=>({...p,wait:true})),...mvList.filter(m=>!mvPend.some(p=>p.id===m.id))].slice(0,5);
+  $("mvBell").hidden=!mvCanAlert();
+  const un=mvList.find(m=>!mvMine(m)&&!m.ecoute&&m.id!==mvHide),ban=$("mvBan");
+  ban.hidden=!un;if(un){ban.dataset.id=un.id;$("mvBanT").textContent=`${un.auteur||"Votre partenaire"} vous a laissé un mémo`}
+  // ne pas redessiner pendant l'écoute si rien n'a changé
+  const sig=JSON.stringify(L.map(m=>[m.id,m.ecoute,m.reponse,m.wait]));if(sig===mvSig)return;mvSig=sig;
+  box.innerHTML=L.map(m=>{const me=mvMine(m);
+    return `<div class="mvN${me?" me":""}" data-mv="${esc(m.id)}"><div class="mvT"><button type="button" class="mvP" data-mva="play" aria-label="Écouter le mémo">${MV_PLAY}</button><div><b>${me?"Votre mémo":esc(m.auteur||"Votre partenaire")}</b><small>${esc(mvWhen(m.le))} · ${mvSec(m.duree)}${m.wait?" · part dès qu'il y a du réseau":me?(m.ecoute?" · écouté ✓":" · envoyé"):m.ecoute?"":" · nouveau"}</small></div><button type="button" class="mvX" data-mva="del" aria-label="Supprimer ce mémo">✕</button></div><div class="mvBar" hidden><i></i></div>${m.reponse?`<p class="mvA">${me?esc(m.reponse_par||"Réponse"):"Vous"} : ${esc(m.reponse)}</p>`:me?"":`<div class="mvR"><button type="button" data-mva="oui">👍 Oui</button><button type="button" data-mva="non">👎 Non</button><button type="button" data-mva="rec">Répondre</button></div>`}</div>`}).join("");
+}
+async function mvPlay(id){
+  const m=[...mvPend,...mvList].find(x=>x.id===id);if(!m)return;
+  const el=()=>document.querySelector(`[data-mv="${CSS.escape(id)}"]`);
+  if(mvAu&&mvAu.mv===id&&!mvAu.paused){mvAu.pause();return}
+  if(mvAu)mvAu.pause();
+  const a=mvAu=new Audio();a.mv=id;
+  const ui=on=>{const e=el();if(!e)return;e.querySelector(".mvP").innerHTML=on?MV_PAUSE:MV_PLAY;e.querySelector(".mvBar").hidden=!on};
+  a.onplay=()=>ui(true);a.onpause=a.onended=()=>ui(false);
+  a.ontimeupdate=()=>{const e=el();if(e)e.querySelector(".mvBar i").style.width=Math.min(100,a.currentTime/(m.duree||1)*100)+"%"};
+  let had=!!mvUrl[id];
+  try{a.src=mvUrl[id]||await mvAudio(m)}catch(e){toast("Le mémo n'a pas pu se charger : réessayez avec du réseau.");return}
+  try{await a.play()}catch(e){if(e.name==="AbortError")return;toast(had?"Ce téléphone n'arrive pas à lire ce mémo.":"Le mémo est prêt : touchez encore une fois pour l'écouter.");return}
+  if(!mvMine(m)&&!m.ecoute){m.ecoute=true;mvPaint();ui(true);syRpc("nf_memo_mark",{p_foyer:sy.f,p_id:id,p_reponse:null,p_par:null}).catch(()=>{m.ecoute=false})}
+}
+async function mvReply(id,txt){
+  const m=mvList.find(x=>x.id===id);if(!m)return;
+  try{await syRpc("nf_memo_mark",{p_foyer:sy.f,p_id:id,p_reponse:txt,p_par:myName()||null});m.ecoute=true;m.reponse=txt;mvPaint();snd("done");toast("Réponse envoyée");mvNotify()}
+  catch(e){toast("La réponse n'est pas partie : réessayez avec du réseau.")}
+}
+async function mvDel(id){
+  if(mvAu&&mvAu.mv===id)mvAu.pause();
+  if(mvPend.some(p=>p.id===id)){mvPend=mvPend.filter(p=>p.id!==id);mvPaint();(await mvStore()).delete("memo/"+id);return}
+  if(!confirm("Supprimer ce mémo sur les deux téléphones ?"))return;
+  try{await syRpc("nf_memo_del",{p_foyer:sy.f,p_id:id});mvList=mvList.filter(m=>m.id!==id);mvPaint()}catch(e){toast("Le mémo n'a pas pu être supprimé : réessayez avec du réseau.")}
+}
+
+/* enregistrement */
+function mvStart(){
+  if(!syOn()){mvDlg(`<h2>Reliez d'abord vos deux téléphones</h2><p class="note">Les mémos passent par votre espace commun. Dans Réglages, affichez le QR code et faites-le scanner par l'autre téléphone.</p><div class="mvBig"><button type="button" class="p" data-mva="regl">Ouvrir les Réglages</button><button type="button" data-mva="fermer">Plus tard</button></div>`);return}
+  if(mvReady===false){mvSetup();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast("Ce téléphone ne permet pas d'enregistrer depuis l'appli.");return}
+  if(mvAu)mvAu.pause();
+  const who=mvOther();
+  mvDlg(`<h2>Je vous écoute</h2><p class="note" id="mvHint">Autorisez le micro si le téléphone le demande.</p><div class="mvClk" id="mvClk">0:00</div><div class="mvW" id="mvW" aria-hidden="true">${"<i></i>".repeat(17)}</div><div class="mvBig"><button type="button" class="p" id="mvSend" data-mva="send" disabled>Envoyer${who?" à "+esc(who):""}</button><button type="button" data-mva="fermer">Annuler</button></div>`);
+  const R=mvRec={t0:0,chunks:[],keep:false};
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>{
+    if(mvRec!==R){st.getTracks().forEach(t=>t.stop());return}
+    R.st=st;const aac=["audio/mp4;codecs=mp4a.40.2","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t)&&(t!=="audio/mp4"||/iP(hone|ad)|Macintosh/.test(navigator.userAgent)));
+    R.mr=new MediaRecorder(st,{...(aac?{mimeType:aac}:{}),audioBitsPerSecond:32000});R.aac=!!aac;
+    R.mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};
+    R.mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(R.iv);if(R.ac)R.ac.close().catch(()=>{});if(R.keep)mvDone(R)};
+    R.mr.start(1000);R.t0=Date.now();$("mvSend").disabled=false;$("mvHint").textContent="Parlez, puis touchez Envoyer (1 minute maximum).";
+    let an=null,buf=null;try{R.ac=new (window.AudioContext||window.webkitAudioContext)();an=R.ac.createAnalyser();an.fftSize=64;R.ac.createMediaStreamSource(st).connect(an);buf=new Uint8Array(an.frequencyBinCount)}catch(e){}
+    const bars=[...$("mvW").children];
+    R.iv=setInterval(()=>{const s=(Date.now()-R.t0)/1000;if($("mvClk"))$("mvClk").textContent=mvSec(s);if(an){an.getByteFrequencyData(buf);bars.forEach((b,i)=>b.style.height=6+buf[Math.abs(i-8)+1]/255*48+"px")}if(s>=MV_MAX)mvStop(true)},100);
+  }).catch(e=>{if(mvRec!==R)return;mvRec=null;const h=$("mvHint");if(h)h.textContent=e&&e.name==="NotAllowedError"?"Le micro est bloqué pour l'appli. Autorisez-le dans les réglages du téléphone, puis réessayez.":"Le micro ne répond pas. Fermez les autres applis qui l'utilisent, puis réessayez."});
+}
+function mvStop(keep){const R=mvRec;mvRec=null;if(!R)return;R.keep=keep;R.dur=R.t0?(Date.now()-R.t0)/1000:0;if(R.mr&&R.mr.state!=="inactive")R.mr.stop();else if(R.st)R.st.getTracks().forEach(t=>t.stop());if(keep)mvClose()}
+/* L'iPhone ne lit pas tous les formats d'Android : sans AAC, on passe en WAV, lu partout */
+async function mvWav(blob){
+  const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,rate=16000;
+  const src=await new C(1,1,rate).decodeAudioData(await blob.arrayBuffer()),oc=new C(1,Math.max(1,Math.ceil(src.duration*rate)),rate),n=oc.createBufferSource();
+  n.buffer=src;n.connect(oc.destination);n.start();const d=(await oc.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>{for(let i=0;i<4;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return new Blob([v],{type:"audio/wav"});
+}
+async function mvDone(R){
+  let b=new Blob(R.chunks,{type:R.aac?"audio/mp4":R.mr.mimeType||"audio/webm"});
+  if(R.dur<.6||!b.size){toast("Mémo trop court : recommencez et parlez avant d'envoyer.");return}
+  if(!R.aac)try{b=await mvWav(b)}catch(e){}
+  const id=Date.now().toString(36)+mvDev.slice(0,6),m={id,auteur:myName()||sy.me||"",dev:mvDev,mime:b.type,duree:Math.max(1,Math.round(R.dur)),le:new Date().toISOString()};
+  mvUrl[id]=URL.createObjectURL(b);
+  // gardé sur le téléphone jusqu'à l'envoi : pas de réseau au fond du magasin, rien n'est perdu
+  try{await (await mvStore()).put("memo/"+id,new Response(b,{headers:{"x-memo":encodeURIComponent(JSON.stringify(m))}}))}catch(e){}
+  mvPend.unshift({...m,blob:b});mvPaint();mvFlush(true);
+}
+async function mvLoadPend(){try{const c=await mvStore();for(const k of await c.keys()){if(!/\/memo\//.test(k.url))continue;const r=await c.match(k),m=JSON.parse(decodeURIComponent(r.headers.get("x-memo"))),b=await r.blob();if(mvPend.some(p=>p.id===m.id))continue;mvUrl[m.id]=URL.createObjectURL(new Blob([b],{type:m.mime}));mvPend.push({...m,blob:b})}if(mvPend.length){mvPaint();mvFlush()}}catch(e){}}
+const mvB64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(b)});
+async function mvFlush(say){
+  if(mvSending||!syOn())return;mvSending=true;let sent=0;
+  try{for(const p of [...mvPend].reverse()){
+    await syRpc("nf_memo_add",{p_foyer:sy.f,p_id:p.id,p_auteur:p.auteur,p_dev:mvDev,p_mime:p.mime,p_duree:p.duree,p_audio:await mvB64(p.blob)});
+    mvPend=mvPend.filter(x=>x.id!==p.id);const {blob,...m}=p;if(!mvList.some(x=>x.id===p.id))mvList.unshift({...m,ecoute:false});sent++;try{await (await mvStore()).delete("memo/"+p.id)}catch(e){}
+  }}catch(e){if(say)toast("Pas de réseau : le mémo est gardé et partira tout seul.")}
+  finally{mvSending=false}
+  mvPaint();if(sent){snd("done");toast("Mémo envoyé"+(mvOther()?" à "+esc(mvOther()):""));mvNotify()}
+}
+
+/* alertes quand l'appli est fermée : service gratuit de Google (Android) et d'Apple (iPhone, appli sur l'écran d'accueil) */
+const mvB=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const mvUB=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+function mvCanAlert(){return !!(mvReady&&mvKey&&"serviceWorker" in navigator&&window.PushManager&&window.Notification&&Notification.permission==="default")}
+async function mvAlertInit(){
+  try{
+    const g=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+    mvKey=await syRpc("nf_alerte_cle",{p_foyer:sy.f,p_pub:mvB(await crypto.subtle.exportKey("raw",g.publicKey)),p_priv:await crypto.subtle.exportKey("jwk",g.privateKey)});
+    // le téléphone peut être réveillé sans l'appli : il lui faut l'adresse de l'espace commun
+    await (await mvStore()).put("qui",new Response(JSON.stringify({u:sy.u,k:sy.k,f:sy.f,dev:mvDev})));
+    mvPaint();if(window.Notification&&Notification.permission==="granted")await mvSubscribe();
+  }catch(e){}
+}
+async function mvSubscribe(){
+  const reg=await navigator.serviceWorker.ready,key=mvUB(mvKey.pub);let s=await reg.pushManager.getSubscription();
+  if(s&&s.options.applicationServerKey&&mvB(s.options.applicationServerKey)!==mvKey.pub){await s.unsubscribe();s=null}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await syRpc("nf_alerte_on",{p_foyer:sy.f,p_dev:mvDev,p_adresse:s.endpoint});
+}
+async function mvAlertOn(){
+  try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Alertes refusées. Vous pourrez les autoriser dans les réglages du téléphone.");mvPaint();return}await mvSubscribe();toast("C'est réglé : une alerte arrivera à chaque nouveau mémo.")}
+  catch(e){toast("L'alerte n'a pas pu être activée : réessayez avec du réseau.")}
+  mvPaint();
+}
+async function mvSign(){
+  const c=JSON.parse(localStorage.getItem("frais-mv-sig")||"{}");if(c.pub===mvKey.pub&&c.fin>Date.now()+36e5)return c.sig;
+  const k=await crypto.subtle.importKey("jwk",mvKey.priv,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]),T=new TextEncoder(),fin=Date.now()+12*36e5,sig={};
+  for(const h of MV_HOSTS){const t=mvB(T.encode('{"typ":"JWT","alg":"ES256"}'))+"."+mvB(T.encode(JSON.stringify({aud:h,exp:Math.floor(fin/1000),sub:"https://cacahuetejimmy-dev.github.io/Nos-Frais-/"})));sig[h]=t+"."+mvB(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k,T.encode(t)))}
+  try{localStorage.setItem("frais-mv-sig",JSON.stringify({pub:mvKey.pub,fin,sig}))}catch(e){}return sig;
+}
+async function mvNotify(){if(!mvKey)return;try{await syRpc("nf_alerte_envoi",{p_foyer:sy.f,p_dev:mvDev,p_sig:await mvSign()})}catch(e){}}
+
+/* mise en route, une seule fois */
+function mvSetup(){
+  const m=String(sy.u||"").match(/^https:\/\/([a-z0-9-]+)\.supabase\./i),url="https://supabase.com/dashboard/project/"+(m?m[1]:"_")+"/sql/new";
+  mvDlg(`<h2>Mettre les mémos en route</h2><p class="note">À faire une seule fois, sur un seul téléphone ou sur l'ordinateur.</p><ol class="mvS"><li>Copiez le script.<br><button type="button" class="p" data-mva="sql">Copier le script</button></li><li>Ouvrez Supabase, collez dans la grande zone vide, puis touchez <b>Run</b>.<br><a class="b" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir Supabase</a></li><li>Revenez ici.<br><button type="button" data-mva="check">C'est fait</button></li></ol><p class="note" id="mvMsg" role="status"></p><div class="mvBig"><button type="button" data-mva="fermer">Plus tard</button></div>`);
+}
+async function mvCheck(){$("mvMsg").textContent="Je vérifie…";mvReady=null;await mvSync();if(mvReady){mvClose();snd("done");toast("Les mémos vocaux sont prêts.")}else{if(mvReady===null)mvReady=null;$("mvMsg").textContent=mvReady===false?"Le script n'est pas encore passé. Vérifiez que Supabase affiche « Success », attendez dix secondes, puis touchez « C'est fait ».":"Pas de réseau : réessayez dans un instant."}}
+
+/* appel */
+const mvTel=()=>localStorage.getItem("frais-mv-tel")||"";
+const mvIntl=t=>{let n=t.replace(/[^\d+]/g,"");if(n.startsWith("+"))return n.slice(1);if(n.startsWith("00"))return n.slice(2);return n.startsWith("0")?"33"+n.slice(1):n};
+function mvCall(edit){
+  const t=mvTel(),who=mvOther();
+  if(!t||edit===true){mvDlg(`<h2>Quel numéro appeler ?</h2><p class="note">Gardé seulement sur ce téléphone.</p><label>Numéro de ${esc(who||"votre partenaire")}<input id="mvNum" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78" value="${esc(t)}"></label><p class="note" id="mvMsg" role="status"></p><div class="mvBig"><button type="button" class="p" data-mva="num">Enregistrer</button><button type="button" data-mva="fermer">Annuler</button></div>`);return}
+  mvDlg(`<h2>Appeler ${esc(who||"votre partenaire")}</h2><div class="mvBig"><a class="p" href="https://wa.me/${mvIntl(t)}" target="_blank" rel="noopener">WhatsApp, par internet</a><a href="tel:${esc(t.replace(/[^\d+]/g,""))}">${MV_TEL}Appel normal</a></div><p class="note" style="margin-top:12px">Dans WhatsApp, touchez ensuite le téléphone en haut de la conversation.</p><div class="mvBig"><button type="button" data-mva="edit">Changer le numéro</button><button type="button" data-mva="fermer">Fermer</button></div>`);
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-mva]");if(!b)return;const a=b.dataset.mva,n=b.closest("[data-mv]"),id=n&&n.dataset.mv;
+  if(a==="rec")mvStart();else if(a==="send")mvStop(true);else if(a==="fermer")mvClose();else if(a==="call")mvCall();else if(a==="edit")mvCall(true);
+  else if(a==="play")mvPlay(id);else if(a==="del")mvDel(id);else if(a==="oui")mvReply(id,"👍 Oui");else if(a==="non")mvReply(id,"👎 Non");
+  else if(a==="bell")mvAlertOn();else if(a==="check")mvCheck();else if(a==="regl"){mvClose();location.hash="#reglages"}
+  else if(a==="num"){const v=$("mvNum").value.trim();if(v.replace(/\D/g,"").length<8){$("mvMsg").textContent="Ce numéro semble incomplet.";return}try{localStorage.setItem("frais-mv-tel",v)}catch(e){}mvCall()}
+  else if(a==="sql")navigator.clipboard.writeText(MEMO_SQL).then(()=>{$("mvMsg").textContent="Script copié."}).catch(()=>prompt("Copiez ce script :",MEMO_SQL));
+  else if(a==="ban"){const i=$("mvBan").dataset.id;location.hash="#frigo";subShow("frigo","liste",true);mvPlay(i);setTimeout(()=>{const e=document.querySelector(`[data-mv="${CSS.escape(i)}"]`);if(e)e.scrollIntoView({behavior:"smooth",block:"center"})},250)}
+  else if(a==="banx"){mvHide=$("mvBan").dataset.id;mvPaint()}
+});
+mvPaint();mvLoadPend();mvSync();
+setInterval(()=>{if(document.visibilityState==="visible")mvSync()},8000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")mvSync();else if(mvRec&&mvRec.t0){mvClose();toast("Enregistrement arrêté : le mémo n'a pas été envoyé.")}});
+addEventListener("online",()=>{mvSync();mvFlush()});
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
 /* ---------- v74 : ouverture immédiate ; la nouvelle version s'installe en arrière-plan ---------- */
 if("serviceWorker" in navigator&&location.protocol==="https:"){
