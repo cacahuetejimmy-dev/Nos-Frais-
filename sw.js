@@ -1,5 +1,5 @@
 // À CHANGER à chaque mise en ligne (avec « Version de l'appli » dans index.html) : c'est ce qui prévient les téléphones.
-const C="nos-frais-v82";
+const C="nos-frais-v83";
 // Gros fichiers et polices : gardés d'une version à l'autre (changer le nom si ces fichiers changent)
 const KEEP="nos-frais-fixe-1";
 const MEMOS="nos-frais-memos"; // mémos en attente et adresse de l'espace commun, écrits par index.html
