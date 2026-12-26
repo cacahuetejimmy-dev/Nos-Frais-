@@ -400,6 +400,13 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .dDet{margin-bottom:8px}.dDet>summary{min-height:48px;display:flex;align-items:center;font-weight:700}
 
 /* v58 trajets */
+/* essence la moins chère autour */
+.gas{border:1.5px solid var(--ink);border-radius:6px;padding:14px;margin-bottom:16px;display:grid;gap:12px}.gas h2{margin:0;font-size:22px}
+.gasC{display:flex;gap:6px;flex-wrap:wrap}.gasC button{flex:none;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:14px;padding:0 13px}.gasC button.on{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff)}
+.gasW{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.gasW label{display:flex;align-items:center;gap:6px;flex-direction:row}.gasW select{min-height:44px;width:auto;padding:0 6px;border:1.5px solid var(--line)}.gasW button{min-height:44px;background:none;border:0;padding:0;color:var(--brick,var(--acc));font-weight:700}
+.gasB{background:var(--recosoft,#e6f2e8);border-left:4px solid var(--reco);padding:12px;display:grid;gap:8px;color:var(--ink)}.gasB>small{font-weight:700;color:var(--reco);font-size:13px}
+.gasR{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:56px}.gasL .gasR{border-top:1px dotted var(--mute);padding:6px 0}.gasN{flex:1;min-width:0}.gasN b,.gasN small{display:block;overflow-wrap:anywhere}.gasN b{font-size:15.5px}.gasN small{color:var(--mute);font-size:13px}.gasN .old{color:var(--red)}
+.gasP{text-align:right;white-space:nowrap}.gasP b{font:800 17px "Plus Jakarta Sans",system-ui}.gasP small{display:block;color:var(--mute);font-size:12.5px}.gasB .gasP b{font-size:25px}.gas p{margin:0}
 .trz>#trip,.trz>#dayRep{display:grid;gap:10px}.trz>#dayRep{margin-top:10px}
 .trHome{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:10px;justify-items:start}.trHome b{font:800 20px "Plus Jakarta Sans",system-ui}.trHome p{margin:0;color:var(--mute);font-size:14.5px}.trHome input,.trHome button{width:100%}
 .trHi{width:54px;height:54px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:28px}
@@ -1047,7 +1054,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
     </div>
   </section>
   <section data-sub="trajets" class="trz">
-    <div id="trip"></div><div id="dayRep"></div><div id="tips"></div>
+    <div id="gas"></div><div id="trip"></div><div id="dayRep"></div><div id="tips"></div>
     <details class="trCar" id="trCar"><summary><span>🚗 Ma voiture et mon domicile</span><small id="trCarS"></small></summary>
           <p class="note">Avec l'adresse de votre domicile, je calcule les kilomètres réels entre chez vous et vos magasins (cartes de l'IGN, gratuites). L'adresse reste sur vos téléphones.</p>
           <div class="row"><label class="wide">Adresse du domicile<input id="homeAddr" placeholder="12 rue des Lilas, 78260 Achères" autocomplete="street-address"></label></div>
@@ -1136,7 +1143,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 78</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 79</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -3316,7 +3323,75 @@ document.addEventListener("click",ev=>{
   if(ev.target.closest("#goOk")){const n=$("goN").value.trim(),c=$("goC").value.trim();if(!placeKey(n)){$("goN").focus();return}if(!c){$("goC").focus();return}
     const k=goKey(n,c);if(!goPlaces().some(m=>m.k===k))cfg={...cfg,goPl:[...(cfg.goPl||[]),{n,c}]};goNew=false;$("goDlg").close();goSet(k)}
 });
-let routeT=null;function routesLater(){clearTimeout(routeT);routeT=setTimeout(()=>{dayReport();shopRoute()},400)}
+let routeT=null;function routesLater(){clearTimeout(routeT);routeT=setTimeout(()=>{dayReport();shopRoute();gasPaint()},400)}
+
+/* ---------- essence la moins chère autour (prix officiels data.economie.gouv.fr, enseignes OpenStreetMap) ---------- */
+const GAS=[["e10","SP95-E10"],["sp98","SP98"],["sp95","SP95"],["gazole","Gazole"],["e85","E85"],["gplc","GPL"]];
+const GAS_URL="https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records";
+const GAS_TTL=30*60e3;
+let gasMem={},gasBr=null,gasHere=null,gasAll=false,gasRun=0;
+const gasFuel=()=>{const f=(cfg.trip||{}).fuelT;return GAS.some(g=>g[0]===f)?f:"e10"};
+const gasRad=()=>{const r=+localStorage.getItem("frais-gas-km");return [5,10,20].includes(r)?r:10};
+// Litres d'un plein habituel, lus sur les tickets (« 26,58 L ») ; 40 L sinon
+function gasLit(){
+  const v=[];for(const e of exps)if(e.cat==="transport"){const m=[e.label,...(e.lines||[]).map(l=>(l.n||"")+" "+(l.p||""))].join(" ").match(/(\d{1,2}[.,]\d{1,3})\s*L\b(?!\s*\/)/i);if(m){const n=num(m[1]);if(n>=8&&n<=90)v.push([e.date||"",n])}}
+  if(!v.length)return {l:40,own:false};const l=v.sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);return {l:Math.round(l.reduce((t,x)=>t+x[1],0)/l.length),own:true}
+}
+const gasEur=p=>p.toLocaleString("fr-FR",{minimumFractionDigits:3,maximumFractionDigits:3})+" €";
+const gasTitle=t=>{t=String(t||"").trim().replace(/\s+/g," ");const L=t.replace(/[^\p{L}]/gu,""),up=t.replace(/[^\p{Lu}]/gu,"");if(up.length<L.length*.6)return t;
+  return t.toLowerCase().replace(/(^|[\s'’.-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Du|Des|La|Le|Les|Et|L|D)(?=[ '’])/g,m=>m.toLowerCase())};
+const gasAge=m=>m?Math.max(0,Math.round((dOf(today())-dOf(m.slice(0,10)))/DAY)):null;
+const gasAgeT=a=>a===null?"date du prix inconnue":a===0?"mis à jour aujourd'hui":a===1?"mis à jour hier":`mis à jour il y a ${a} jours`;
+async function gasBrands(){
+  if(gasBr)return gasBr;
+  try{const r=await fetch("stations-enseignes.json");if(r.ok){const j=await r.json(),o={};for(const [n,ids] of Object.entries(j))for(const i of ids)o[i]=n;gasBr=o}}catch(e){}
+  return gasBr||{};
+}
+async function gasLoad(g,f,km){
+  const k=[g.lat.toFixed(3),g.lon.toFixed(3),f,km].join("|"),c=gasMem[k];if(c&&Date.now()-c.ts<GAS_TTL)return c;
+  const q=new URLSearchParams({where:`within_distance(geom, geom'POINT(${g.lon.toFixed(3)} ${g.lat.toFixed(3)})', ${km}km) and ${f}_prix is not null`,order_by:`${f}_prix asc`,limit:"100"});
+  const [r,br]=await Promise.all([fetch(GAS_URL+"?"+q),gasBrands()]);if(!r.ok)throw new Error("prix "+r.status);
+  const j=await r.json(),S=(j.results||[]).map(x=>{const p=x.geom||{};return {id:String(x.id),n:br[x.id]||"",a:gasTitle(x.adresse),c:gasTitle(x.ville),lat:+p.lat,lon:+p.lon,p:+x[f+"_prix"],age:gasAge(x[f+"_maj"])}}).filter(x=>x.p>0.3&&x.p<5&&isFinite(x.lat)&&isFinite(x.lon));
+  // Prix pas confirmé depuis plus d'un mois : jamais proposé
+  for(const x of S)x.km=hav(g,x)*1.3;
+  const o={ts:Date.now(),S:S.filter(x=>x.km<=km&&(x.age===null||x.age<=30))};gasMem[k]=o;return o;
+}
+const gasShown=()=>{const V=document.querySelector('.view[data-v="economies"]'),s=$("gas")&&$("gas").closest("section");return !!(V&&!V.hidden&&s&&!s.hidden)};
+async function gasPaint(){
+  const el=$("gas");if(!el||!gasShown())return;const my=++gasRun,T=cfg.trip||{},f=gasFuel(),km=gasRad(),name=GAS.find(x=>x[0]===f)[1];
+  const head=`<h2>L'essence la moins chère</h2><div class="gasC" role="group" aria-label="Carburant">${GAS.map(x=>`<button type="button" data-gasf="${x[0]}" class="${x[0]===f?"on":""}" aria-pressed="${x[0]===f}">${x[1]}</button>`).join("")}</div>
+    <div class="gasW"><label>${gasHere?"Autour de moi":"Autour de la maison"}, à <select id="gasKm" aria-label="Distance maximum">${[5,10,20].map(r=>`<option value="${r}"${r===km?" selected":""}>${r} km</option>`).join("")}</select></label>${gasHere?(T.home?'<button type="button" data-gashome>🏡 Maison</button>':""):'<button type="button" data-gashere>📍 Autour de moi</button>'}</div>`;
+  const put=h=>{if(my===gasRun)el.innerHTML=`<div class="gas">${head}${h}</div>`};
+  if(!gasHere&&!T.home){put(`<p class="note">Touchez « Autour de moi », ou indiquez votre adresse juste en dessous.</p>`);return}
+  if(!el.querySelector(".gasB"))put(`<p class="note" role="status">Je cherche les prix du moment…</p>`);
+  const g=gasHere||await geocode(T.home);if(my!==gasRun)return;
+  if(!g){put(`<p class="note">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Ma voiture et mon domicile ».</p>`);return}
+  let d;try{d=await gasLoad(g,f,km)}catch(e){put(`<p class="note">Les prix officiels ne répondent pas pour le moment.</p><button type="button" class="p" data-gasre>Réessayer</button>`);return}
+  if(my!==gasRun)return;
+  if(!d.S.length){put(`<p class="note">Aucune station ne vend du ${name} à moins de ${km} km.</p>`);return}
+  const S=[...d.S].sort((a,b)=>a.p-b.p||a.km-b.km),b=S[0],lit=gasLit(),L=lit.l,avg=S.reduce((t,x)=>t+x.p,0)/S.length,conso=+T.conso||6.5;
+  const row=x=>`<a class="gasR" href="${mapsLink([gasHere?g.lat+","+g.lon:T.home,x.lat+","+x.lon])}" target="_blank" rel="noopener">${storeLogo(x.n||"Station",1)}<span class="gasN"><b>${esc(x.n||"Enseigne inconnue")}</b><small>${esc([x.a,x.c].filter(Boolean).join(", "))}</small><small class="${x.age===null||x.age>7?"old":""}">≈ ${kmTxt(x.km)} · ${gasAgeT(x.age)}</small></span><span class="gasP"><b>${gasEur(x.p)}</b><small>le litre</small></span></a>`;
+  // Coût réel : le plein plus l'aller-retour jusqu'à la station
+  const net=x=>x.p*(L+2*x.km*conso/100),w=S.reduce((m,x)=>net(x)<net(m)?x:m,b),gain=net(b)-net(w),save=(avg-b.p)*L;
+  const rest=S.slice(1),show=gasAll?rest:rest.slice(0,4);
+  put(`<div class="gasB"><small>✓ Le moins cher en ${name}</small>${row(b)}${save>=0.5?`<p>Pour ${lit.own?"votre plein habituel de":"un plein de"} ${L} L : <b>${eur(Math.round(save*100))} de moins</b> que la moyenne autour.</p>`:""}</div>
+    ${w!==b&&gain>=0.3?`<p>💡 En comptant le trajet, <b>${esc(w.n||"la station")} à ${esc(w.c)}</b> revient moins cher : ${gasEur(w.p)} le litre, à ${kmTxt(w.km)}. Vous gagnez ${eur(Math.round(gain*100))} de plus.</p>`:""}
+    ${rest.length?`<div class="gasL">${show.map(row).join("")}</div>`:""}${rest.length>4?`<button type="button" data-gasall>${gasAll?"Voir moins":`Voir les ${rest.length} autres stations`}</button>`:""}
+    <p class="note">Consultés à ${new Date(d.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}. Touchez une station pour y aller. Prix : <a href="https://www.prix-carburants.gouv.fr/" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>. Enseignes : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>`);
+}
+addEventListener("nf-sub",()=>gasPaint());addEventListener("hashchange",()=>setTimeout(gasPaint,60));
+document.addEventListener("change",ev=>{if(ev.target.id==="gasKm"){localStorage.setItem("frais-gas-km",ev.target.value);gasAll=false;gasPaint()}});
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("[data-gasf]");if(t){gasAll=false;cfg={...cfg,trip:{...(cfg.trip||{}),fuelT:t.dataset.gasf}};gasPaint();try{await saveCfg()}catch(e){alertNote(errTxt(e))}return}
+  if(ev.target.closest("[data-gasall]")){gasAll=!gasAll;gasPaint();return}
+  if(ev.target.closest("[data-gasre]")){gasPaint();return}
+  if(ev.target.closest("[data-gashome]")){gasHere=null;gasAll=false;gasPaint();return}
+  if(ev.target.closest("[data-gashere]")){
+    if(!navigator.geolocation){toast("Ce téléphone ne donne pas sa position.");return}
+    toast("Je cherche votre position…");
+    navigator.geolocation.getCurrentPosition(p=>{gasHere={lat:p.coords.latitude,lon:p.coords.longitude};gasAll=false;gasPaint()},()=>toast("Position refusée ou introuvable. Autorisez la localisation dans les réglages du téléphone."),{timeout:12000,maximumAge:120000});
+  }
+});
 
 /* ---------- météo du lieu d'habitation (Open-Meteo, gratuit, sans clé) ---------- */
 const WMO=[[[0],"☀️","Grand soleil"],[[1],"🌤️","Plutôt ensoleillé"],[[2],"⛅","Quelques nuages"],[[3],"☁️","Ciel couvert"],[[45,48],"🌫️","Brouillard"],[[51,53,55,56,57],"🌦️","Bruine"],[[61,63,80,81],"🌧️","Pluie"],[[65,82],"🌧️","Forte pluie"],[[66,67],"🌧️","Pluie verglaçante"],[[71,73,75,77,85,86],"❄️","Neige"],[[95,96,99],"⛈️","Orage"]];
