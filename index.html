@@ -299,6 +299,12 @@ section[data-sub][hidden]{display:none!important}
 .chk{width:72px;height:72px;border-radius:50%;background:var(--reco);color:#fff;display:grid;place-items:center;font-size:38px;margin:0 auto 12px;animation:spPop .5s .1s cubic-bezier(.2,1.6,.4,1) both}
 .thIn h2{font-size:32px}.thIn .thMsg{font-size:18px;margin:6px 0 14px}.thIn .thSum{background:var(--soft);border-radius:14px;padding:12px;font-size:15px;margin-bottom:16px}
 .thIn .tools{justify-content:center}
+#vocBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:14px 0 0;font-size:17px}#vocBtn svg,.voMic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#vocDlg{width:min(560px,96vw);text-align:center}#vocDlg h2{margin:4px 0 6px;font:900 28px/1.15 var(--serif,Georgia,serif)}#vocDlg .voP{margin:0 0 6px;color:var(--mute);font-size:15px}
+.voEx{display:inline-block;background:#fff59d;color:#26231f;font:700 22px/1.2 var(--hand,cursive);padding:12px 18px;margin:12px 6px;transform:rotate(-1.5deg);box-shadow:0 6px 12px #0002}
+.voMic{--v:0;width:104px;height:104px;margin:22px auto 14px;border-radius:50%;background:var(--brick,var(--acc));color:#fff;display:grid;place-items:center;box-shadow:0 0 0 calc(5px + var(--v)*30px) color-mix(in srgb,var(--brick,var(--acc)) 20%,transparent);transition:box-shadow .1s linear}.voMic svg{width:46px;height:46px}.voT{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-bottom:12px}
+.voB{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}.voB button{min-height:54px;padding:0 8px;border-radius:4px;font-weight:700}.voB.one{grid-template-columns:1fr}#vocDlg .ssSpin{margin:34px auto 18px}
+.voL{text-align:left;border-top:1px solid var(--ink);margin-top:12px}.voR{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent)}.voR>span:first-child{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.voR small{display:block;font-weight:400;color:var(--mute);font-size:13px}.voR button{width:44px;min-height:44px;padding:0;flex:none;border:0;background:none;color:var(--ink);font-size:22px}.voR b{min-width:20px;text-align:center}
 .shopAdd{display:flex;gap:8px;margin:12px 0 6px}.shopAdd input{flex:1}
 .sug{display:grid;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.sug[hidden]{display:none}
 .sug button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.sug button:first-child{border-top:0}
@@ -992,6 +998,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <section id="shopSec" data-sub="liste">
     <h2>Ma liste de courses</h2>
     <div class="assist" id="shopAssist"></div>
+    <button type="button" class="p" id="vocBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3M9 21h6"/></svg><span>Dicter ma liste</span></button>
     <div class="shopAdd"><input id="shopIn" data-sug="shop" enterkeyhint="done" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
     <div id="talk"><h3>Un doute en rayon ?</h3><div class="mvGo"><button type="button" class="p" data-mva="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Laisser un mémo</button><button type="button" data-mva="call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z"/></svg>Appeler</button></div><div class="mvL" id="mvList" aria-live="polite"></div><button type="button" id="mvBell" data-mva="bell" hidden>🔔 M'avertir quand l'appli est fermée</button></div>
     <div id="shopGo"></div><dialog class="sheet" id="goDlg" aria-label="Choisir le magasin"></dialog>
@@ -1316,7 +1323,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 <input type="file" id="photoCam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input type="file" id="photo" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
 <button id="fab" aria-expanded="false" aria-label="Ajouter une dépense">+</button>
 <div id="fabDim" hidden></div>
-<div id="fabMenu" hidden><label id="fabCam" for="photoCam" role="button" tabindex="0">📷 Scanner un ticket</label><label id="fabPhoto" for="photo" role="button" tabindex="0">🖼️ Photo ou fichier</label><button id="fabManual">✏️ Saisie à la main</button><button id="fabShop">🛒 Ma liste de courses</button></div>
+<div id="fabMenu" hidden><label id="fabCam" for="photoCam" role="button" tabindex="0">📷 Scanner un ticket</label><label id="fabPhoto" for="photo" role="button" tabindex="0">🖼️ Photo ou fichier</label><button id="fabManual">✏️ Saisie à la main</button><button id="fabVoc">🎤 Dicter la liste</button><button id="fabShop">🛒 Ma liste de courses</button></div>
 
 <script>
 {
@@ -2095,12 +2102,12 @@ async function callAI(prompt,o={}){
     throw e;
   }
 }
-async function callAI1(prompt,{images,signal,json,fast,backup}={}){
+async function callAI1(prompt,{images,audio,signal,json,fast,backup}={}){
   const c=iaCfg(),p=c.mode,gen={...(json?{responseMimeType:"application/json"}:{}),...(fast?{thinkingConfig:{thinkingLevel:"low"}}:{})};
   if(p==="foyer"){
     if(!syOn())throw {code:"no_key",message:"rejoignez l'espace commun"};
     const img=images&&images.length?await toB64(images[0]):null;
-    const body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:gen,...(backup?{_model:GEM_BACKUP}:{})};
+    const body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[]),...(audio?[{inline_data:{mime_type:audio.mime,data:audio.data}}]:[])]}],generationConfig:gen,...(backup?{_model:GEM_BACKUP}:{})};
     let out;try{out=await syRpc("nf_ai",{p_foyer:sy.f,p_body:body},signal)}catch(e){if(e&&e.name==="AbortError")throw {code:"cancelled"};throw {code:/404|PGRST202|nf_ai/.test(String(e.message))?"no_key":"network",message:/404|PGRST202/.test(String(e.message))?"le script IA n'est pas encore installé dans Supabase":String(e.message||"").slice(0,120)}}
     const st=out&&out.status,r=(out&&out.body)||{};
     if(st!==200){const msg=r.error?.message||"";throw {http:st,code:msg==="no_key"?"no_key":st===401||st===403||st===400&&/key/i.test(JSON.stringify(r))?"bad_key":st===429?"rate_limited":"upstream_error",message:msg==="no_key"?"l'IA du foyer n'est pas encore activée":msg}}
@@ -2111,7 +2118,7 @@ async function callAI1(prompt,{images,signal,json,fast,backup}={}){
   const img=images&&images.length?await toB64(images[0]):null;
   let url,headers={"Content-Type":"application/json"},body,pick;
   if(p==="gemini"){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;headers["x-goog-api-key"]=key;
-    body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[])]}],generationConfig:gen};
+    body={contents:[{role:"user",parts:[{text:prompt},...(img?[{inline_data:{mime_type:"image/jpeg",data:img}}]:[]),...(audio?[{inline_data:{mime_type:audio.mime,data:audio.data}}]:[])]}],generationConfig:gen};
     pick=r=>(r.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("")}
   else if(p==="claude"){url="https://api.anthropic.com/v1/messages";Object.assign(headers,{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
     body={model,max_tokens:4096,messages:[{role:"user",content:[...(img?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:img}}]:[]),{type:"text",text:prompt}]}]};
@@ -2901,6 +2908,141 @@ $("shopClear").onclick=()=>{shopTake(shopItems().filter(x=>x.ck));$("shopMsg").t
 $("shopShare").onclick=async()=>{const txt=shopText();if(navigator.share){try{await navigator.share({title:"Liste de courses",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);$("shopMsg").textContent="Liste copiée : collez-la dans un SMS ou WhatsApp."}catch(e){prompt("Copiez la liste :",txt)}};
 $("shopCopy").onclick=async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Liste copiée."}catch(e){prompt("Copiez la liste :",shopText())}};
 $("fabShop").onclick=()=>{fabClose();location.hash="#frigo"};
+
+/* ---------- dicter la liste ----------
+   Gemini (clé du foyer ou perso) : on enregistre le son, l'IA rend la liste. Marche aussi dans l'appli épinglée sur iPhone,
+   où la reconnaissance vocale du navigateur n'existe pas. Sans Gemini : reconnaissance du navigateur, quand il y en a une. */
+const VO_MAX=90,VO_QUIET=3500,VO_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VO_MIC=$("vocBtn").querySelector("svg").outerHTML;
+let vo=null,voLast=null,voDone=[];
+const voHears=()=>!!sample&&(getMode()==="foyer"||getMode()==="gemini");
+function voDlg(){let d=$("vocDlg");if(!d){document.body.insertAdjacentHTML("beforeend",'<dialog id="vocDlg" class="sheet" aria-label="Dicter la liste"></dialog>');d=$("vocDlg");
+  d.addEventListener("close",()=>{voKill();voLast=null;voDone=[]});
+  d.addEventListener("click",ev=>{const b=ev.target.closest("[data-vo]");if(!b)return;const [a,k]=b.dataset.vo.split("|");
+    if(a==="x")d.close();else if(a==="stop")voStop();else if(a==="again")voStart();else if(a==="retry"&&voLast)voSend(voLast);
+    else if(a==="more"||a==="less"){const o=voDone.find(o=>o.k===decodeURIComponent(k));if(!o)return;o.q=Math.min(99,Math.max(1,o.q+(a==="more"?1:-1)));shopSet(o.k,{q:o.q});voResult()}
+    else if(a==="del"){const o=voDone.find(o=>o.k===decodeURIComponent(k));if(!o)return;voUndo([o]);voDone=voDone.filter(x=>x!==o);snd("del");if(o.was)toast(`${esc(o.n)} était déjà prévu, il reste sur la liste`);voDone.length?voResult():d.close()}})}
+  if(!d.open)d.showModal();return d}
+function voMsg(t,p,retry){voDlg().innerHTML=`<h2>${t}</h2><p class="voP">${p}</p><div class="voB"><button type="button" data-vo="x">Fermer</button><button type="button" class="p" data-vo="${retry?"retry":"again"}">${retry?"Réessayer":"Recommencer"}</button></div>`}
+function voKill(){const v=vo;vo=null;if(!v)return;clearInterval(v.t);v.ctl.abort();
+  if(v.rec&&v.rec.state!=="inactive")try{v.rec.stop()}catch(e){}
+  if(v.sr)try{v.sr.abort()}catch(e){}
+  voMicOff(v)}
+function voMicOff(v){if(v.st)v.st.getTracks().forEach(t=>t.stop());v.st=null;if(v.ac)v.ac.close().catch(()=>{});v.ac=null}
+function voListen(){
+  voDlg().innerHTML=`<h2>Je vous écoute</h2><p class="voP">Dites tout d'un coup, avec les quantités si vous voulez.</p><div class="voMic" id="voMic">${VO_MIC}</div><div class="voT" id="voT">0:00</div><div class="voEx" id="voEx">« Deux laits, des tomates,<br>et un paquet de couches »</div><div class="voB"><button type="button" data-vo="x">Annuler</button><button type="button" class="p" data-vo="stop">C'est tout</button></div>`}
+async function voStart(){
+  voKill();voLast=null;
+  if(!voHears()&&!VO_SR){voMsg("Il manque l'IA du foyer","Pour comprendre votre voix sur ce téléphone, j'ai besoin de l'IA du foyer (Gemini). Elle s'active dans Réglages.");return}
+  const v=vo={ctl:new AbortController(),t0:Date.now(),talk:0,last:0};
+  if(!voHears()){voBrowser(v);return}
+  // Créé pendant l'appui : sinon l'iPhone le laisse en pause
+  try{v.ac=new (window.AudioContext||window.webkitAudioContext)();v.ac.resume().catch(()=>{})}catch(e){}
+  voDlg().innerHTML=`<h2>Un instant…</h2><p class="voP">Si le téléphone le demande, autorisez le micro.</p><div class="ssSpin"></div>`;
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){if(vo!==v)return;voKill();voMsg("Je n'ai pas accès au micro",e&&e.name==="NotFoundError"?"Je ne trouve pas de micro sur cet appareil.":"Autorisez le micro pour cette appli dans les réglages du téléphone, puis recommencez.");return}
+  if(vo!==v){st.getTracks().forEach(t=>t.stop());return}
+  v.st=st;
+  try{
+    const mt=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(m=>MediaRecorder.isTypeSupported(m));
+    v.rec=new MediaRecorder(st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:32000});
+  }catch(e){voKill();voMsg("Je ne peux pas enregistrer ici","Ce navigateur ne sait pas enregistrer la voix. Mettez-le à jour, ou écrivez les produits.");return}
+  const parts=[];v.rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  v.rec.onstop=()=>{if(vo!==v)return;clearInterval(v.t);voMicOff(v);const blob=new Blob(parts,{type:(v.rec.mimeType||"audio/mp4").split(";")[0]});
+    if(!blob.size||Date.now()-v.t0<500){voMsg("Je n'ai rien entendu","Appuyez sur Recommencer et parlez près du téléphone.");return}
+    voLast={blob};voSend(voLast)};
+  // Le micro coupé par le téléphone (appel, autre appli) : on garde ce qui est déjà dit
+  st.getAudioTracks()[0].onended=()=>{if(vo===v)voStop()};
+  let an=null,buf;if(v.ac)try{an=v.ac.createAnalyser();an.fftSize=1024;buf=new Uint8Array(an.fftSize);v.ac.createMediaStreamSource(st).connect(an)}catch(e){an=null}
+  v.rec.start(1000);v.t0=v.last=Date.now();voListen();let floor=.01;
+  v.t=setInterval(()=>{const now=Date.now(),s=Math.floor((now-v.t0)/1000);if($("voT"))$("voT").textContent=Math.floor(s/60)+":"+pad(s%60);
+    if(an){an.getByteTimeDomainData(buf);let e=0;for(const x of buf)e+=(x-128)**2;const r=Math.sqrt(e/buf.length)/128;
+      floor=r<floor?r:floor+(r-floor)*.01;if(r>Math.max(.02,floor*2.5)){v.talk+=100;v.last=now}
+      if($("voMic"))$("voMic").style.setProperty("--v",Math.min(1,r*6).toFixed(2))}
+    if(s>=VO_MAX||v.talk>=400&&now-v.last>VO_QUIET)voStop()},100);
+}
+function voStop(){const v=vo;if(!v)return;clearInterval(v.t);if(v.rec&&v.rec.state!=="inactive")v.rec.stop();else if(v.sr)try{v.sr.stop()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&vo&&(vo.rec||vo.sr))voStop()});
+function voBrowser(v){
+  const r=v.sr=new VO_SR();r.lang="fr-FR";r.continuous=true;r.interimResults=true;let txt="",err="";voListen();
+  r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript.trim()).join(", ");v.last=Date.now();v.talk=1;if($("voEx"))$("voEx").textContent="« "+txt+" »"};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>{if(vo!==v)return;clearInterval(v.t);if(txt){voLast={txt};voSend(voLast)}
+    else if(/not-allowed|service/.test(err))voMsg("Je n'ai pas accès au micro","Autorisez le micro pour cette appli dans les réglages du téléphone, puis recommencez.");
+    else if(err==="network")voMsg("Pas de connexion","La dictée a besoin d'internet. Vous pouvez écrire les produits en attendant.");
+    else voMsg("Je n'ai rien entendu","Appuyez sur Recommencer et parlez près du téléphone.")};
+  try{r.start()}catch(e){voKill();voMsg("La dictée ne démarre pas","Réessayez dans un instant.");return}
+  v.t=setInterval(()=>{const n=Date.now(),s=Math.floor((n-v.t0)/1000);if($("voT"))$("voT").textContent=Math.floor(s/60)+":"+pad(s%60);if(s>=VO_MAX||v.talk&&n-v.last>VO_QUIET)voStop()},200);
+}
+async function voB64(blob){const b=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
+// Format de secours, compris partout : WAV mono 16 kHz
+async function voWav(blob){
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,src=await new O(1,1,44100).decodeAudioData(await blob.arrayBuffer());
+  const c=new O(1,Math.ceil(src.duration*16000),16000),n=c.createBufferSource();n.buffer=src;n.connect(c.destination);n.start();
+  const f=(await c.startRendering()).getChannelData(0),d=new DataView(new ArrayBuffer(44+f.length*2)),w=(o,t)=>[...t].forEach((x,i)=>d.setUint8(o+i,x.charCodeAt(0)));
+  w(0,"RIFF");d.setUint32(4,36+f.length*2,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,"data");d.setUint32(40,f.length*2,true);
+  for(let i=0;i<f.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]))*32767,true);
+  return new Blob([d.buffer],{type:"audio/wav"});
+}
+function voPrompt(txt){
+  const L=shopItems().filter(o=>!o.ck).map(o=>o.n),K=[...new Set([...L,...shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>h.n)])].slice(0,200);
+  return `${txt?`Une personne a dicté sa liste de courses en français. Texte reconnu (peut contenir des erreurs) : ${JSON.stringify(txt)}`:"Écoute cet enregistrement : une personne dicte en français sa liste de courses."}
+Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null]]}
+Règles :
+- Une entrée par produit à acheter, dans l'ordre. Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
+- Si la personne se corrige (« non, pas de beurre », « plutôt trois »), garde seulement la version finale.
+- Quantité : nombre entier d'articles à prendre, seulement s'il est dit ; sinon null. « un », « une » = 1.
+- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1], « une douzaine d'œufs » donne ["œufs (12)",1].
+- Nom court, sans article (le, la, des, du), sans marque ni précision qui n'a pas été dite.
+- Si le produit dit est clairement un de ces produits déjà connus du foyer, recopie son nom exactement ; dans le doute, garde les mots de la personne. Produits connus : ${JSON.stringify(K)}
+- Si rien n'est dit ou si aucun produit n'est nommé, rends "l":[]. N'invente jamais un produit.`}
+const VO_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12};
+function voSplit(txt){ // sans IA : on coupe aux virgules, aux « et » et devant les nombres et les articles
+  return txt.toLowerCase().split(/\s*[,.;]\s*|\s+(?:et|puis|plus)\s+|\s+(?=(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|\d+|des|du)\s)/)
+    .map(s=>{let q=null;s=s.trim().replace(/^(?:et|puis|il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)\s+/,"");const m=s.match(/^(\d+|[a-z]+)\s+(.+)/);
+      if(m&&(+m[1]||VO_NUM[m[1]])){q=+m[1]||VO_NUM[m[1]];s=m[2]}
+      return [s.replace(/^(?:des|du|de la|de l'|de|le|la|les|l'|d')\s*(?=\S)/,m=>/'$|\s$/.test(m)?"":m).trim(),q]}).filter(([s])=>s.length>1&&!/^(?:il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)$/.test(s))}
+async function voSend(src){
+  const v=vo={ctl:new AbortController()};
+  voDlg().innerHTML=`<h2>Je note…</h2><p class="voP">Vos produits arrivent sur la liste.</p><div class="ssSpin"></div><div class="voB one"><button type="button" data-vo="x">Annuler</button></div>`;
+  let r=null,err=null,backup=false;
+  if(src.txt&&!sample)r={l:voSplit(src.txt)};
+  else for(let i=0;i<3&&!r;i++){
+    const one=new AbortController(),stop=()=>one.abort();v.ctl.signal.addEventListener("abort",stop);const to=setTimeout(stop,30000);
+    try{
+      const o={json:true,fast:true,signal:one.signal,backup:backup&&(getMode()==="foyer"||getMode()==="gemini")};
+      if(src.blob){const b=src.wav||src.blob;o.audio={mime:b.type,data:await voB64(b)}}
+      const x=parseJSON(await callAI(voPrompt(src.txt),o));if(!Array.isArray(x.l))throw {code:"invalid_json"};r=x;
+    }catch(e){err=e;backup=true;if(vo!==v)return;
+      if(e.http===400&&src.blob&&!src.wav&&e.code!=="bad_key"){try{src.wav=await voWav(src.blob);backup=false}catch(_){break}}
+      else if(["no_key","bad_key","network"].includes(e.code))break}
+    finally{clearTimeout(to);v.ctl.signal.removeEventListener("abort",stop)}
+  }
+  if(vo!==v)return;vo=null;
+  if(!r&&src.txt)r={l:voSplit(src.txt)};
+  if(!r){const c=err&&err.code;voMsg("Je n'ai pas pu noter",c==="invalid_json"?"La réponse de l'IA était illisible. J'ai gardé ce que vous avez dit : réessayez.":`${esc(ERRMSG[c]||"L'IA ne répond pas pour le moment.")} J'ai gardé ce que vous avez dit tant que cette fenêtre reste ouverte.`,true);return}
+  voLast=null;voAdd(r.l,String(r.t||src.txt||""));
+}
+function voAdd(l,said){
+  const H=Object.fromEntries(shopHabits().map(h=>[h.k,h])),now=Object.fromEntries(shopItems().map(o=>[o.k,o])),got=[];
+  for(const x of l.slice(0,60)){const n=String((Array.isArray(x)?x[0]:x)||"").trim().slice(0,80),k=shopKey(n);if(!k)continue;
+    const q0=Array.isArray(x)?Math.round(+x[1]):0,q=q0>0?Math.min(99,q0):0,dup=got.find(o=>o.k===k);
+    if(dup){if(q){dup.q=q;shop[k].q=q}continue}
+    const on=now[k]&&!now[k].ck?now[k]:null,o={k,n:H[k]?H[k].n:shop[k]&&shop[k].n||n,q:q||(on?on.q:1),was:!!on,prev:shop[k]?{...shop[k]}:null};
+    shop[k]={...(shop[k]||{}),n:o.n,st:"list",ck:false,q:o.q,by:myName()||"",ts:Date.now()};got.push(o)}
+  if(!got.length){voDone.length?voResult(said,"Je n'ai pas entendu de nouveau produit."):voMsg("Je n'ai pas entendu de produit",said?`J'ai compris : « ${esc(said.slice(0,160))} »`:"Parlez près du téléphone, puis recommencez.");return}
+  // une seconde dictée complète la première ; « prev » reste l'état d'avant la fenêtre
+  for(const o of got){const i=voDone.findIndex(d=>d.k===o.k);if(i>=0){o.prev=voDone[i].prev;o.was=voDone[i].was;voDone.splice(i,1)}voDone.push(o)}
+  voSync();snd("add");voResult(said);
+}
+function voSync(){shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();try{renderAssist()}catch(e){}routesLater()}
+function voUndo(L){for(const o of L){if(o.prev)shop[o.k]={...o.prev,ts:Date.now()};else delete shop[o.k]}voSync()}
+function voResult(said,note){
+  const n=voDone.length;if(said!=null)voResult.said=said;const t=voResult.said;
+  voDlg().innerHTML=`<h2>C'est sur la liste</h2><p class="voP" role="status">${note||`${n} produit${n>1?"s":""} noté${n>1?"s":""}. Corrigez ici si besoin.`}</p>${t?`<p class="voP">J'ai entendu : « ${esc(t.slice(0,220))} »</p>`:""}<div class="voL">${voDone.map(o=>{const k=encodeURIComponent(o.k),nm=esc(dispName(o.n));return `<div class="voR"><span>${productIcon(o.n)}${nm}${o.was?"<small>déjà sur la liste</small>":""}</span><button type="button" data-vo="less|${k}" aria-label="Moins de ${nm}">−</button><b>${o.q}</b><button type="button" data-vo="more|${k}" aria-label="Plus de ${nm}">+</button><button type="button" data-vo="del|${k}" aria-label="Retirer ${nm}">✕</button></div>`}).join("")}</div><div class="voB"><button type="button" data-vo="again">Dicter encore</button><button type="button" class="p" data-vo="x">C'est bon</button></div>`;
+}
+$("vocBtn").onclick=voStart;
+$("fabVoc").onclick=()=>{fabClose();location.hash="#frigo";setTimeout(()=>{try{subShow("frigo","liste",true)}catch(e){}},120);voStart()};
 
 /* ---------- catalogue de tous nos produits et repas prévus ---------- */
 const FAMS=[
