@@ -1126,7 +1126,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 75</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 76</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -2764,8 +2764,8 @@ function renderShop(){
   else{const g={};for(const o of L){const r=rayOf(o);(g[r]=g[r]||[]).push(o)}
     html=RAYS.filter(r=>g[r[0]]).map(([k,lab])=>`${rayHead(k,rayLabel(lab),g[k].length)}${srt(g[k]).map(row).join("")}`).join("")}
   $("shopList").innerHTML=`<div class="sl">${html}</div>`;
-  const left=L.filter(o=>!o.ck).length,est=L.filter(o=>!o.ck&&o.h&&o.h.stores[0]).reduce((s,o)=>s+o.h.stores[0][1],0);
-  $("shopAssist").innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${L.length?`J'ai préparé votre liste d'après vos habitudes : <b>${left} produit${left>1?"s":""}</b> à acheter${est?`, environ ${eur(est)}`:""}. Dites-moi si vous en avez encore (« J'en ai ») ou ce qui manque.`:"Votre liste est vide pour l'instant. Je la remplis au fil de vos tickets, selon ce que vous achetez souvent."}</div>`;
+  const left=L.filter(o=>!o.ck).length,E=shopEst(L.filter(o=>!o.ck)),est=E.v;
+  $("shopAssist").innerHTML=`<span class="av">✦</span><div class="bub"><small>Votre assistant</small>${L.length?`J'ai préparé votre liste d'après vos habitudes : <b>${left} produit${left>1?"s":""}</b> à acheter${est?`, environ ${eur(est)}${E.w?" "+esc(E.w):""}`:""}. Dites-moi si vous en avez encore (« J'en ai ») ou ce qui manque.`:"Votre liste est vide pour l'instant. Je la remplis au fil de vos tickets, selon ce que vous achetez souvent."}</div>`;
   const H=shopHabits().filter(h=>h.nd>=2).sort((a,b)=>b.nd-a.nd).slice(0,18),inL=new Set(L.map(o=>o.k));
   $("shopHabits").innerHTML=H.map(h=>`<button data-sfin="${esc(h.k)}" class="${inL.has(h.k)?"on":""}">${productIcon(h.n,h.cat)}${esc(h.n)}${inL.has(h.k)?" ✓":""}</button>`).join("")||'<span class="note">Vos produits habituels apparaîtront après quelques tickets.</span>';
   $("shopClear").disabled=!L.some(o=>o.ck);cartPaint(L);
@@ -3074,10 +3074,10 @@ function ckKeptPaint(){const el=$("ckKept");if(!el)return;const LO=ckLikedO();
 function ckCounts(){try{const have=cookStock();for(const t of ["plat","dessert","jus","apero","petitdej"]){const L=cookLocal(t,have),n=L.filter(d=>d.hv.length).length,el=document.querySelector(`[data-ckn="${t}"]`);if(el)el.textContent=n?`${n} idée${n>1?"s":""}`:`${L.length} recettes`}
   const n=cookLocal("plat",have).filter(d=>d.hv.length).length,urg=have.filter(x=>x.urg).length;$("ckHeroS").innerHTML=n?`J'ai trouvé <b>${n} idée${n>1?"s":""}</b> avec ce qu'il y a dans votre frigo${urg?`, en pensant aux ${urg} produit${urg>1?"s":""} à finir vite`:""}.`:"Des idées de plats simples, prêtes en un instant.";
   $("ckHaveN").textContent=ckSel&&ckSel.size?`· ${ckSel.size} coché${ckSel.size>1?"s":""}`:"";}catch(e){}}
-function renderShopBand(){try{const L=shopItems(),todo=L.filter(o=>!o.ck),eu=todo.reduce((t,o)=>t+(o.h&&o.h.stores&&o.h.stores[0]?o.h.stores[0][1]*(o.q||1):0),0);
+function renderShopBand(){try{const L=shopItems(),todo=L.filter(o=>!o.ck),eu=shopEst(todo).v;
   const last=Object.values(shop).filter(v=>v.by&&v.by!==myName()&&v.ts).sort((a,b)=>b.ts-a.ts)[0];
   $("fbL").textContent=syOn()?"Liste partagée avec votre partenaire":"Ma liste de courses";
-  $("fbBig").textContent=todo.length?`${todo.length} produit${todo.length>1?"s":""}${eu?` · ≈ ${eur(eu).replace(/,\d\d/,"")}`:""}`:"Liste à jour";
+  $("fbBig").textContent=todo.length?`${todo.length} produit${todo.length>1?"s":""}${eu?` · ≈ ${eur(eu)}`:""}`:"Liste à jour";
   $("fbSub").innerHTML=last&&Date.now()-last.ts<36*3600e3?`<span class="fbAct">${last.ck?"✓":"＋"} ${esc(last.by)} a ${last.ck?"pris":"ajouté"} <b>${esc(last.n||"")}</b></span>`:(()=>{const n=(typeof pantryItems==="function"?pantryItems():[]).filter(x=>x.left<=2).length;return n?`<span class="fbAct">🥩 ${n} produit${n>1?"s":""} à finir vite dans le frigo</span>`:""})();}catch(e){}}
 function cook(type,more){
   const have=cookStock();ckTry=more?ckTry+1:0;
@@ -3183,33 +3183,59 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("[data-trd]");if(t){trSel=+t.dataset.trd;trPaint();return}
   if(ev.target.closest("#trAddrOk")){const v=$("trAddr").value.trim();if(!v){$("trAddr").focus();return}cfg={...cfg,trip:{...(cfg.trip||{}),home:v}};routeCache={};trDays=[];$("homeAddr").value=v;try{await saveCfg();render();toast("C'est noté : je calcule vos trajets.")}catch(err){alertNote(errTxt(err))}}
 });
+// Magasin choisi à la main pour la sortie du jour (sinon : celui où la liste est le plus souvent achetée)
+const goStore=()=>{try{const g=JSON.parse(localStorage.getItem("frais-magasin-jour")||"null");return g&&g.d===today()?g.k:""}catch(e){return ""}};
+// Compare les magasins sur la même liste, avec les quantités : prix vus sur place, sinon prix vu ailleurs (signalé comme estimé)
+function storePlans(L){
+  const M={},items=L.map(o=>{const pr={};for(const [s,u] of (o.h&&o.h.stores)||[]){const k=s==="?"?"":placeKey(s);if(!k)continue;if(!(k in pr)||u<pr[k])pr[k]=u}
+    return {o,q:o.q||1,pr,min:o.h&&o.h.stores[0]?o.h.stores[0][1]:0}});
+  for(const it of items)for(const k of Object.keys(it.pr))M[k]=M[k]||{k,n:"",seen:0,est:0,b:0};
+  for(const m of Object.values(M))for(const it of items){if(it.pr[m.k]){m.seen++;m.b+=it.pr[m.k]*it.q}else if(it.min){m.est++;m.b+=it.min*it.q}}
+  for(const e of exps){const m=e.place&&M[placeKey(e.place)];if(!m||!e.lines||!e.lines.length||!e.city||isWebC(e.city)||e.cat==="transport")continue;if(!m.e||(e.date||"")>=(m.e.date||"")){m.e=e;m.n=e.place}}
+  const S=Object.values(M).filter(m=>m.e).sort((x,y)=>y.seen-x.seen||x.b-y.b);
+  return {S,items,none:items.filter(it=>!it.min).length};
+}
+// Montant de la liste : celui du trajet conseillé (ou choisi) dès qu'il est calculé, pour afficher partout le même total
+let shopPlan=null;
+const planSig=L=>L.map(o=>o.k+"×"+(o.q||1)+":"+((o.h&&o.h.stores)||[]).join()).sort().join("|");
+function shopEst(L){return shopPlan&&shopPlan.sig===planSig(L)?{v:shopPlan.b,w:shopPlan.w}:{v:L.reduce((t,o)=>t+(o.h&&o.h.stores[0]?o.h.stores[0][1]*(o.q||1):0),0),w:""}}
+function planSet(p){shopPlan=p;renderShopBand();if(shopHold<=Date.now())renderShop()}
 async function shopRoute(){
   const el=$("shopRoute");if(!el)return;const my=++srRun;const T=cfg.trip||{};
-  const L=shopItems().filter(o=>!o.ck&&o.h&&o.h.stores.length);if(!L.length){el.innerHTML="";return}
-  const sk={};for(const o of L){const s=o.h.stores[0][0];(sk[s]=sk[s]||[]).push(o)}
-  const stores=Object.keys(sk);
-  const fd=fuelDue(),fst=stores.find(s=>STATION.test(s));
-  const fuelLine=fd&&fd.due?`<div class="fuelTip">⛽ Dernier plein il y a ${fd.since} jours (environ tous les ${fd.iv} jours). ${fst?`Faites le plein chez ${esc(fst)} pendant vos courses : la station est sur place.`:"Prévoyez un passage à la station d'une grande surface (Leclerc, Intermarché, Carrefour…), souvent moins chère."}</div>`:"";
-  if(!T.home){el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p>Pour cette liste : ${esc(stores.join(", "))}.</p><p class="note">Ajoutez l'adresse du domicile (Économies › Domicile, distances et carburant) et je calcule le trajet le plus court et le moins cher, essence comprise.</p>${fuelLine}</div>`;return}
-  el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p class="note">Je compare les trajets…</p></div>`;
-  const home=await geocode(T.home);if(!home){el.innerHTML="";return}
-  const place={};for(const s of stores){const e=[...exps].reverse().find(x=>x.place===s&&x.city&&!isWebC(x.city));if(e)place[s]={q:geoQ(e),pl:s,addr:e.addr||e.city,g:await geocode(geoQ(e))}}
-  const P=stores.filter(s=>place[s]&&place[s].g);
-  const basket=s=>L.reduce((t,o)=>{const p=o.h.stores.find(x=>x[0]===s);return t+(p?p[1]:o.h.stores[0][1]*1.1)},0);
-  const opts=[];
-  if(P.length>1){let best=null;const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
-    for(const o of perm(P.slice(0,5))){let d=hav(home,place[o[0]].g)+hav(place[o[o.length-1]].g,home);for(let i=1;i<o.length;i++)d+=hav(place[o[i-1]].g,place[o[i]].g);if(!best||d<best.d)best={o,d}}
-    const r=await routeKm([home,...best.o.map(s=>place[s].g),home]);opts.push({n:`Chaque produit au meilleur prix (${best.o.length} magasins)`,o:best.o,r,b:L.reduce((t,o)=>t+o.h.stores[0][1],0)})}
-  for(const s of P.slice(0,3)){const r=await routeKm([home,place[s].g,home]);opts.push({n:`Tout chez ${s}`,o:[s],r,b:Math.round(basket(s))})}
-  if(!opts.length){el.innerHTML=fuelLine;return}
+  const L=shopItems().filter(o=>!o.ck);const {S:all,items,none}=storePlans(L);if(!all.length){el.innerHTML="";planSet(null);return}
+  const pick=goStore(),S=all.slice(0,4),pk=all.find(m=>m.k===pick);if(pk&&!S.includes(pk))S[3]=pk;
+  const fd=fuelDue(),fst=(pk&&STATION.test(pk.n)?pk:S.find(m=>STATION.test(m.n)));
+  const fuelLine=fd&&fd.due?`<div class="fuelTip">⛽ Dernier plein il y a ${fd.since} jours (environ tous les ${fd.iv} jours). ${fst?`Faites le plein chez ${esc(fst.n)} pendant vos courses : la station est sur place.`:"Prévoyez un passage à la station d'une grande surface (Leclerc, Intermarché, Carrefour…), souvent moins chère."}</div>`:"";
+  if(!T.home){el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p>Pour cette liste : ${esc(S.map(m=>m.n).join(", "))}.</p><p class="note">Ajoutez l'adresse du domicile (Économies › Domicile, distances et carburant) et je calcule le trajet le plus court et le moins cher, essence comprise.</p>${fuelLine}</div>`;planSet(null);return}
+  if(!el.querySelector(".ropt"))el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p class="note">Je compare les trajets…</p></div>`;
+  const home=await geocode(T.home);if(my!==srRun)return;if(!home){el.innerHTML="";planSet(null);return}
+  const town=e=>String(e.city||"").replace(/\s*\(.*\)\s*$/,"").trim();
+  for(const m of S){m.g=await geocode(geoQ(m.e))||await geocode(town(m.e));m.r=m.g?await routeKm([home,m.g,home]):null;m.f=m.r?fuelCost(m.r.km).c:0;m.tot=m.b+m.f}
+  const one=S.map(m=>({k:m.k,n:`Tout chez ${m.n}${town(m.e)?` (${town(m.e)})`:""}`,o:[m],r:m.r,b:m.b,f:m.f,tot:m.tot,seen:m.seen,est:m.est}));
+  // Le moins cher gagne, mais seulement entre magasins dont on connaît assez de prix (à 10 % de la liste près) : un magasin aux prix surtout devinés ne peut pas être annoncé moins cher
+  const near=one.filter(o=>o.seen>=one[0].seen-L.length*.1).sort((a,b)=>a.tot-b.tot),sure=new Set(near),opts=[...near,...one.filter(o=>!near.includes(o))];
+  // Plusieurs magasins : chaque produit là où il a été vu le moins cher
+  const P=S.filter(m=>m.g),use=new Set();let mb=0,mest=0;
+  for(const it of items){const c=P.filter(m=>it.pr[m.k]).sort((a,b)=>it.pr[a.k]-it.pr[b.k])[0];if(c){use.add(c);mb+=it.pr[c.k]*it.q}else if(it.min){mest++;mb+=it.min*it.q}}
+  if(use.size>1){let best=null;const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
+    for(const o of perm([...use])){let d=hav(home,o[0].g)+hav(o[o.length-1].g,home);for(let i=1;i<o.length;i++)d+=hav(o[i-1].g,o[i].g);if(!best||d<best.d)best={o,d}}
+    const r=await routeKm([home,...best.o.map(m=>m.g),home]),f=fuelCost(r.km).c,x={k:"*",n:`Chaque produit au meilleur prix (${best.o.length} magasins)`,o:best.o,r,b:mb,f,tot:mb+f,seen:L.length-none-mest,est:mest};
+    sure.add(x);
+    // plusieurs arrêts seulement si le gain, essence comprise, atteint 1 €
+    opts.splice(opts[0].r&&opts[0].tot-x.tot>=100?0:1,0,x)}
   if(my!==srRun)return;
-  for(const o of opts)o.tot=o.b+fuelCost(o.r.km).c;opts.sort((a,b)=>a.tot-b.tot);
-  el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3>${fuelLine}${opts.map((o,i)=>`<div class="ropt${i?"":" best"}"><b class="t">${i?"":"✓ "}${esc(o.n)}</b>
-    <div class="rsteps"><span>🏠</span>${o.o.map(s=>`<i>→</i><span>${storeLogo(s,1)}${esc(s)}${STATION.test(s)?" ⛽":""}</span>`).join("")}<i>→</i><span>🏠</span></div>
-    <small>${kmTxt(o.r.km)}${o.r.min?`, ${o.r.min} min`:""} · essence ${eur(fuelCost(o.r.km).c)} · courses ≈ ${eur(o.b)} · <b>total ≈ ${eur(o.tot)}</b></small>
-    ${i?"":`<br><a href="${mapsLink([T.home,...o.o.map(s=>s+" "+place[s].addr),T.home])}" target="_blank" rel="noopener">Lancer l'itinéraire</a>`}</div>`).join("")}
-    <p class="note">${opts.length>1?`Le premier choix vous fait économiser ${eur(opts[opts.length-1].tot-opts[0].tot)} par rapport au plus cher, essence comprise. `:""}Les prix viennent de vos derniers tickets.</p></div>`;
+  const ci=opts.findIndex(o=>o.k===pick),mine=ci>=0;if(ci>0)opts.unshift(opts.splice(ci,1)[0]);
+  const s=n=>n>1?"s":"",b=opts[0],nb=L.length;
+  const cmp=opts.slice(1).filter(o=>sure.has(o)&&o.r&&o.tot>b.tot).sort((x,y)=>x.tot-y.tot)[0],small=opts.find(o=>o.k==="*"&&o!==b&&o.r&&o.tot<b.tot);
+  const whyT=mine?"Vous avez choisi ce trajet pour aujourd'hui.":[b.k==="*"?"C'est le moins cher, essence comprise.":`Vous y avez déjà acheté ${b.seen} produit${s(b.seen)} de cette liste sur ${nb}.`,b.r&&cmp?`Vous gagnez ${eur(cmp.tot-b.tot)} par rapport à « ${esc(cmp.n)} ».`:"",small?`Faire plusieurs magasins ne ferait gagner que ${eur(b.tot-small.tot)}.`:""].filter(Boolean).join(" ");
+  planSet({sig:planSig(L),b:b.b,w:b.k==="*"?`en ${b.o.length} magasins`:`chez ${b.o[0].n}`});
+  el.innerHTML=`<div class="rcard"><h3>Mon itinéraire ${mine?"choisi":"conseillé"}</h3>${fuelLine}<p>${whyT}</p>${opts.map((o,i)=>`<div class="ropt${i?"":" best"}"><b class="t">${i?"":"✓ "}${esc(o.n)}</b>
+    <div class="rsteps"><span>🏠</span>${o.o.map(m=>`<i>→</i><span>${storeLogo(m.n,1)}${esc(m.n)}${STATION.test(m.n)?" ⛽":""}</span>`).join("")}<i>→</i><span>🏠</span></div>
+    <small>${i&&!sure.has(o)?`Trop peu de prix connus ici pour comparer le total${o.r?` · ${kmTxt(o.r.km)}, essence ${eur(o.f)}`:""}`:`Courses ≈ ${eur(o.b)}${o.r?` · essence ${eur(o.f)} (${kmTxt(o.r.km)}${o.r.min?`, ${o.r.min} min`:""}) · <b>total ≈ ${eur(o.tot)}</b>`:" · trajet non calculé (adresse introuvable)"}`}<br>${o.seen} prix vu${s(o.seen)} sur vos tickets${o.k==="*"?"":" dans ce magasin"}${o.est&&(!i||sure.has(o))?`, ${o.est} estimé${s(o.est)} d'après un autre magasin`:""}</small>
+    ${i?`<br><button type="button" data-gost="${esc(o.k)}">Je préfère ce trajet</button>`:`<br><a href="${mapsLink([T.home,...o.o.map(m=>m.n+" "+(m.e.addr||m.e.city)),T.home])}" target="_blank" rel="noopener">Lancer l'itinéraire</a>`}</div>`).join("")}
+    <p class="note">Même liste et mêmes quantités pour chaque trajet.${none?` ${none} produit${s(none)} sans prix connu ${none>1?"ne sont pas comptés":"n'est pas compté"}.`:""}</p>${mine?`<button type="button" data-gost="">Revenir au trajet conseillé</button>`:""}</div>`;
 }
+document.addEventListener("click",ev=>{const g=ev.target.closest("[data-gost]");if(!g)return;try{localStorage.setItem("frais-magasin-jour",JSON.stringify({d:today(),k:g.dataset.gost}))}catch(e){}shopRoute()});
 let routeT=null;function routesLater(){clearTimeout(routeT);routeT=setTimeout(()=>{dayReport();shopRoute()},400)}
 
 /* ---------- météo du lieu d'habitation (Open-Meteo, gratuit, sans clé) ---------- */
@@ -3555,7 +3581,7 @@ function nowPaint(el){
   const cmp=(t,p,now)=>{const c=prevCmp(t,p);return !c?"":c.same?"Autant que tout le mois d'avant.":`${now?"Pour le moment, ":""}${c.amt} de ${c.up?"plus":"moins"} que le mois d'avant (${eur(p)} en tout).`};
   let t="",x="",b="",go="";const bye=hello();
   if(m==="bilan"){const first=n.getDate()===1,a=first?pm:n,p=new Date(a.getFullYear(),a.getMonth()-1,1),T=first?ptot:tot;t=first?`${cap(mn(a))} est bouclé`:`${cap(mn(a))} se termine`;x=`${eur(T)} dépensés. ${cmp(T,sum(mkey(p)),false)}`;b="Lire le bilan";go=first?"bilanp":"bilan"}
-  else if(m==="courses"){const L=shopItems().filter(o=>!o.ck),est=L.filter(o=>o.h&&o.h.stores[0]).reduce((s,o)=>s+o.h.stores[0][1]*(o.q||1),0);t="C'est jour de courses";x=`${L.length} produit${L.length>1?"s":""} sur la liste${est?`, environ ${eur(est)}`:""}.${shopDay().known?` Vous y allez souvent le ${n.toLocaleDateString("fr-FR",{weekday:"long"})}.`:""}`;b="Ouvrir la liste";go="liste"}
+  else if(m==="courses"){const L=shopItems().filter(o=>!o.ck),est=shopEst(L).v;t="C'est jour de courses";x=`${L.length} produit${L.length>1?"s":""} sur la liste${est?`, environ ${eur(est)}`:""}.${shopDay().known?` Vous y allez souvent le ${n.toLocaleDateString("fr-FR",{weekday:"long"})}.`:""}`;b="Ouvrir la liste";go="liste"}
   else if(m==="matin"){t=bye;x=mb?(mb>=tot?`Il reste ${eur(Math.floor((mb-tot)/left))} par jour jusqu'à la fin du mois. `:`Le budget du mois est dépassé de ${eur(tot-mb)}. `):"";x+=cmp(tot,ptot,true)||(mb?"":`${eur(tot)} dépensés ce mois-ci.`);b="Noter une dépense";go="main"}
   else if(m==="midi"){t=tdy?"C'est noté pour aujourd'hui":"Un ticket à ranger ?";x=tdy?`${eur(tdy)} dépensés aujourd'hui. Un autre ticket ?`:"Prenez-le en photo, il se range tout seul.";b="Scanner un ticket";go="scan"}
   else if(m==="soir"){const L=cookLocal("plat",cookStock()).filter(d=>d.hv&&d.hv.length).sort((a,b)=>(a.ms||[]).length-(b.ms||[]).length||b.hv.length-a.hv.length);nowDish=L[0]||null;
