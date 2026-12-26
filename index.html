@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e3e0ef" id="thc">
 <script>/* Sauvegarde de secours : l'iPhone peut effacer le stockage de l'appli ; on garde une copie dans IndexedDB et on la remet si besoin */
-(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque","frais-papier","frais-repas-ok","frais-fab","frais-fabt","frais-encre","frais-mot","frais-dyn","frais-land","frais-land-auto","frais-fab-l"];
+(function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque","frais-papier","frais-repas-ok","frais-fab","frais-fabt","frais-encre","frais-mot","frais-dyn","frais-land","frais-land-auto","frais-fab-l","frais-magvue"];
 function db(cb){try{var r=indexedDB.open("nf-secours",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){}}catch(e){}}
 window.nfBackup=function(){db(function(d){try{var t=d.transaction("kv","readwrite"),s=t.objectStore("kv");K.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)s.put(v,k)})}catch(e){}})};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -302,7 +302,14 @@ section[data-sub][hidden]{display:none!important}
 .sug{display:grid;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.sug[hidden]{display:none}
 .sug button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.sug button:first-child{border-top:0}
 :has(>label>.sug){align-items:start!important}body:has(.sug) #fab{visibility:hidden}
-.goB{margin:12px 0}.goB>b{display:block;margin-bottom:8px;font-size:16px}.goB .chips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-align:left}.goB .chips span{line-height:1.15}.goB .chips small{display:block;font-size:12px;opacity:.8}.goN{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.goN>input{flex:1 1 130px;min-width:0}.goN .sug{flex:1 1 100%;order:9}
+.goPo{position:relative;background:#fbe58a;color:#2b2b2b;padding:14px 14px 16px;margin:16px 4px 20px;transform:rotate(-1deg);box-shadow:0 7px 14px #0003}.goPo>small{display:block;font:700 23px/1 var(--hand,cursive);margin-bottom:8px}.goPo>div{display:flex;align-items:center;gap:12px}.goPo p{flex:1;min-width:0;margin:0}.goPo p b{display:block;font:700 29px/1 var(--hand,cursive);overflow-wrap:anywhere}.goPo p span{display:block;font-size:14px;margin-top:3px}.goLg{display:flex;flex:none}.goLg .logo{width:46px;height:46px;margin:0;border-radius:11px}.goLg .logo+.logo{margin-left:-6px;box-shadow:0 0 0 2px #fbe58a}
+#shopGo .goPo button{flex:none;background:#1c1a17!important;color:#fff!important;border:0!important;border-radius:22px!important;min-height:44px;padding:0 15px;font-weight:600;font-size:15px}
+#goDlg{width:min(560px,100vw);max-width:100vw;margin:auto auto 0;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom))}#goDlg .goH{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}#goDlg h3{margin:0;font-size:22px}
+#goDlg .goR{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:62px;padding:8px 10px;margin:0 0 4px;border:2px solid transparent!important;border-radius:14px!important;background:none!important;color:var(--ink)!important;font-weight:400}#goDlg .goR.on{border-color:var(--reco)!important;background:color-mix(in srgb,var(--reco) 12%,transparent)!important}.goR .goT{flex:1;min-width:0}.goR b{display:block;font-size:16.5px}.goR small{display:block;font-size:13.5px;color:var(--mute)}.goR .goV{text-align:right}.goR .goV small.m{color:light-dark(#2f6b3a,#7cc48a);font-weight:700}.goR .goLg .logo+.logo{box-shadow:none}.goR u{flex:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:50%;text-decoration:none;text-align:center;line-height:22px;font-weight:700}.goR.on u{background:var(--reco);border-color:var(--reco);color:#fff}
+#goDlg .goL{display:block;width:100%;min-height:46px;border:0!important;background:none!important;color:var(--brick,var(--acc))!important;font-weight:600}.goN{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.goN>input{flex:1 1 130px;min-width:0}.goN .sug{flex:1 1 100%;order:9}
+.goV h3,.goQ{margin:14px 0 4px;font-size:19px}.goTr{position:relative;display:flex;gap:10px;margin:0 -16px;padding:8px calc(50% - 82px) 30px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.goTr::-webkit-scrollbar{display:none}
+#shopGo .goC{position:relative;flex:0 0 196px;scroll-snap-align:center;display:block;text-align:center;padding:0 10px 18px;border:0!important;border-radius:6px 6px 12px 12px!important;background:light-dark(#fffdf7,#2a2620)!important;color:var(--ink)!important;box-shadow:0 6px 14px #0003;transform:scale(.88);opacity:.78;transition:transform .2s,opacity .2s;font-weight:400}#shopGo .goC.on{transform:none;opacity:1;outline:3px solid var(--reco)}
+.goC>i{display:block;height:42px;margin:0 -10px 12px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,var(--b) 0 14px,#fff 14px 28px);-webkit-mask:radial-gradient(circle 7px at 7px 34px,#000 96%,#0000) repeat-x 0 0/14px 100%,linear-gradient(#000 0 0) 0 0/100% 34px no-repeat;mask:radial-gradient(circle 7px at 7px 34px,#000 96%,#0000) repeat-x 0 0/14px 100%,linear-gradient(#000 0 0) 0 0/100% 34px no-repeat}.goC .goLg{justify-content:center}.goC .goLg .logo{width:58px;height:58px}.goC .goLg .logo+.logo{box-shadow:none}.goC b{display:block;font:900 20px/1.15 var(--serif,serif);margin-top:9px}.goC small{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}.goC strong{display:block;font-size:21px;margin-top:8px}.goC em{position:absolute;right:-6px;bottom:-15px;transform:rotate(-5deg);border:2.5px solid var(--brick,#b4472a);color:var(--brick,#b4472a);background:light-dark(#fffdf7,#2a2620);font:700 13px Inter,sans-serif;padding:3px 8px;border-radius:5px}.goC.plus{display:grid!important;place-content:center;font-weight:600!important}
 .shopGrp{display:flex!important;flex-direction:row;grid-template-columns:none;gap:10px;align-items:center;margin:6px 0 10px;font-size:15px;color:var(--ink)}.shopGrp input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--acc)}
 .sl{display:grid;gap:8px}.sl h4{margin:10px 0 0;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .si{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -963,7 +970,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
     <h2>Ma liste de courses</h2>
     <div class="assist" id="shopAssist"></div>
     <div class="shopAdd"><input id="shopIn" data-sug="shop" enterkeyhint="done" placeholder="Il me manque… (ex. lait, couches)" aria-label="Ajouter un produit à la liste" autocomplete="off"><button class="p" id="shopAddBtn">Ajouter</button></div>
-    <div id="shopGo"></div>
+    <div id="shopGo"></div><dialog class="sheet" id="goDlg" aria-label="Choisir le magasin"></dialog>
     <label class="note shopGrp"><input type="checkbox" id="shopByStore"> Ranger par magasin le moins cher</label>
     <div id="shopWho" role="status" hidden></div><div id="shopList"></div><div id="shopCart" hidden><span id="shopCartL"></span><b id="shopCartV"></b></div>
     <div class="tools shopTools"><button class="p" id="shopShare">📤 Envoyer la liste (SMS, WhatsApp…)</button><button id="shopCopy">Copier</button><button id="shopClear">Retirer les produits cochés</button></div>
@@ -1073,6 +1080,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div class="stRow"><b>Téléphone couché : menu</b><div class="seg" id="landSeg"><button type="button" data-v="l">À gauche</button><button type="button" data-v="r">À droite</button></div></div>
       <label class="stTog" id="landAutoL"><span><b>Plein écran automatique</b><small>Dès que je couche le téléphone</small></span><input type="checkbox" id="landAuto"><i></i></label>
       <div class="stRow"><b>Sur l'accueil</b><div class="chipSet" id="homeSet"><button type="button" data-v="qa">Boutons Scanner / Importer</button><button type="button" data-v="hRem">Rappels du frigo</button><button type="button" data-v="hMeal">Idée repas du soir</button><button type="button" data-v="hLastW">Derniers tickets</button><button type="button" data-v="advice">Conseils</button></div></div>
+      <div class="stRow"><b>Choix du magasin (Courses)</b><div class="seg" id="goSeg"><button type="button" data-v="postit">Post-it</button><button type="button" data-v="vitrines">Vitrines</button></div></div>
       <div class="stRow"><b>Page à l'ouverture</b><div class="seg" id="stSeg"><button type="button" data-v="accueil">Accueil</button><button type="button" data-v="frigo">Courses</button><button type="button" data-v="depenses">Dépenses</button></div></div>
       <label class="stTog"><span><b>Sons et vibrations</b><small>Liste de courses, ajouts</small></span><input type="checkbox" id="sons"><i></i></label>
       <div class="stRow"><b>Écran d'ouverture</b><div class="seg" id="anSeg" style="display:grid;grid-template-columns:repeat(3,1fr)"><button type="button" data-v="postit">Post-it</button><button type="button" data-v="rotative">Rotative</button><button type="button" data-v="porte">Porte</button><button type="button" data-v="tampon">Tampon</button><button type="button" data-v="simple">Simple</button><button type="button" data-v="0">Aucun</button></div></div>
@@ -1128,7 +1136,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 77</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 78</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -3201,48 +3209,85 @@ function goPlaces(){
   for(const x of cfg.goPl||[]){const k=goKey(x.n,x.c);if(!L.some(m=>m.k===k))L.push({k,n:x.n,c:x.c,own:1,e:(M[k]||{}).e||{place:x.n,city:x.c,date:""}})}
   return L;
 }
-let goAll=false,goNew=false;
-function goPaint(){
-  const el=$("shopGo");if(!el||el.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
-  const L=goPlaces(),sel=goSel(),cut=goAll?L:L.filter((m,i)=>i<5||m.own||m.k===sel);
-  el.innerHTML=`<div class="goB"><b>Où faites-vous vos courses ?</b><div class="chips"><button type="button" data-gost="" class="${sel?"":"on"}" aria-pressed="${!sel}">✦ <span>Le moins cher</span></button>${cut.map(m=>`<button type="button" data-gost="${esc(m.k)}" class="${m.k===sel?"on":""}" aria-pressed="${m.k===sel}">${storeLogo(m.n,1)}<span>${esc(m.n)}<small>${esc(m.c)}</small></span></button>`).join("")}${cut.length<L.length?`<button type="button" data-gomore="1">Voir tout (${L.length})</button>`:""}<button type="button" data-gonew="1" aria-expanded="${goNew}">＋ Autre lieu</button></div>
-    ${goNew?`<div class="goN"><input id="goN" data-sug="place" placeholder="Enseigne (ex. Carrefour)" aria-label="Enseigne" autocomplete="off"><input id="goC" data-sug="city" placeholder="Ville ou centre commercial" aria-label="Ville ou centre commercial" autocomplete="off"><button type="button" class="p" id="goOk">J'y vais</button></div>`:""}</div>`;
+let goNew=false,goInfo=null,goWay={}; // goInfo : conseil du moment ; goWay : trajet domicile > magasin
+const goView=()=>localStorage.getItem("frais-magvue")==="vitrines"?"vitrines":"postit";
+const GOCOL=[[/lidl/,"#e8b800"],[/leclerc/,"#0a6cb4"],[/super ?u\b|hyper ?u\b|u express|auchan|intermarch|casino|monoprix/,"#d0312d"],[/carrefour|aldi|action/,"#1e5fa8"],[/picard/,"#2a7bb8"],[/naturalia|biocoop|grand frais/,"#3c7d3f"]];
+const goCol=n=>(GOCOL.find(([re])=>re.test(String(n).toLowerCase()))||["","#b4472a"])[1];
+const goLogos=N=>`<span class="goLg">${N.slice(0,3).map(n=>storeLogo(n)).join("")}</span>`;
+const goSub=o=>[o.c,o.min?o.min+" min":""].filter(Boolean).join(" · ");
+// Une ligne par lieu, montant de la liste compris ; « sure » = assez de prix connus pour comparer
+function goRows(){
+  const L=shopItems().filter(o=>!o.ck),{items}=storePlans(L),sel=goSel(),I=goInfo,all=goPlaces().map(m=>({...m,...planOf(items,m.k.split("|")[0]),names:[m.n],min:goWay[m.k]&&goWay[m.k].r?goWay[m.k].r.min:0}));
+  const max=Math.max(0,...all.map(m=>m.seen));for(const m of all)m.sure=m.seen>0&&m.seen>=max-L.length*.1;
+  if(I&&I.multi)all.unshift({...I.multi,k:"*",sure:true});
+  const rec=I?I.rec:"",cur=sel&&all.some(m=>m.k===sel)?sel:rec;for(const m of all){m.best=!!rec&&m.k===rec;m.on=!!cur&&m.k===cur}
+  const vis=all.filter((m,i)=>i<8||m.own||m.on||m.best);
+  return vis.sort((a,b)=>b.best-a.best||b.sure-a.sure||(a.sure?a.b-b.b:0));
 }
+const goAmt=m=>m.b&&(m.sure||m.on)?eur(m.b):"";
+function goPaint(){
+  const el=$("shopGo");if(!el)return;if($("goDlg").open)goSheet();if(goTouch)return;
+  const R=goRows(),c=R.find(m=>m.on);let h;
+  if(goView()==="vitrines")h=`<h3 class="goQ">On va où aujourd'hui ?</h3><div class="goTr" id="goTr">${R.map(m=>`<button type="button" class="goC${m.on?" on":""}" data-gost="${esc(m.k)}" aria-pressed="${m.on}" style="--b:${goCol(m.names[0])}"><i></i>${goLogos(m.names)}<b>${esc(m.n)}</b><small>${esc(goSub(m))||"&nbsp;"}</small>${goAmt(m)?`<strong>${goAmt(m)}</strong>`:"<small>prix peu connus</small>"}${m.best?"<em>Le moins cher</em>":""}</button>`).join("")}<button type="button" class="goC plus" data-gonew="1" style="--b:#b4472a">＋<br>Ajouter<br>un lieu</button></div>`;
+  else h=c?`<div class="goPo"><small>${c.k==="*"?`On va dans ${c.names.length} magasins`:"On va chez"}${c.best?" (le moins cher)":""}</small><div>${goLogos(c.names)}<p><b>${esc(c.n)}</b><span>${esc(goSub(c))}</span></p><button type="button" data-goopen="1">Changer</button></div></div>`
+    :`<div class="goPo"><small>On va où aujourd'hui ?</small><div><p><span>${goInfo===null&&(cfg.trip||{}).home&&R.length?"Je cherche le moins cher…":"Choisissez votre magasin."}</span></p><button type="button" data-goopen="1">Choisir</button></div></div>`;
+  if(el._h!==h){el._h=h;el.innerHTML=h}goCenter();
+}
+function goSheet(){
+  const D=$("goDlg"),a=document.activeElement;if(a&&a.tagName==="INPUT"&&D.contains(a))return;
+  const v=["goN","goC"].map(i=>$(i)?$(i).value:"");
+  D.innerHTML=`<div class="goH"><h3>On va où aujourd'hui ?</h3><button type="button" data-goclose="1" aria-label="Fermer">✕</button></div>${goRows().map(m=>`<button type="button" class="goR${m.on?" on":""}" data-gost="${esc(m.k)}" aria-pressed="${m.on}">${goLogos(m.names)}<span class="goT"><b>${esc(m.n)}</b><small>${esc(goSub(m))}</small></span><span class="goV">${goAmt(m)?`<b>${goAmt(m)}</b>`:"<small>prix peu connus</small>"}${m.best?'<small class="m">le moins cher</small>':!m.sure&&goAmt(m)?"<small>surtout estimé</small>":""}</span><u>${m.on?"✓":""}</u></button>`).join("")}
+    ${goSel()?'<button type="button" class="goL" data-gost="">✦ Toujours prendre le moins cher</button>':""}${goNew?`<div class="goN"><input id="goN" data-sug="place" placeholder="Enseigne (ex. Carrefour)" aria-label="Enseigne" autocomplete="off" value="${esc(v[0])}"><input id="goC" data-sug="city" placeholder="Ville ou centre commercial" aria-label="Ville ou centre commercial" autocomplete="off" value="${esc(v[1])}"><button type="button" class="p" id="goOk">J'y vais</button></div>`:'<button type="button" class="goL" data-gonew="1">＋ Ajouter un magasin ou un centre commercial</button>'}`;
+}
+// Vitrines : la carte au milieu est choisie, seulement après un geste (jamais au simple affichage)
+let goTouch=false,goDown=false,goTm=null;
+function goCenter(){const t=$("goTr"),c=t&&t.querySelector(".goC.on");if(!t||goTouch||!t.clientWidth)return;const x=c?c.offsetLeft-(t.clientWidth-c.offsetWidth)/2:0;if(Math.abs(t.scrollLeft-x)>2)t.scrollTo({left:x,behavior:"instant"})}
+const goMid=t=>{const x=t.scrollLeft+t.clientWidth/2;return [...t.children].sort((a,b)=>Math.abs(a.offsetLeft+a.offsetWidth/2-x)-Math.abs(b.offsetLeft+b.offsetWidth/2-x))[0]};
+function goArm(){clearTimeout(goTm);goTm=setTimeout(()=>{if(goDown)return;goTouch=false;const t=$("goTr");if(!t)return;const k=goMid(t).dataset.gost,on=goRows().find(m=>m.on);if(k&&(!on||on.k!==k)){snd("check");goSet(k)}else{$("shopGo")._h="";goPaint()}},260)}
+{const el=$("shopGo"),inTr=e=>e.target.closest&&e.target.closest("#goTr");
+  el.addEventListener("touchstart",e=>{if(inTr(e)){goDown=goTouch=true;clearTimeout(goTm)}},{passive:true});
+  for(const t of ["touchend","touchcancel"])el.addEventListener(t,()=>{if(goDown){goDown=false;goArm()}},{passive:true});
+  el.addEventListener("wheel",e=>{if(inTr(e)&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){goTouch=true;goArm()}},{passive:true});
+  el.addEventListener("scroll",e=>{if(!goTouch||e.target.id!=="goTr")return;const m=goMid(e.target);for(const c of e.target.children)c.classList.toggle("on",c===m);if(!goDown)goArm()},{capture:true,passive:true});
+  if(window.ResizeObserver)new ResizeObserver(goCenter).observe(el);
+  $("goDlg").addEventListener("click",e=>{if(e.target===$("goDlg"))$("goDlg").close()});$("goDlg").addEventListener("close",()=>{goNew=false;sugHide()})}
+function goOpen(add){goNew=!!add;const D=$("goDlg");D.innerHTML="";goSheet();if(!D.open)D.showModal();if(add)$("goN").focus()}
 async function goSet(k){cfg={...cfg,go:{d:today(),k}};renderShop();renderShopBand();shopRoute();try{await saveCfg()}catch(err){alertNote(errTxt(err))}}
 // Compare les magasins sur la même liste, avec les quantités : prix vus sur place, sinon prix vu ailleurs (signalé comme estimé)
-function storePlans(L,pl){
-  const M={},items=L.map(o=>{const pr={};for(const [s,u] of (o.h&&o.h.stores)||[]){const k=s==="?"?"":placeKey(s);if(!k)continue;if(!(k in pr)||u<pr[k])pr[k]=u}
-    return {o,q:o.q||1,pr,min:o.h&&o.h.stores[0]?o.h.stores[0][1]:0}});
-  for(const it of items)for(const k of Object.keys(it.pr))M[k]=M[k]||{k,n:"",seen:0,est:0,b:0};
-  if(pl){const k=pl.k.split("|")[0];M[k]=M[k]||{k,n:"",seen:0,est:0,b:0}}
-  for(const m of Object.values(M))for(const it of items){if(it.pr[m.k]){m.seen++;m.b+=it.pr[m.k]*it.q}else if(it.min){m.est++;m.b+=it.min*it.q}}
+function planOf(items,br){const m={br,seen:0,est:0,b:0};for(const it of items){if(it.pr[br]){m.seen++;m.b+=it.pr[br]*it.q}else if(it.min){m.est++;m.b+=it.min*it.q}}return m}
+function storePlans(L){
+  const items=L.map(o=>{const pr={};for(const [s,u] of (o.h&&o.h.stores)||[]){const k=s==="?"?"":placeKey(s);if(!k)continue;if(!(k in pr)||u<pr[k])pr[k]=u}
+    return {o,q:o.q||1,pr,min:o.h&&o.h.stores[0]?o.h.stores[0][1]:0}}),M={};
+  for(const it of items)for(const k of Object.keys(it.pr))M[k]=M[k]||planOf(items,k);
   for(const e of exps){const m=e.place&&M[placeKey(e.place)];if(!m||!e.lines||!e.lines.length||!e.city||isWebC(e.city)||e.cat==="transport")continue;if(!m.e||(e.date||"")>=(m.e.date||"")){m.e=e;m.n=e.place}}
-  if(pl){const m=M[pl.k.split("|")[0]];m.e=pl.e;m.n=pl.n}
-  const S=Object.values(M).filter(m=>m.e).sort((x,y)=>y.seen-x.seen||x.b-y.b);
-  return {S,items,none:items.filter(it=>!it.min).length};
+  return {S:Object.values(M).filter(m=>m.e).sort((x,y)=>y.seen-x.seen||x.b-y.b),items,none:items.filter(it=>!it.min).length};
 }
 // Montant de la liste : celui du trajet conseillé (ou choisi) dès qu'il est calculé, pour afficher partout le même total
 let shopPlan=null;
 const planSig=L=>goSel()+"#"+L.map(o=>o.k+"×"+(o.q||1)+":"+((o.h&&o.h.stores)||[]).join()).sort().join("|");
 function shopEst(L){return shopPlan&&shopPlan.sig===planSig(L)?{v:shopPlan.b,w:shopPlan.w}:{v:L.reduce((t,o)=>t+((priceIn(o.h)||[0,0])[1])*(o.q||1),0),w:""}}
-function planSet(p){shopPlan=p;renderShopBand();if(shopHold<=Date.now())renderShop()}
+function planSet(p,info){shopPlan=p;goInfo=info||null;renderShopBand();if(shopHold<=Date.now())renderShop()}
 async function shopRoute(){
   const el=$("shopRoute");if(!el)return;const my=++srRun;const T=cfg.trip||{};
-  const L=shopItems().filter(o=>!o.ck);const pick=goSel(),pl=pick&&pick!=="*"?goPlaces().find(m=>m.k===pick):null,{S:all,items,none}=storePlans(L,pl);if(!all.length||none===L.length){el.innerHTML="";planSet(null);return}
-  const S=all.slice(0,4),pk=pl&&all.find(m=>m.e===pl.e);if(pk&&!S.includes(pk))S[3]=pk;
-  const fd=fuelDue(),fst=(pk&&STATION.test(pk.n)?pk:S.find(m=>STATION.test(m.n)));
+  const L=shopItems().filter(o=>!o.ck);const pick=goSel(),places=goPlaces(),pl=pick&&pick!=="*"?places.find(m=>m.k===pick):null,{S:all,items,none}=storePlans(L);if(!all.length||none===L.length){el.innerHTML="";planSet(null);return}
+  const S=all.slice(0,4);
+  const fd=fuelDue(),fst=(pl&&STATION.test(pl.n)?pl:S.find(m=>STATION.test(m.n)));
   const fuelLine=fd&&fd.due?`<div class="fuelTip">⛽ Dernier plein il y a ${fd.since} jours (environ tous les ${fd.iv} jours). ${fst?`Faites le plein chez ${esc(fst.n)} pendant vos courses : la station est sur place.`:"Prévoyez un passage à la station d'une grande surface (Leclerc, Intermarché, Carrefour…), souvent moins chère."}</div>`:"";
   if(!T.home){el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p>Pour cette liste : ${esc(S.map(m=>m.n).join(", "))}.</p><p class="note">Ajoutez l'adresse du domicile (Économies › Domicile, distances et carburant) et je calcule le trajet le plus court et le moins cher, essence comprise.</p>${fuelLine}</div>`;planSet(null);return}
   if(!el.querySelector(".ropt"))el.innerHTML=`<div class="rcard"><h3>Mon itinéraire conseillé</h3><p class="note">Je compare les trajets…</p></div>`;
   const home=await geocode(T.home);if(my!==srRun)return;if(!home){el.innerHTML="";planSet(null);return}
   const town=e=>goTown(e.city);
-  for(const m of S){m.g=await geocode(geoQ(m.e))||await geocode(town(m.e));m.r=m.g?await routeKm([home,m.g,home]):null;m.f=m.r?fuelCost(m.r.km).c:0;m.tot=m.b+m.f}
-  const one=S.map(m=>({k:m===pk?pl.k:goKey(m.n,m.e.city),n:`Tout chez ${m.n}${town(m.e)?` (${town(m.e)})`:""}`,o:[m],r:m.r,b:m.b,f:m.f,tot:m.tot,seen:m.seen,est:m.est}));
+  const way=async(k,e)=>{if(goWay[k]&&goWay[k].h===T.home)return goWay[k];const g=await geocode(geoQ(e))||await geocode(town(e));if(!g)return null;return goWay[k]={h:T.home,g,r:await routeKm([home,g,home])}};
+  for(const [i,m] of places.entries())if(i<8||m.own||m===pl){await way(m.k,m.e);if(my!==srRun)return}
+  // Même enseigne à plusieurs endroits : le conseil prend le plus proche du domicile
+  const fill=async m=>{m.id=goKey(m.n,m.e.city);const w=await way(m.id,m.e);m.g=w&&w.g;m.r=w&&w.r;m.f=m.r?fuelCost(m.r.km).c:0;m.tot=m.b+m.f};
+  for(const m of S){const c=places.filter(x=>x.k.split("|")[0]===m.br&&goWay[x.k]).sort((a,b)=>goWay[a.k].r.km-goWay[b.k].r.km)[0];if(c){m.e=c.e;m.n=c.n}await fill(m)}
+  const opt=m=>({k:m.id,n:`Tout chez ${m.n}${town(m.e)?` (${town(m.e)})`:""}`,o:[m],r:m.r,b:m.b,f:m.f,tot:m.tot,seen:m.seen,est:m.est}),one=S.map(opt);
   // Le moins cher gagne, mais seulement entre magasins dont on connaît assez de prix (à 10 % de la liste près) : un magasin aux prix surtout devinés ne peut pas être annoncé moins cher
   const near=one.filter(o=>o.seen>=one[0].seen-L.length*.1).sort((a,b)=>a.tot-b.tot),sure=new Set(near),opts=[...near,...one.filter(o=>!near.includes(o))];
   // Plusieurs magasins : chaque produit là où il a été vu le moins cher
   const P=S.filter(m=>m.g),use=new Set();let mb=0,mest=0;
-  for(const it of items){const c=P.filter(m=>it.pr[m.k]).sort((a,b)=>it.pr[a.k]-it.pr[b.k])[0];if(c){use.add(c);mb+=it.pr[c.k]*it.q}else if(it.min){mest++;mb+=it.min*it.q}}
+  for(const it of items){const c=P.filter(m=>it.pr[m.br]).sort((a,b)=>it.pr[a.br]-it.pr[b.br])[0];if(c){use.add(c);mb+=it.pr[c.br]*it.q}else if(it.min){mest++;mb+=it.min*it.q}}
   if(use.size>1){let best=null;const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
     for(const o of perm([...use])){let d=hav(home,o[0].g)+hav(o[o.length-1].g,home);for(let i=1;i<o.length;i++)d+=hav(o[i-1].g,o[i].g);if(!best||d<best.d)best={o,d}}
     const r=await routeKm([home,...best.o.map(m=>m.g),home]),f=fuelCost(r.km).c,x={k:"*",n:`Chaque produit au meilleur prix (${best.o.length} magasins)`,o:best.o,r,b:mb,f,tot:mb+f,seen:L.length-none-mest,est:mest};
@@ -3250,11 +3295,13 @@ async function shopRoute(){
     // plusieurs arrêts seulement si le gain, essence comprise, atteint 1 €
     opts.splice(opts[0].r&&opts[0].tot-x.tot>=100?0:1,0,x)}
   if(my!==srRun)return;
+  const x0=opts.find(o=>o.k==="*"),info={rec:opts[0].k,multi:x0&&(pick==="*"||opts[0]===x0||x0.tot<opts[0].tot)?{n:x0.o.map(m=>m.n).join(" + "),names:x0.o.map(m=>m.n),c:`${x0.o.length} magasins`,min:x0.r.min,b:x0.b}:null};
+  if(pl&&!opts.some(o=>o.k===pl.k)){const m={...planOf(items,pl.k.split("|")[0]),n:pl.n,e:pl.e};await fill(m);if(my!==srRun)return;const o=opt(m);if(m.seen>=one[0].seen-L.length*.1)sure.add(o);opts.push(o)}
   const ci=opts.findIndex(o=>o.k===pick),mine=ci>=0;if(ci>0)opts.unshift(opts.splice(ci,1)[0]);
   const s=n=>n>1?"s":"",b=opts[0],nb=L.length;
   const cmp=opts.slice(1).filter(o=>sure.has(o)&&o.r&&o.tot>b.tot).sort((x,y)=>x.tot-y.tot)[0],small=opts.find(o=>o.k==="*"&&o!==b&&o.r&&o.tot<b.tot);
   const whyT=mine?"Vous avez choisi ce trajet pour aujourd'hui.":[b.k==="*"?"C'est le moins cher, essence comprise.":`Vous y avez déjà acheté ${b.seen} produit${s(b.seen)} de cette liste sur ${nb}.`,b.r&&cmp?`Vous gagnez ${eur(cmp.tot-b.tot)} par rapport à « ${esc(cmp.n)} ».`:"",small?`Faire plusieurs magasins ne ferait gagner que ${eur(b.tot-small.tot)}.`:""].filter(Boolean).join(" ");
-  planSet({sig:planSig(L),b:b.b,w:b.k==="*"?`en ${b.o.length} magasins`:`chez ${b.o[0].n}`});
+  planSet({sig:planSig(L),b:b.b,w:b.k==="*"?`en ${b.o.length} magasins`:`chez ${b.o[0].n}`},info);
   el.innerHTML=`<div class="rcard"><h3>Mon itinéraire ${mine?"choisi":"conseillé"}</h3>${fuelLine}<p>${whyT}</p>${opts.map((o,i)=>`<div class="ropt${i?"":" best"}"><b class="t">${i?"":"✓ "}${esc(o.n)}</b>
     <div class="rsteps"><span>🏠</span>${o.o.map(m=>`<i>→</i><span>${storeLogo(m.n,1)}${esc(m.n)}${STATION.test(m.n)?" ⛽":""}</span>`).join("")}<i>→</i><span>🏠</span></div>
     <small>${i&&!sure.has(o)?`Trop peu de prix connus ici pour comparer le total${o.r?` · ${kmTxt(o.r.km)}, essence ${eur(o.f)}`:""}`:`Courses ≈ ${eur(o.b)}${o.r?` · essence ${eur(o.f)} (${kmTxt(o.r.km)}${o.r.min?`, ${o.r.min} min`:""}) · <b>total ≈ ${eur(o.tot)}</b>`:" · trajet non calculé (adresse introuvable)"}`}<br>${o.seen} prix vu${s(o.seen)} sur vos tickets${o.k==="*"?"":" dans ce magasin"}${o.est&&(!i||sure.has(o))?`, ${o.est} estimé${s(o.est)} d'après un autre magasin`:""}</small>
@@ -3262,11 +3309,12 @@ async function shopRoute(){
     <p class="note">Même liste et mêmes quantités pour chaque trajet.${none?` ${none} produit${s(none)} sans prix connu ${none>1?"ne sont pas comptés":"n'est pas compté"}.`:""}</p>${mine?`<button type="button" data-gost="">Revenir au trajet conseillé</button>`:""}</div>`;
 }
 document.addEventListener("click",ev=>{
-  const g=ev.target.closest("[data-gost]");if(g){goNew=false;goSet(g.dataset.gost);return}
-  if(ev.target.closest("[data-gomore]")){goAll=true;goPaint();return}
-  if(ev.target.closest("[data-gonew]")){goNew=!goNew;goPaint();if(goNew)$("goN").focus();return}
+  const g=ev.target.closest("[data-gost]");if(g){clearTimeout(goTm);goTouch=goDown=false;const k=g.dataset.gost,D=$("goDlg");if(k!==goSel()||g.closest("#goTr")&&!g.classList.contains("on")){snd("check");goSet(k)}if(D.open)setTimeout(()=>D.close(),220);return}
+  if(ev.target.closest("[data-goopen]")){goOpen();return}
+  if(ev.target.closest("[data-goclose]")){$("goDlg").close();return}
+  if(ev.target.closest("[data-gonew]")){clearTimeout(goTm);goTouch=goDown=false;goOpen(true);return}
   if(ev.target.closest("#goOk")){const n=$("goN").value.trim(),c=$("goC").value.trim();if(!placeKey(n)){$("goN").focus();return}if(!c){$("goC").focus();return}
-    const k=goKey(n,c);if(!goPlaces().some(m=>m.k===k))cfg={...cfg,goPl:[...(cfg.goPl||[]),{n,c}]};goNew=false;$("goOk").focus();goSet(k)}
+    const k=goKey(n,c);if(!goPlaces().some(m=>m.k===k))cfg={...cfg,goPl:[...(cfg.goPl||[]),{n,c}]};goNew=false;$("goDlg").close();goSet(k)}
 });
 let routeT=null;function routesLater(){clearTimeout(routeT);routeT=setTimeout(()=>{dayReport();shopRoute()},400)}
 
@@ -3418,7 +3466,7 @@ function avPaint(){const n=myName(),a=localStorage.getItem("frais-avatar");$("st
   segPaint("thSeg",g("frais-theme")||"light");segOn("thSeg",v=>{setPref("frais-theme",v);D.dataset.theme=v;setThc(v)});
   segPaint("txSeg",D.dataset.txt||"m");segOn("txSeg",v=>{D.dataset.txt=v;setPref("frais-texte",v)});
   segPaint("stSeg",g("frais-start")||"accueil");segOn("stSeg",v=>{setPref("frais-start",v);toast("C'est noté : l'appli s'ouvrira sur cette page.")});
-  {const a=g("frais-anim");segPaint("anSeg",animMode());segPaint("papSeg",D.dataset.paper||"creme");segOn("papSeg",v=>{D.dataset.paper=v;setPref("frais-papier",v);try{setThc(D.dataset.theme)}catch(e){}});segPaint("fabSeg",D.dataset.fabt||"m");segOn("fabSeg",v=>{D.dataset.fabt=v;setPref("frais-fabt",v);fabPlace()});
+  {const a=g("frais-anim");segPaint("anSeg",animMode());segPaint("goSeg",goView());segOn("goSeg",v=>{setPref("frais-magvue",v);goPaint()});segPaint("papSeg",D.dataset.paper||"creme");segOn("papSeg",v=>{D.dataset.paper=v;setPref("frais-papier",v);try{setThc(D.dataset.theme)}catch(e){}});segPaint("fabSeg",D.dataset.fabt||"m");segOn("fabSeg",v=>{D.dataset.fabt=v;setPref("frais-fabt",v);fabPlace()});
    $("fabReset").onclick=()=>{try{localStorage.removeItem("frais-fab");localStorage.removeItem("frais-fab-l")}catch(e){}fabPlace();toast&&toast("Le + est revenu à sa place")};
    {const ink=()=>document.querySelectorAll("#inkSet button").forEach(b=>b.classList.toggle("on",b.dataset.v===(D.dataset.ink||"brique")));ink();$("inkSet").addEventListener("click",ev=>{const b=ev.target.closest("button[data-v]");if(!b)return;D.dataset.ink=b.dataset.v;setPref("frais-encre",b.dataset.v);ink()})}
    $("motIn").value=g("frais-mot")||"";$("motIn").placeholder=(hello()+" !");$("motIn").addEventListener("change",()=>{setPref("frais-mot",$("motIn").value.trim())});
