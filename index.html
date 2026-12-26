@@ -6,7 +6,7 @@
 <title>Notre budget</title>
 <meta name="apple-mobile-web-app-title" content="Notre budget">
 <meta name="application-name" content="Notre budget">
-<link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="voiture.png"><link rel="preload" as="image" href="voiture-hayon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e3e0ef" id="thc">
 <script>/* Sauvegarde de secours : l'iPhone peut effacer le stockage de l'appli ; on garde une copie dans IndexedDB et on la remet si besoin */
 (function(){var K=["frais-ia","frais-sync","frais-couple-v1","frais-prenom","frais-lecture","frais-theme","frais-accent","frais-texte","frais-start","frais-anim","frais-3d","frais-conseils","frais-titre","frais-avatar","frais-police","frais-nav","frais-masque","frais-papier","frais-repas-ok","frais-fab","frais-fabt","frais-encre","frais-mot","frais-dyn","frais-land","frais-land-auto","frais-fab-l"];
@@ -171,6 +171,8 @@ button.danger{background:var(--red);color:#fff;border-color:var(--red)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ssSteps{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}.ssSteps li::before{content:"○ ";color:var(--mute)}.ssSteps li.go::before{content:"… "}.ssSteps li.ok{color:var(--reco)}.ssSteps li.ok::before{content:"✓ "}
 .ssBar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.ssBar i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .6s}
+#newVer{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:62;display:flex;gap:8px;align-items:center;background:#0f0c22;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:14px;line-height:1.3;box-shadow:0 10px 24px #0f0c2255;max-width:560px;margin:0 auto}
+#newVer[hidden]{display:none}#newVer span{flex:1}#newVer button{border:0;border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-weight:700;background:#fff;color:#0f0c22}#newVer #newVerNo{background:none;color:#fff;padding:0}
 #scanBar{position:fixed;left:12px;right:12px;bottom:calc(var(--navh,0px) + 14px + env(safe-area-inset-bottom));z-index:61;display:flex;gap:10px;align-items:center;background:#0f0c22;color:#fff;border:0;border-radius:16px;padding:12px 14px;font-size:14px;text-align:left;box-shadow:0 10px 24px #0f0c2255;max-width:560px;margin:0 auto}
 @media(prefers-reduced-motion:reduce){.hero.tilt{transform:none}.ssIn{animation:none}.key{transition:none}}
 #ring{display:none}
@@ -1123,7 +1125,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 73</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 74</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1275,6 +1277,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <div class="ssBar"><i id="ssBar"></i></div><div id="ssFly" hidden></div>
   <div class="tools"><button type="button" id="ssHide">Fermer</button><button type="button" id="ssStop">Arrêter</button><button type="button" class="p" id="ssSee" hidden>Voir et valider</button></div>
 </div></div>
+<div id="newVer" role="status" hidden><span>Nouvelle version prête. Terminez votre saisie avant de mettre à jour.</span><button type="button" id="newVerGo">Mettre à jour</button><button type="button" id="newVerNo" aria-label="Plus tard">✕</button></div>
 <button type="button" id="scanBar" hidden><span class="ssSpin sm"></span><span id="scanBarT">Ticket en cours de lecture…</span></button>
 <input type="file" id="photoCam" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input type="file" id="photo" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
 <button id="fab" aria-expanded="false" aria-label="Ajouter une dépense">+</button>
@@ -3679,7 +3682,27 @@ $("xls").onchange=async()=>{const f=await grabFile($("xls"));if(!f)return;if(f.e
 {const z=$("xlsDrop");z.ondragover=e=>{e.preventDefault();z.style.borderColor="var(--acc)"};z.ondragleave=()=>z.style.borderColor="";z.ondrop=e=>{e.preventDefault();z.style.borderColor="";const f=e.dataTransfer.files[0];if(!f)return;f.arrayBuffer().then(b=>onImportSheet(new File([b],f.name,{type:f.type}))).catch(()=>{$("xlsOut").innerHTML=`<div class="empty">${grabErr({name:f.name})}</div>`})};
 $("xlsTxtGo").onclick=()=>{const t=$("xlsTxt").value;if(t.trim())onImportSheet(new File([t],"colle.txt",{type:"text/plain"}))}}
 if(!getMode()){try{$("onb").showModal()}catch(e){}}
-if("serviceWorker" in navigator&&location.protocol==="https:"){let hadCtl=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}
+/* ---------- v74 : ouverture immédiate ; la nouvelle version s'installe en arrière-plan ---------- */
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+  const SW=navigator.serviceWorker,hadCtl=!!SW.controller;let used=false,done=false,last=Date.now();
+  // Toucher l'écran d'ouverture ne compte pas : rien n'y est saisi
+  const mark=e=>{if(!(e.target.closest&&e.target.closest("#journal")))used=true};
+  for(const t of ["pointerdown","keydown","input"])addEventListener(t,mark,{capture:true,passive:true});
+  const busy=()=>used||draft||!$("scanSheet").hidden||!$("scanBar").hidden||document.querySelector("dialog[open]");
+  SW.addEventListener("controllerchange",()=>{
+    if(!hadCtl||done)return;done=true;
+    // Personne n'a encore touché l'appli : on passe à la nouvelle version. Sinon on propose, sans couper une saisie.
+    if(!busy()){location.reload();return}
+    $("newVer").hidden=false;
+  });
+  $("newVerGo").onclick=()=>location.reload();
+  $("newVerNo").onclick=()=>{$("newVer").hidden=true};
+  SW.register("sw.js",{updateViaCache:"none"}).then(r=>{
+    r.update().catch(()=>{});
+    // L'appli reste souvent ouverte plusieurs jours : on revérifie quand on y revient
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>6e5){last=Date.now();r.update().catch(()=>{})}});
+  }).catch(()=>{});
+}
 }
 </script>
 </body>

@@ -19,3 +19,6 @@ Le code foyer (dans le lien) est la clé de l'espace : ne le partager qu'avec so
 
 ## Lecture des tickets
 Chaque photo est réduite puis gardée dans IndexedDB (`nf-tickets`) jusqu'à l'enregistrement du ticket. Les photos sont lues l'une après l'autre ; en cas de panne de l'IA, un second essai passe par le modèle de secours (`GEM_BACKUP`), puis la photo reste en attente. Pour le mode « IA du foyer », le modèle de secours demande la dernière version de `supabase-ia.sql`.
+
+## Mettre une nouvelle version en ligne
+L'appli s'ouvre depuis la copie gardée sur le téléphone, sans attendre le réseau. À chaque mise en ligne, changer le numéro dans `sw.js` (`C="nos-frais-vNN"`) et dans `index.html` (« Version de l'appli ») : c'est ce qui prévient les téléphones. Si un fichier de `ocr/` ou `jsqr.js` change, changer aussi `KEEP` dans `sw.js`.
