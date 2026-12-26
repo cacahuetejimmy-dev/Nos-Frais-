@@ -1165,7 +1165,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 83</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 84</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -2249,6 +2249,8 @@ async function syRpc(fn,body,signal){
 }
 let syBusy=false,syAgain=false,syTimer=null,syLast=null,syErr="";
 function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;for(const [k,v] of Object.entries(shop))m["__shop:"+k]=v;const ia=iaCfg();if(ia.share&&Object.values(ia.keys||{}).some(Boolean))m.__ia={keys:ia.keys,models:ia.models||{},mode:ia.mode};return m}
+// Prénom à afficher pour une suppression venue d'ailleurs ; "" si on ne sait pas (l'alerte se passe alors de nom)
+function shopWhoIs(by){if(by)return by===myName()?"":by;try{return String(mvOther()||"").trim().split(/\s+/)[0]}catch(e){return ""}}
 async function syncNow(){
   if(!syOn())return;if(syBusy){syAgain=true;return}
   syBusy=true;
@@ -2256,7 +2258,7 @@ async function syncNow(){
     sy.known=sy.known||{};
     const loc=syLocalItems(),push=[];
     for(const [id,d] of Object.entries(loc)){if(id==="__cfg"&&sy.join)continue;const h=hsh(JSON.stringify(d));if(sy.known[id]!==h)push.push({id,data:d,h})}
-    for(const id of Object.keys(sy.known))if(!(id in loc)&&sy.known[id]!=="x")push.push({id,deleted:true,data:null,h:"x"});
+    for(const id of Object.keys(sy.known))if(!(id in loc)&&sy.known[id]!=="x")push.push({id,deleted:true,data:id.startsWith("__shop:")&&myName()?{by:myName()}:null,h:"x"}); // qui a supprimé, pour l'alerte de l'autre téléphone
     if(push.length){await syRpc("nf_push",{p_foyer:sy.f,p_items:push.map(({id,data,deleted})=>({id,data,deleted:!!deleted}))});for(const p of push)sy.known[p.id]=p.h;sySave()}
     const since=sy.since?new Date(new Date(sy.since).getTime()-10000).toISOString():null;
     const rows=await syRpc("nf_pull",{p_foyer:sy.f,p_since:since});
@@ -2270,13 +2272,13 @@ async function syncNow(){
       if(cur&&sy.known[r.id]&&curH!==sy.known[r.id]&&curH!==h){continue} // modifié ici entre-temps : sera renvoyé
       sy.known[r.id]=h;
       if(r.id==="__cfg"){if(!r.deleted&&r.data){cfg={...DEF,...r.data};changed=true}continue}
-      if(isShop){const k=r.id.slice(7),was=shop[k];if(was&&was.st==="list"&&!was.ck){const gone=r.deleted||!r.data||r.data.ck||r.data.st!=="list";const who=r.data&&r.data.by;if(gone&&(r.deleted||(who&&who!==myName())))(window.__shopTaken=window.__shopTaken||[]).push([who||"L'autre téléphone",was.n,r.data&&r.data.ck,k])}if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
+      if(isShop){const k=r.id.slice(7),was=shop[k];if(was&&was.st==="list"&&!was.ck){const gone=r.deleted||!r.data||r.data.ck||r.data.st!=="list";const who=r.data&&r.data.by;if(gone&&(r.deleted||(who&&who!==myName())))(window.__shopTaken=window.__shopTaken||[]).push([shopWhoIs(who),was.n,r.data&&r.data.ck,k])}if(!r.deleted&&r.data&&r.data.st==="list"&&!r.data.ck&&!(was&&was.st==="list")&&r.data.by&&r.data.by!==myName())(window.__shopNew=window.__shopNew||[]).push([r.data.by,r.data.n]);if(r.deleted)delete shop[k];else shop[k]=r.data;shopStore();changed=true;continue}
       if(r.id==="__ia"){if(!r.deleted&&r.data){const c=iaCfg();if(!c.share){const keys={...(c.keys||{})};let got=false;for(const [k,v] of Object.entries(r.data.keys||{}))if(v&&keys[k]!==v){keys[k]=v;got=true}c.keys=keys;c.models={...(r.data.models||{}),...(c.models||{})};if(!(PROV[c.mode]&&keys[c.mode])&&PROV[r.data.mode]&&keys[r.data.mode])c.mode=r.data.mode;try{localStorage.setItem("frais-ia",JSON.stringify(c))}catch(e){}if(got){refreshAI();$("syMsg").textContent="Clé d'IA reçue de l'autre téléphone : la lecture des tickets par l'IA est prête."}}}continue}
       const i=exps.findIndex(x=>x.id===r.id);
       if(r.deleted){if(i>=0){exps.splice(i,1);changed=true}}
       else{if(i<0)exps.push(r.data);else exps[i]=r.data;changed=true}
     }
-    if(window.__shopTaken&&window.__shopTaken.length){const L=window.__shopTaken;window.__shopTaken=[];const who=L[0][0],tk=L.filter(x=>x[2]).map(x=>x[1]),rm=L.filter(x=>!x[2]).map(x=>x[1]),lst=a=>esc(a.slice(0,3).join(", "))+(a.length>3?` et ${a.length-3} autre${a.length>4?"s":""}`:"");{const T=L.filter(x=>x[2]);if(T.length)shopRemote(who,T)}snd("check");toast(`${tk.length?"✓":"➖"} ${esc(who)} a ${[tk.length?"pris "+lst(tk):"",rm.length?"retiré "+lst(rm):""].filter(Boolean).join(" et ")}`)}
+    if(window.__shopTaken&&window.__shopTaken.length){const L=window.__shopTaken;window.__shopTaken=[];const who=(L.find(x=>x[0])||[""])[0],tk=L.filter(x=>x[2]).map(x=>x[1]),rm=L.filter(x=>!x[2]).map(x=>x[1]),lst=a=>esc(a.slice(0,3).join(", "))+(a.length>3?` et ${a.length-3} autre${a.length>4?"s":""}`:"");{const T=L.filter(x=>x[2]);if(T.length)shopRemote(who,T)}snd("check");toast(who?`${tk.length?"✓":"➖"} ${esc(who)} a ${[tk.length?"pris "+lst(tk):"",rm.length?"supprimé "+lst(rm)+" de la liste":""].filter(Boolean).join(" et ")}`:`➖ Supprimé de la liste : ${lst(rm)}`)}
     if(window.__shopNew&&window.__shopNew.length){const L=window.__shopNew;window.__shopNew=[];const who=L[0][0];snd("other");toast(`🔔 ${esc(who)} a ajouté ${esc(L.slice(0,3).map(x=>x[1]).join(", "))}${L.length>3?` et ${L.length-3} autre${L.length>4?"s":""}`:""} à la liste de courses`)}
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
