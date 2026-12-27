@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fond" android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="18dp" android:paddingRight="14dp" android:paddingTop="5dp" android:paddingBottom="5dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+      <TextView android:id="@+id/rub" style="@style/Rub" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+      <ImageView android:id="@+id/total" android:layout_width="wrap_content" android:layout_height="37dp" android:scaleType="fitStart" android:adjustViewBounds="true"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/photo" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/btn" android:padding="11dp" android:src="@drawable/photo" android:contentDescription="Scanner un ticket dans l'appli"/>
+  </LinearLayout>
+  <TextView android:id="@+id/cmp" android:layout_width="match_parent" android:layout_height="19dp" android:layout_marginTop="1dp" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end"/>
+  <ProgressBar android:id="@+id/jauge" style="@android:style/Widget.Material.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="4dp" android:layout_marginRight="4dp" android:progressDrawable="@drawable/jauge" android:max="100" android:importantForAccessibility="no"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:layout_marginRight="4dp">
+    <TextView android:id="@+id/g" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="12sp" android:textColor="@color/gris" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/d" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/gris" android:maxLines="1"/>
+  </LinearLayout>
+</LinearLayout>

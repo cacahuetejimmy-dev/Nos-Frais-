@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fond" android:gravity="center_vertical" android:paddingLeft="16dp" android:paddingRight="12dp">
+  <LinearLayout android:id="@+id/corps" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+    <TextView android:id="@+id/rub" style="@style/Rub" android:text="À FINIR VITE" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/nom" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/encre" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/sous" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/gris" android:maxLines="1" android:ellipsize="end"/>
+  </LinearLayout>
+  <TextView android:id="@+id/b1" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8dp"/>
+  <TextView android:id="@+id/b2" style="@style/Btn" android:background="@drawable/btn_o" android:textColor="@color/encre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="7dp"/>
+</LinearLayout>

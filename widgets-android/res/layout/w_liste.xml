@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fond" android:orientation="vertical" android:paddingLeft="18dp" android:paddingRight="18dp" android:paddingTop="14dp" android:paddingBottom="8dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+    <LinearLayout android:id="@+id/tete" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+      <TextView android:id="@+id/rub" style="@style/Rub" android:text="NOTRE LISTE" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+      <ImageView android:id="@+id/titre" android:layout_width="wrap_content" android:layout_height="32dp" android:scaleType="fitStart" android:adjustViewBounds="true"/>
+    </LinearLayout>
+    <TextView android:id="@+id/maj" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="12dp" android:textSize="12sp" android:textColor="@color/gris"/>
+    <ImageView android:id="@+id/mic" android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/mic_rond" android:contentDescription="Dicter des produits"/>
+  </LinearLayout>
+  <ImageView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:background="@color/encre" android:importantForAccessibility="no"/>
+  <ImageView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="2dp" android:background="@color/encre" android:importantForAccessibility="no"/>
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <ListView android:id="@+id/lv" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:scrollbars="none"/>
+    <TextView android:id="@+id/vide" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="15sp" android:textColor="@color/gris"/>
+  </FrameLayout>
+</LinearLayout>
