@@ -1167,7 +1167,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 85</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 86</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -2779,9 +2779,9 @@ function journalShow(preview){const J=$("journal");if(!J)return;const AM=animMod
     else if(pt){const pc=prevCmp(t,pt);head=pc.same?`${cap(M(0))} : autant que tout ${M(-1)}`:`Pour le moment, ${pc.amt} de ${pc.up?"plus":"moins"} qu'en ${M(-1)}`}
     else head=`${cap(M(0))} : ${eur(t).replace(/,\d\d/,"")} dépensés`;
     sub=`${eur(t)} dépensés en ${day} jour${day>1?"s":""}${pt?`, contre ${eur(pt)} sur tout le mois de ${M(-1)}`:""}.`+(mb&&t<=mb?` Il reste ${eur(mb-t).replace(/,\d\d/,"")}, soit ${eur(Math.floor((mb-t)/left)).replace(/,\d\d/,"")} par jour jusqu'au ${dim}.`:"")}
-  const notes=[];
+  const notes=[];let dish=null;
   try{const soon=pantryItems().filter(x=>x.left<=2);if(soon.length)notes.push({c:"y",go:"rem",t:"À finir vite !",b:soon.slice(0,3).map(x=>(x.l.n||x.l.p).replace(/\s*\(.*\)$/,"").toLowerCase()).join(", ")+(soon.length>3?"…":"")})}catch(e){}
-  try{const L=cookLocal("plat",cookStock()).filter(d=>d.hv&&d.hv.length).sort((a,b)=>(a.ms||[]).length-(b.ms||[]).length||b.hv.length-a.hv.length)[0];if(L)notes.push({c:"g",go:"meal",t:"Ce soir "+(L.e||"🍲"),b:`${L.n}${L.m?", "+L.m:""}${L.ms&&!L.ms.length?", on a tout !":""}`})}catch(e){}
+  try{const L=cookLocal("plat",cookStock()).filter(d=>d.hv&&d.hv.length).sort((a,b)=>(a.ms||[]).length-(b.ms||[]).length||b.hv.length-a.hv.length)[0];dish=L||null;if(L)notes.push({c:"g",go:"meal",t:"Ce soir "+(L.e||"🍲"),b:`${L.n}${L.m?", "+L.m:""}${L.ms&&!L.ms.length?", on a tout !":""}`})}catch(e){}
   try{const S=shopItems().filter(o=>!o.ck);if(S.length)notes.push({c:"w",go:"list",t:"Liste 🛒",b:S.slice(0,7).map(o=>o.n.replace(/\s*\(.*\)$/,"").toLowerCase()).join(" · ")+(S.length>7?" …":"")})}catch(e){}
   if(!notes.length)notes.push({c:"y",go:"",t:"Rien d'urgent 👍",b:"Le frigo est sous contrôle et la liste est vide."});
   const ed=h<12?"ÉDITION DU MATIN":h<18?"ÉDITION DE L'APRÈS-MIDI":"ÉDITION DU SOIR",ttl=localStorage.getItem("frais-titre")||"Notre budget",MG=["#e53935","#43a047","#fdd835","#1e88e5"],R=[-4,4,-1.5,3];
@@ -2798,7 +2798,7 @@ function journalShow(preview){const J=$("journal");if(!J)return;const AM=animMod
   J.hidden=false;J.classList.remove("out");requestAnimationFrame(()=>J.classList.add("in"));
   let done=false,x0=null;const close=go=>{if(done)return;done=true;clearTimeout(tm);J.classList.add("out");setTimeout(()=>{J.hidden=true;J.classList.remove("in","out");J.innerHTML="";
       if(go==="rem"){const b=document.createElement("button");b.dataset.remopen="1";b.hidden=true;document.body.append(b);b.click();b.remove()}
-      else if(go==="meal"){location.hash="#frigo";setTimeout(()=>subShow("frigo","repas",true),120)}
+      else if(go==="meal")dishGo(dish)
       else if(go==="list"){location.hash="#frigo";setTimeout(()=>subShow("frigo","liste",true),120)}},520)};
   const tm=setTimeout(()=>close(),(preview?9000:7000)+OF*1000);
   J.onclick=ev=>{const p=ev.target.closest("[data-jgo]");close(p?p.dataset.jgo:"")};
@@ -3289,6 +3289,8 @@ const ckLiked=()=>ckLikedO().map(x=>x.n);
 const ckSaveLiked=L=>{try{localStorage.setItem("frais-repas-ok",JSON.stringify(L.slice(0,12).map(d=>({n:d.n,e:d.e,w:d.w||"",m:d.m||"",hv:d.hv||[],ms:d.ms||[],s:d.s||[]}))))}catch(e){}};
 function ckKeep(d){const L=ckLikedO().filter(x=>x.n!==d.n);L.unshift(d);ckSaveLiked(L)}
 function cookShow(type,list,ai){ckRes=list;ckDeck={type,list,i:0,flip:false,hist:[],ai};document.querySelectorAll(".ckTypes [data-cook]").forEach(b=>b.classList.toggle("on",b.dataset.cook===type));deckPaint();setTimeout(()=>$("ckOut").scrollIntoView({behavior:"smooth",block:"start"}),60)}
+/* le plat proposé (ouverture, assistant) s'ouvre en premier, côté recette ; les autres idées suivent */
+function dishGo(d){subShow("frigo","repas",true);location.hash="#frigo";if(d)setTimeout(()=>{cookShow("plat",[d,...cookLocal("plat",cookStock()).filter(z=>z.n!==d.n)],false);ckDeck.flip=true;deckPaint()},220)}
 function deckPaint(){
   const out=$("ckOut"),D=ckDeck;if(!D)return;const d=D.list[D.i],L=ckLiked();
   ckKeptPaint();const LO=[];
@@ -4058,10 +4060,10 @@ function nowPaint(el){
   if(nowKey!==m){nowKey=m;nowDrop()}
 }
 function nowDrop(){let n=0;const go=()=>{const J=$("journal");if(J&&!J.hidden&&n++<60){setTimeout(go,300);return}dropIn([...document.querySelectorAll("#hRem .hRow,#hMeal,#hList")])};go()}
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-nwgo]");if(!b)return;const g=b.dataset.nwgo,later=f=>setTimeout(f,220);
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-nwgo]");if(!b)return;const g=b.dataset.nwgo;
   if(g==="main"){if($("qaForm").hidden)$("qaHand").click();$("qaForm").scrollIntoView({behavior:"smooth",block:"nearest"})}
   else if(g==="liste"){subShow("frigo","liste",true);location.hash="#frigo"}
-  else if(g==="repas"||g==="plat"){subShow("frigo","repas",true);location.hash="#frigo";if(g==="plat"&&nowDish){const d=nowDish;later(()=>{const L=cookLocal("plat",cookStock()).filter(z=>z.n!==d.n);cookShow("plat",[d,...L],false);ckDeck.flip=true;deckPaint()})}}
+  else if(g==="repas"||g==="plat")dishGo(g==="plat"?nowDish:null)
   else{if(g==="bilanp"){const n=new Date();cur=new Date(n.getFullYear(),n.getMonth()-1,1);render()}subShow("depenses",g==="dep"?"liste":"mois",true);location.hash="#depenses"}
 });
 setInterval(()=>{if(!document.hidden&&nowKey&&nowMoment()!==nowKey)renderAssist()},60000);
