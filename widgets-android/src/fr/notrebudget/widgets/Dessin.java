@@ -13,17 +13,20 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 final class Dessin {
+  /** Depuis Android 12, les lignes partent avec le reste du widget. Avec l'ancienne méthode (service + notify), Android récent peut remettre l'ancien titre par-dessus le nouveau. */
+  static final boolean DIRECT = android.os.Build.VERSION.SDK_INT >= 31;
   static final String APPLI = "https://cacahuetejimmy-dev.github.io/Nos-Frais-/";
   static final int ENCRE = 0xff1c1a17, BRIQUE = 0xffb4472a, VERT = 0xff2f6b3a, GRIS = 0xff665e53;
 
-  static void tout(Context c) {
+  /** un seul dessin à la fois : le dernier affiché est toujours le plus récent */
+  static synchronized void tout(Context c) {
     AppWidgetManager m = AppWidgetManager.getInstance(c); Map<String, JSONObject> v = null; long now = System.currentTimeMillis();
     Class<?>[] K = {WDicter.class, WMois.class, WFinir.class, WListe.class};
     for (int i = 0; i < 4; i++) {
       int[] ids = m.getAppWidgetIds(new ComponentName(c, K[i])); if (ids == null || ids.length == 0) continue;
       if (v == null) v = Coffre.vue(c);
       m.updateAppWidget(ids, i == 0 ? dicter(c, v, now) : i == 1 ? mois(c, v, now) : i == 2 ? finir(c, v, now) : liste(c, v, now));
-      if (i == 3) m.notifyAppWidgetViewDataChanged(ids, R.id.lv);
+      if (i == 3 && !DIRECT) m.notifyAppWidgetViewDataChanged(ids, R.id.lv);
     }
   }
 
@@ -95,9 +98,14 @@ final class Dessin {
     long maj = Coffre.p(c).getLong("maj", 0); r.setTextViewText(R.id.maj, ok && maj > 0 ? "↻ " + new SimpleDateFormat("H:mm", Locale.FRENCH).format(new Date(maj)) : ""); r.setContentDescription(R.id.maj, "Actualiser");
     r.setOnClickPendingIntent(R.id.maj, geste(c, "actualise", null)); r.setOnClickPendingIntent(R.id.mic, ok ? micro(c) : relier(c)); r.setOnClickPendingIntent(R.id.tete, ok ? appli(c, "frigo") : relier(c));
     r.setTextViewText(R.id.vide, ok ? "Touchez le micro et dites\nce qu'il vous manque." : "Touchez le micro pour relier\nle widget à votre budget."); r.setEmptyView(R.id.lv, R.id.vide);
-    r.setRemoteAdapter(R.id.lv, new Intent(c, ListeService.class));
+    if (DIRECT) lignes(c, r, l); else r.setRemoteAdapter(R.id.lv, new Intent(c, ListeService.class));
     r.setPendingIntentTemplate(R.id.lv, PendingIntent.getBroadcast(c, 1, new Intent(c, Actions.class).setAction("coche"), PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
     return r;
+  }
+  private static void lignes(Context c, RemoteViews r, List<Modele.Produit> l) {
+    RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1);
+    for (int i = 0; i < l.size() && i < 150; i++) b.addItem(l.get(i).k.hashCode(), ligne(c, l.get(i)));
+    r.setRemoteAdapter(R.id.lv, b.build());
   }
   static RemoteViews ligne(Context c, Modele.Produit p) {
     RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.ligne); r.setImageViewResource(R.id.coche, p.ck ? R.drawable.case_1 : R.drawable.case_0); r.setContentDescription(R.id.coche, p.ck ? "Pris" : "À prendre");
