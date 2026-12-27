@@ -304,7 +304,7 @@ section[data-sub][hidden]{display:none!important}
 .voEx{display:inline-block;background:#fff59d;color:#26231f;font:700 22px/1.2 var(--hand,cursive);padding:12px 18px;margin:12px 6px;transform:rotate(-1.5deg);box-shadow:0 6px 12px #0002}
 .voMic{--v:0;width:104px;height:104px;margin:22px auto 14px;border-radius:50%;background:var(--brick,var(--acc));color:#fff;display:grid;place-items:center;box-shadow:0 0 0 calc(5px + var(--v)*30px) color-mix(in srgb,var(--brick,var(--acc)) 20%,transparent);transition:box-shadow .1s linear}.voMic svg{width:46px;height:46px}.voT{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-bottom:12px}
 .voB{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}.voB button{min-height:54px;padding:0 8px;border-radius:4px;font-weight:700}.voB.one{grid-template-columns:1fr}#vocDlg .ssSpin{margin:34px auto 18px}
-.voL{text-align:left;border-top:1px solid var(--ink);margin-top:12px}.voR{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent)}.voR>span:first-child{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.voR small{display:block;font-weight:400;color:var(--mute);font-size:13px}.voR button{width:44px;min-height:44px;padding:0;flex:none;border:0;background:none;color:var(--ink);font-size:22px}.voR b{min-width:20px;text-align:center}
+.voR.gone s{color:var(--mute)}.voR button.back{width:auto;padding:0 10px;font-size:15px;font-weight:700;text-decoration:underline}.voL{text-align:left;border-top:1px solid var(--ink);margin-top:12px}.voR{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent)}.voR>span:first-child{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.voR small{display:block;font-weight:400;color:var(--mute);font-size:13px}.voR button{width:44px;min-height:44px;padding:0;flex:none;border:0;background:none;color:var(--ink);font-size:22px}.voR b{min-width:20px;text-align:center}
 .shopAdd{display:flex;gap:8px;margin:12px 0 6px}.shopAdd input{flex:1}
 .sug{display:grid;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.sug[hidden]{display:none}
 .sug button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:8px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.sug button:first-child{border-top:0}
@@ -1167,7 +1167,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 86</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 87</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -2987,7 +2987,7 @@ function voDlg(){let d=$("vocDlg");if(!d){document.body.insertAdjacentHTML("befo
   d.addEventListener("click",ev=>{const b=ev.target.closest("[data-vo]");if(!b)return;const [a,k]=b.dataset.vo.split("|");
     if(a==="x")d.close();else if(a==="stop")voStop();else if(a==="again")voStart();else if(a==="retry"&&voLast)voSend(voLast);
     else if(a==="more"||a==="less"){const o=voDone.find(o=>o.k===decodeURIComponent(k));if(!o)return;o.q=Math.min(99,Math.max(1,o.q+(a==="more"?1:-1)));shopSet(o.k,{q:o.q});voResult()}
-    else if(a==="del"){const o=voDone.find(o=>o.k===decodeURIComponent(k));if(!o)return;voUndo([o]);voDone=voDone.filter(x=>x!==o);snd("del");if(o.was)toast(`${esc(o.n)} était déjà prévu, il reste sur la liste`);voDone.length?voResult():d.close()}})}
+    else if(a==="del"){const o=voDone.find(o=>o.k===decodeURIComponent(k));if(!o)return;voUndo([o]);voDone=voDone.filter(x=>x!==o);snd(o.gone?"add":"del");if(o.was&&!o.gone)toast(`${esc(o.n)} était déjà prévu, il reste sur la liste`);voDone.length?voResult():d.close()}})}
   if(!d.open)d.showModal();return d}
 function voMsg(t,p,retry){voDlg().innerHTML=`<h2>${t}</h2><p class="voP">${p}</p><div class="voB"><button type="button" data-vo="x">Fermer</button><button type="button" class="p" data-vo="${retry?"retry":"again"}">${retry?"Réessayer":"Recommencer"}</button></div>`}
 function voKill(){const v=vo;vo=null;if(!v)return;clearInterval(v.t);v.ctl.abort();
@@ -2996,7 +2996,7 @@ function voKill(){const v=vo;vo=null;if(!v)return;clearInterval(v.t);v.ctl.abort
   voMicOff(v)}
 function voMicOff(v){if(v.st)v.st.getTracks().forEach(t=>t.stop());v.st=null;if(v.ac)v.ac.close().catch(()=>{});v.ac=null}
 function voListen(){
-  voDlg().innerHTML=`<h2>Je vous écoute</h2><p class="voP">Dites tout d'un coup, avec les quantités si vous voulez.</p><div class="voMic" id="voMic">${VO_MIC}</div><div class="voT" id="voT">0:00</div><div class="voEx" id="voEx">« Deux laits, des tomates,<br>et un paquet de couches »</div><div class="voB"><button type="button" data-vo="x">Annuler</button><button type="button" class="p" data-vo="stop">C'est tout</button></div>`}
+  voDlg().innerHTML=`<h2>Je vous écoute</h2><p class="voP">Dites simplement ce qu'il faut ajouter ou enlever.</p><div class="voMic" id="voMic">${VO_MIC}</div><div class="voT" id="voT">0:00</div><div class="voEx" id="voEx">« Enlever les oignons,<br>ajouter des pommes et deux laits »</div><div class="voB"><button type="button" data-vo="x">Annuler</button><button type="button" class="p" data-vo="stop">C'est tout</button></div>`}
 async function voStart(){
   voKill();voLast=null;
   if(!voHears()&&!VO_SR){voMsg("Il manque l'IA du foyer","Pour comprendre votre voix sur ce téléphone, j'ai besoin de l'IA du foyer (Gemini). Elle s'active dans Réglages.");return}
@@ -3051,26 +3051,78 @@ async function voWav(blob){
   return new Blob([d.buffer],{type:"audio/wav"});
 }
 function voPrompt(txt){
-  const L=shopItems().filter(o=>!o.ck).map(o=>o.n),K=[...new Set([...L,...shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>h.n)])].slice(0,200);
-  return `${txt?`Une personne a dicté sa liste de courses en français. Texte reconnu (peut contenir des erreurs) : ${JSON.stringify(txt)}`:"Écoute cet enregistrement : une personne dicte en français sa liste de courses."}
-Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null]]}
+  const L=shopItems().filter(o=>!o.ck).map(o=>o.n);return voAsk(txt,L,[...new Set([...L,...shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>h.n)])].slice(0,200))}
+function voAsk(txt,L,K){
+  return `${txt?`Une personne dicte en français des changements à sa liste de courses. Texte reconnu (peut contenir des erreurs) : ${JSON.stringify(txt)}`:"Écoute cet enregistrement : une personne dicte en français des changements à sa liste de courses."}
+Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null,"+" ou "-"]]}
 Règles :
-- Une entrée par produit à acheter, dans l'ordre. Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
-- Si la personne se corrige (« non, pas de beurre », « plutôt trois »), garde seulement la version finale.
+- Une entrée par produit, dans l'ordre. "+" = à mettre sur la liste (ajouter, mettre, remettre, rajouter, prendre, acheter, il faut, il n'y a plus de… ou simplement le produit nommé). "-" = à enlever de la liste (enlever, retirer, supprimer, pas de, plus besoin de, on a déjà…).
+- Le sens du verbe vaut pour tous les produits qui suivent, jusqu'au verbe suivant. Le verbe ne fait JAMAIS partie du nom.
+- Exemple : « enlever les oignons, mettre des cornichons et ajouter des pommes, enlever les saucisses, rajouter des merguez, des chipolatas » donne [["oignons",null,"-"],["cornichons",null,"+"],["pommes",null,"+"],["saucisses",null,"-"],["merguez",null,"+"],["chipolatas",null,"+"]].
+- « remplacer X par Y » ou « Y à la place de X » : X en "-", Y en "+".
+- Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
+- Si la personne se corrige (« plutôt trois »), garde seulement la version finale.
 - Quantité : nombre entier d'articles à prendre, seulement s'il est dit ; sinon null. « un », « une » = 1.
-- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1], « une douzaine d'œufs » donne ["œufs (12)",1].
+- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1,"+"], « une douzaine d'œufs » donne ["œufs (12)",1,"+"].
 - Nom court, sans article (le, la, des, du), sans marque ni précision qui n'a pas été dite.
+- Sur la liste en ce moment : ${JSON.stringify(L)}. Pour un produit à enlever, recopie le nom exact de la liste s'il y est.
 - Si le produit dit est clairement un de ces produits déjà connus du foyer, recopie son nom exactement ; dans le doute, garde les mots de la personne. Produits connus : ${JSON.stringify(K)}
 - Si rien n'est dit ou si aucun produit n'est nommé, rends "l":[]. N'invente jamais un produit.`}
-const VO_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12};
-function voSplit(txt){ // sans IA : on coupe aux virgules, aux « et » et devant les nombres et les articles
-  return txt.toLowerCase().split(/\s*[,.;]\s*|\s+(?:et|puis|plus)\s+|\s+(?=(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|\d+|des|du)\s)/)
-    .map(s=>{let q=null;s=s.trim().replace(/^(?:et|puis|il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)\s+/,"");const m=s.match(/^(\d+|[a-z]+)\s+(.+)/);
-      if(m&&(+m[1]||VO_NUM[m[1]])){q=+m[1]||VO_NUM[m[1]];s=m[2]}
-      return [s.replace(/^(?:des|du|de la|de l'|de|le|la|les|l'|d')\s*(?=\S)/,m=>/'$|\s$/.test(m)?"":m).trim(),q]}).filter(([s])=>s.length>1&&!/^(?:il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)$/.test(s))}
+const VO_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12};
+/* Ce qu'on peut dire : « enlever », « remettre », « ajouter », « remplacer X par Y », « X à la place de Y », « garder » (rien ne change)…
+   Le verbe donne le sens (+ ou -) des produits qui suivent, jusqu'au verbe suivant ; il ne s'écrit jamais dans la liste.
+   Sans accents, car comparé à voFlat(). Pas de « lookbehind » : les vieux iPhone refuseraient toute la page. Les tournures négatives passent avant : « il ne faut plus de » contient « il faut ». */
+const VO_SAY=[
+  ["+","n'oublie[sz]? (?:surtout )?pas|(?:il )?(?:n')?y a plus(?! besoin)|(?:on |nous |j' ?|je )?(?:n')?(?:ai|a|avons) plus(?! besoin)|(?:il )?(?:ne )?reste plus|(?:il )?(?:n')?en reste plus"],
+  ["-","(?:il )?(?:ne |n')?(?:faut|veux|veut|voulons|prends|prend|prenez|prendre|mets|mettre|mettez|ajoute[rz]?|rajoute[rz]?|achete[rz]?) (?:surtout )?(?:pas|plus)|(?:ne |n')?(?:pas|plus) (?:prendre|mettre|ajouter|rajouter|acheter)|(?:(?:on |j'|je )?(?:n')?(?:ai |a |avons )?)(?:pas|plus) besoin|(?:on a|j'ai|nous avons|il y a|y a) deja|(?:il )?(?:en )?reste (?:encore|deja)|enlev\\w*|retir(?:e[rsz]?|ons)|supprim\\w*|effac\\w*|ot(?:e[rsz]?)|vire[rsz]?|raye[rsz]?|annul\\w*|(?:non )?pas(?= d[e'])"],
+  ["r","remplac\\w*"],
+  ["1","(?:a la place|au lieu)(?= d[eu'])"],
+  ["=","gard(?:e[rsz]?|ons)|laiss(?:e[rsz]?|ons)"],
+  ["+","(?:re|r)?ajout\\w*|(?:re)?met(?:s|tre|tez|tons)|remis|(?:re)?pren(?:ds|dre|ez|ons)|r?achet\\w*|commande[rz]?|note[rz]?|(?:il )?(?:me |m'en |nous |en )?(?:faut|faudrait|faudra|manque)|(?:j'ai |on a |nous avons )?besoin|(?:je |on )?(?:veux|veut|voudrais|voudrait)|j'aimerais"]];
+const VO_VERB=new RegExp("([^\\w'-])(?:"+VO_SAY.map(x=>"("+x[1]+")").join("|")+")(?![\\w])(?:[- ](?:moi|nous))?","g");
+const VO_FILL=/([^\w'-])(?:(?:de|a|sur|dans) (?:la|ma|notre) liste(?: de courses| des courses)?|s'il (?:te|vous) plait|(?:est-ce que )?(?:tu peux|tu pourrais|vous pouvez|on peut|on va|je vais|il va)|peux-tu|pourrais-tu|pouvez-vous|(?:a la place|au lieu)(?! d[eu'])|euh+|heu+|alors|voila|ensuite|donc|egalement|aussi|merci|d'accord|c'est tout)(?![\w-])/g;
+const VO_PREP=new Set("à a au aux de en pour avec sur sous par sans dans contre".split(" "));
+const VO_UNIT={g:"g",gr:"g",gramme:"g",grammes:"g",kg:"kg",kilo:"kg",kilos:"kg",l:"l",litre:"l",litres:"l",cl:"cl",ml:"ml"};
+const voFlat=s=>[...s].map(c=>c.normalize("NFD")[0]).join("");
+const voNum=w=>VO_NUM[w]||(/^\d+(?:§\d+)?$/.test(w)?parseFloat(w.replace("§",".")):0);
+function voItems(txt){ // un morceau sans verbe : « deux laits des tomates et 500 g de farine »
+  const W=txt.replace(/[,;:!?.\n]+/g," | ").split(/\s+/).filter(Boolean),out=[];let cur=[];
+  const end=()=>{let w=cur,q=null;cur=[];
+    const art=()=>{while(w.length&&(/^(?:des|du|de|le|la|les|d'|l')$/.test(w[0])))w=w.slice(1);if(w.length)w=[w[0].replace(/^[dl]'(?=.)/,""),...w.slice(1)]};
+    art();const n=w.length>1?voNum(w[0]):0,u=n&&VO_UNIT[w[1]];
+    if(u&&w.length>2){const m=w[0]in VO_NUM?String(VO_NUM[w[0]]):w[0].replace("§",",");w=w.slice(2);art();w=[...w,m,u];q=1}
+    else if(n>=1&&n<100&&n%1===0&&!u){q=n;w=w.slice(1);art()}
+    const s=w.join(" ").replace(/§/g,",").replace(/^(?:non|oui|plutot|plutôt|puis|encore) /,"").trim();
+    if(s.length>1&&!voNum(s)&&!/^(?:non|oui|ça|ca|cela|tout|rien|liste|moi|nous|plutôt|plutot|en|encore|ok|bon|de|la|le|les|des|du|et|plus)$/.test(s))out.push([s.slice(0,80),q])};
+  W.forEach((w,i)=>{const p=cur[cur.length-1],nx=W[i+1]||"",n2=W[i+2]||"";
+    if(w==="|"||w==="et"||w==="puis"||w==="plus"){end();return}
+    const num=voNum(w)&&!(/^\d/.test(w)&&(VO_UNIT[nx]&&!/^d(?:e$|')/.test(n2))),art=/^(?:des|du|le|la|les)$/.test(w)||/^l'/.test(w)||(w==="de"&&(nx==="la"||/^l'/.test(nx)));
+    if(cur.length&&(num||art)&&!VO_PREP.has(p)&&!voNum(p))end();
+    cur.push(w)});
+  end();return out}
+function voSplit(txt){ // rend [nom, quantité ou null, "+" ou "-"], dans l'ordre où c'est dit
+  let s=" "+String(txt||"").toLowerCase().replace(/[’`]/g,"'").replace(/(\d)[.,](\d)/g,"$1§$2").replace(/(\d)(kg|g|gr|cl|ml|l)(?![a-zà-ÿ])/g,"$1 $2").replace(/\s+/g," ")+" ";
+  s=s.normalize("NFC").replace(/( (?!du |de |le |des )\S+,?) mais (?=\S)/g,"$1 , ajouter "); // « mais », pas « maïs »
+  for(const m of [...voFlat(s).matchAll(VO_FILL)].reverse())s=s.slice(0,m.index)+" , "+s.slice(m.index+m[0].length);
+  const out=[];let op="+",once=null,pos=0,rep=false;
+  const part=t=>{let L;
+    if(rep){const i=t.search(/ par /);if(i>=0){voItems(t.slice(0,i)).forEach(x=>out.push([...x,"-"]));t=t.slice(i+5);op="+";rep=false}}
+    L=voItems(t);if(op!=="=")L.forEach((x,i)=>out.push([...x,once&&i===0?once:op]));if(L.length)once=null};
+  for(const m of voFlat(s).matchAll(VO_VERB)){part(s.slice(pos,m.index));pos=m.index+m[0].length;const k=VO_SAY[m.slice(2).findIndex(x=>x!=null)][0];
+    once=null;rep=k==="r";if(k==="1"){once="-";op="+"}else op=k==="r"?"-":k}
+  part(s.slice(pos));return out}
+/* L'IA rend déjà le sens ; si un verbe lui échappe dans un nom, on le relit ici. */
+function voFix(l){return (Array.isArray(l)?l:[]).slice(0,60).flatMap(x=>{const a=Array.isArray(x)?x:[x],n=String(a[0]||"").trim(),op=a[2]==="-"?"-":"+";
+  if(!n)return [];return voHasVerb(n)?voSplit(n).map(y=>[y[0],y[1]||a[1],op==="-"?"-":y[2]]):[[n,a[1],op]]})}
+const voHasVerb=n=>{const f=" "+voFlat(String(n).toLowerCase().replace(/’/g,"'"))+" ",m=[...f.matchAll(VO_VERB)][0];return !!m&&m.index===0};
+/* Retrouver un produit de la liste d'après ce qui est dit : mêmes mots d'abord, sinon « saucisses » pour « saucisses de Toulouse ». */
+const voWords=n=>shopWords(n).filter(w=>!/^(?:de|du|des|la|le|les|au|aux|et|en)$/.test(w));
+const voSame=(a,b)=>{const x=voWords(a).sort().join(" ");return !!x&&x===voWords(b).sort().join(" ")};
+function voFind(n,L){const a=voWords(n);if(!a.length)return null;const terre=a.includes("terre"),by=(f,d)=>L.filter(o=>{const b=voWords(o.n);return b.includes("terre")===terre&&f(b)}).sort((x,y)=>d*(voWords(x.n).length-voWords(y.n).length))[0];
+  return L.find(o=>voSame(o.n,n))||by(b=>a.every(w=>b.includes(w)),1)||by(b=>b.length&&b.every(w=>a.includes(w)),-1)||null}
 async function voSend(src){
   const v=vo={ctl:new AbortController()};
-  voDlg().innerHTML=`<h2>Je note…</h2><p class="voP">Vos produits arrivent sur la liste.</p><div class="ssSpin"></div><div class="voB one"><button type="button" data-vo="x">Annuler</button></div>`;
+  voDlg().innerHTML=`<h2>Je note…</h2><p class="voP">Je mets votre liste à jour.</p><div class="ssSpin"></div><div class="voB one"><button type="button" data-vo="x">Annuler</button></div>`;
   let r=null,err=null,backup=false;
   if(src.txt&&!sample)r={l:voSplit(src.txt)};
   else for(let i=0;i<3&&!r;i++){
@@ -3090,22 +3142,32 @@ async function voSend(src){
   voLast=null;voAdd(r.l,String(r.t||src.txt||""));
 }
 function voAdd(l,said){
-  const H=Object.fromEntries(shopHabits().map(h=>[h.k,h])),now=Object.fromEntries(shopItems().map(o=>[o.k,o])),got=[];
-  for(const x of l.slice(0,60)){const n=String((Array.isArray(x)?x[0]:x)||"").trim().slice(0,80),k=shopKey(n);if(!k)continue;
-    const q0=Array.isArray(x)?Math.round(+x[1]):0,q=q0>0?Math.min(99,q0):0,dup=got.find(o=>o.k===k);
-    if(dup){if(q){dup.q=q;shop[k].q=q}continue}
-    const on=now[k]&&!now[k].ck?now[k]:null,o={k,n:H[k]?H[k].n:shop[k]&&shop[k].n||n,q:q||(on?on.q:1),was:!!on,prev:shop[k]?{...shop[k]}:null};
+  const H=Object.fromEntries(shopHabits().map(h=>[h.k,h])),got=[],none=[],copy=k=>shop[k]?{...shop[k]}:null;
+  const gone=o=>{const h=H[o.k];got.push({k:o.k,n:o.n,q:o.q||1,gone:true,prev:copy(o.k)});
+    if(h&&h.nd>=2)shop[o.k]={n:h.n,st:"have",until:isoD(new Date(Date.now()+Math.max(7,h.iv||7)*DAY)),ck:false,by:myName()||"",ts:Date.now()};else delete shop[o.k]};
+  // phrases écrites telles quelles par les anciennes versions (« enlever les oignons »)
+  for(const o of shopItems())if(!o.auto&&voHasVerb(o.n))gone(o);
+  for(const [n0,q0,op] of voFix(l)){const n=n0.slice(0,80),now=shopItems();let k=shopKey(n);if(!k)continue;
+    if(op==="-"){const o=voFind(n,now);if(!o){if(!got.some(x=>x.gone&&voSame(x.n,n)))none.push(n);continue}
+      const i=got.findIndex(x=>x.k===o.k&&!x.gone);if(i>=0&&!got[i].was){voBack(got[i]);got.splice(i,1)}else{const p=i>=0?got.splice(i,1)[0].prev:null;gone(o);if(p)got[got.length-1].prev=p}continue}
+    const q1=Math.round(+q0),q=q1>0?Math.min(99,q1):0,on=now.find(o=>o.k===k)||now.find(o=>voSame(o.n,n));if(on)k=on.k;
+    const dup=got.find(o=>o.k===k);if(dup&&!dup.gone){if(q){dup.q=q;shop[k].q=q}continue}
+    if(dup)got.splice(got.indexOf(dup),1);const was=!!on&&!on.ck;
+    const o={k,n:H[k]?H[k].n:on?on.n:shop[k]&&shop[k].n||n,q:q||(was?on.q:1),was,prev:dup?dup.prev:copy(k)};
     shop[k]={...(shop[k]||{}),n:o.n,st:"list",ck:false,q:o.q,by:myName()||"",ts:Date.now()};got.push(o)}
-  if(!got.length){voDone.length?voResult(said,"Je n'ai pas entendu de nouveau produit."):voMsg("Je n'ai pas entendu de produit",said?`J'ai compris : « ${esc(said.slice(0,160))} »`:"Parlez près du téléphone, puis recommencez.");return}
+  const miss=none.length?`${none.map(n=>`« ${esc(n)} »`).join(", ")} : pas sur la liste, rien à enlever.`:"";
+  if(!got.length){voDone.length?voResult(said,miss||"Je n'ai pas entendu de nouveau produit."):voMsg(miss?"Rien à changer":"Je n'ai pas entendu de produit",miss||(said?`J'ai compris : « ${esc(said.slice(0,160))} »`:"Parlez près du téléphone, puis recommencez."));return}
   // une seconde dictée complète la première ; « prev » reste l'état d'avant la fenêtre
   for(const o of got){const i=voDone.findIndex(d=>d.k===o.k);if(i>=0){o.prev=voDone[i].prev;o.was=voDone[i].was;voDone.splice(i,1)}voDone.push(o)}
-  voSync();snd("add");voResult(said);
+  voSync();snd("add");voResult(said,miss);
 }
 function voSync(){shopStore();if(typeof syQueue==="function")syQueue(true);renderShop();try{renderAssist()}catch(e){}routesLater()}
-function voUndo(L){for(const o of L){if(o.prev)shop[o.k]={...o.prev,ts:Date.now()};else delete shop[o.k]}voSync()}
+function voBack(o){if(o.prev)shop[o.k]={...o.prev,ts:Date.now()};else delete shop[o.k]}
+function voUndo(L){L.forEach(voBack);voSync()}
 function voResult(said,note){
-  const n=voDone.length;if(said!=null)voResult.said=said;const t=voResult.said;
-  voDlg().innerHTML=`<h2>C'est sur la liste</h2><p class="voP" role="status">${note||`${n} produit${n>1?"s":""} noté${n>1?"s":""}. Corrigez ici si besoin.`}</p>${t?`<p class="voP">J'ai entendu : « ${esc(t.slice(0,220))} »</p>`:""}<div class="voL">${voDone.map(o=>{const k=encodeURIComponent(o.k),nm=esc(dispName(o.n));return `<div class="voR"><span>${productIcon(o.n)}${nm}${o.was?"<small>déjà sur la liste</small>":""}</span><button type="button" data-vo="less|${k}" aria-label="Moins de ${nm}">−</button><b>${o.q}</b><button type="button" data-vo="more|${k}" aria-label="Plus de ${nm}">+</button><button type="button" data-vo="del|${k}" aria-label="Retirer ${nm}">✕</button></div>`}).join("")}</div><div class="voB"><button type="button" data-vo="again">Dicter encore</button><button type="button" class="p" data-vo="x">C'est bon</button></div>`;
+  if(said!=null)voResult.said=said;const t=voResult.said,A=voDone.filter(o=>!o.gone),R=voDone.filter(o=>o.gone),s=n=>n>1?"s":"";
+  const head=[A.length?`${A.length} produit${s(A.length)} ajouté${s(A.length)}`:"",R.length?`${R.length} enlevé${s(R.length)}`:""].filter(Boolean).join(", ");
+  voDlg().innerHTML=`<h2>C'est noté</h2><p class="voP" role="status">${head}.${note?" "+note:""}</p>${t?`<p class="voP">J'ai entendu : « ${esc(t.slice(0,220))} »</p>`:""}<div class="voL">${voDone.map(o=>{const k=encodeURIComponent(o.k),nm=esc(dispName(o.n));return o.gone?`<div class="voR gone"><span>${productIcon(o.n)}<s>${nm}</s><small>enlevé de la liste</small></span><button type="button" class="back" data-vo="del|${k}" aria-label="Remettre ${nm}">Remettre</button></div>`:`<div class="voR"><span>${productIcon(o.n)}${nm}${o.was?"<small>déjà sur la liste</small>":""}</span><button type="button" data-vo="less|${k}" aria-label="Moins de ${nm}">−</button><b>${o.q}</b><button type="button" data-vo="more|${k}" aria-label="Plus de ${nm}">+</button><button type="button" data-vo="del|${k}" aria-label="Retirer ${nm}">✕</button></div>`}).join("")}</div><div class="voB"><button type="button" data-vo="again">Dicter encore</button><button type="button" class="p" data-vo="x">C'est bon</button></div>`;
 }
 $("vocBtn").onclick=voStart;
 $("fabVoc").onclick=()=>{fabClose();location.hash="#frigo";setTimeout(()=>{try{subShow("frigo","liste",true)}catch(e){}},120);voStart()};
