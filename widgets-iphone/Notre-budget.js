@@ -94,27 +94,77 @@ function shopItems(){
 const shopWords=n=>shopKey(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/g,"oe").split(/[^a-z0-9]+/).filter(w=>w.length>1).map(w=>w.length>3?w.replace(/[sx]$/,""):w);
 function eurR(c){c=Math.abs(c);return c<1000?eur(c):eur(Math.round(c/100)*100).replace(/,\d\d/,"")}
 function prevCmp(tot,pt){if(!pt||!tot)return null;const d=tot-pt;return {d,up:d>0,same:Math.abs(d)<100,amt:eurR(d)}}
-function consigne(txt,K){
-  return `${txt?`Une personne a dicté sa liste de courses en français. Texte reconnu (peut contenir des erreurs) : ${JSON.stringify(txt)}`:"Écoute cet enregistrement : une personne dicte en français sa liste de courses."}
-Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null]]}
+function voAsk(txt,L,K){
+  return `${txt?`Une personne dicte en français des changements à sa liste de courses. Texte reconnu (peut contenir des erreurs) : ${JSON.stringify(txt)}`:"Écoute cet enregistrement : une personne dicte en français des changements à sa liste de courses."}
+Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null,"+" ou "-"]]}
 Règles :
-- Une entrée par produit à acheter, dans l'ordre. Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
-- Si la personne se corrige (« non, pas de beurre », « plutôt trois »), garde seulement la version finale.
+- Une entrée par produit, dans l'ordre. "+" = à mettre sur la liste (ajouter, mettre, remettre, rajouter, prendre, acheter, il faut, il n'y a plus de… ou simplement le produit nommé). "-" = à enlever de la liste (enlever, retirer, supprimer, pas de, plus besoin de, on a déjà…).
+- Le sens du verbe vaut pour tous les produits qui suivent, jusqu'au verbe suivant. Le verbe ne fait JAMAIS partie du nom.
+- Exemple : « enlever les oignons, mettre des cornichons et ajouter des pommes, enlever les saucisses, rajouter des merguez, des chipolatas » donne [["oignons",null,"-"],["cornichons",null,"+"],["pommes",null,"+"],["saucisses",null,"-"],["merguez",null,"+"],["chipolatas",null,"+"]].
+- « remplacer X par Y » ou « Y à la place de X » : X en "-", Y en "+".
+- Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
+- Si la personne se corrige (« plutôt trois »), garde seulement la version finale.
 - Quantité : nombre entier d'articles à prendre, seulement s'il est dit ; sinon null. « un », « une » = 1.
-- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1], « une douzaine d'œufs » donne ["œufs (12)",1].
+- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1,"+"], « une douzaine d'œufs » donne ["œufs (12)",1,"+"].
 - Nom court, sans article (le, la, des, du), sans marque ni précision qui n'a pas été dite.
+- Sur la liste en ce moment : ${JSON.stringify(L)}. Pour un produit à enlever, recopie le nom exact de la liste s'il y est.
 - Si le produit dit est clairement un de ces produits déjà connus du foyer, recopie son nom exactement ; dans le doute, garde les mots de la personne. Produits connus : ${JSON.stringify(K)}
 - Si rien n'est dit ou si aucun produit n'est nommé, rends "l":[]. N'invente jamais un produit.`}
-const VO_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12};
-function voSplit(txt){ // sans IA : on coupe aux virgules, aux « et » et devant les nombres et les articles
-  return txt.toLowerCase().split(/\s*[,.;]\s*|\s+(?:et|puis|plus)\s+|\s+(?=(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|\d+|des|du)\s)/)
-    .map(s=>{let q=null;s=s.trim().replace(/^(?:et|puis|il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)\s+/,"");const m=s.match(/^(\d+|[a-z]+)\s+(.+)/);
-      if(m&&(+m[1]||VO_NUM[m[1]])){q=+m[1]||VO_NUM[m[1]];s=m[2]}
-      return [s.replace(/^(?:des|du|de la|de l'|de|le|la|les|l'|d')\s*(?=\S)/,m=>/'$|\s$/.test(m)?"":m).trim(),q]}).filter(([s])=>s.length>1&&!/^(?:il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)$/.test(s))}
+const VO_NUM={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12};
+/* Ce qu'on peut dire : « enlever », « remettre », « ajouter », « remplacer X par Y », « X à la place de Y », « garder » (rien ne change)…
+   Le verbe donne le sens (+ ou -) des produits qui suivent, jusqu'au verbe suivant ; il ne s'écrit jamais dans la liste.
+   Sans accents, car comparé à voFlat(). Pas de « lookbehind » : les vieux iPhone refuseraient toute la page. Les tournures négatives passent avant : « il ne faut plus de » contient « il faut ». */
+const VO_SAY=[
+  ["+","n'oublie[sz]? (?:surtout )?pas|(?:il )?(?:n')?y a plus(?! besoin)|(?:on |nous |j' ?|je )?(?:n')?(?:ai|a|avons) plus(?! besoin)|(?:il )?(?:ne )?reste plus|(?:il )?(?:n')?en reste plus"],
+  ["-","(?:il )?(?:ne |n')?(?:faut|veux|veut|voulons|prends|prend|prenez|prendre|mets|mettre|mettez|ajoute[rz]?|rajoute[rz]?|achete[rz]?) (?:surtout )?(?:pas|plus)|(?:ne |n')?(?:pas|plus) (?:prendre|mettre|ajouter|rajouter|acheter)|(?:(?:on |j'|je )?(?:n')?(?:ai |a |avons )?)(?:pas|plus) besoin|(?:on a|j'ai|nous avons|il y a|y a) deja|(?:il )?(?:en )?reste (?:encore|deja)|enlev\\w*|retir(?:e[rsz]?|ons)|supprim\\w*|effac\\w*|ot(?:e[rsz]?)|vire[rsz]?|raye[rsz]?|annul\\w*|(?:non )?pas(?= d[e'])"],
+  ["r","remplac\\w*"],
+  ["1","(?:a la place|au lieu)(?= d[eu'])"],
+  ["=","gard(?:e[rsz]?|ons)|laiss(?:e[rsz]?|ons)"],
+  ["+","(?:re|r)?ajout\\w*|(?:re)?met(?:s|tre|tez|tons)|remis|(?:re)?pren(?:ds|dre|ez|ons)|r?achet\\w*|commande[rz]?|note[rz]?|(?:il )?(?:me |m'en |nous |en )?(?:faut|faudrait|faudra|manque)|(?:j'ai |on a |nous avons )?besoin|(?:je |on )?(?:veux|veut|voudrais|voudrait)|j'aimerais"]];
+const VO_VERB=new RegExp("([^\\w'-])(?:"+VO_SAY.map(x=>"("+x[1]+")").join("|")+")(?![\\w])(?:[- ](?:moi|nous))?","g");
+const VO_FILL=/([^\w'-])(?:(?:de|a|sur|dans) (?:la|ma|notre) liste(?: de courses| des courses)?|s'il (?:te|vous) plait|(?:est-ce que )?(?:tu peux|tu pourrais|vous pouvez|on peut|on va|je vais|il va)|peux-tu|pourrais-tu|pouvez-vous|(?:a la place|au lieu)(?! d[eu'])|euh+|heu+|alors|voila|ensuite|donc|egalement|aussi|merci|d'accord|c'est tout)(?![\w-])/g;
+const VO_PREP=new Set("à a au aux de en pour avec sur sous par sans dans contre".split(" "));
+const VO_UNIT={g:"g",gr:"g",gramme:"g",grammes:"g",kg:"kg",kilo:"kg",kilos:"kg",l:"l",litre:"l",litres:"l",cl:"cl",ml:"ml"};
+const voFlat=s=>[...s].map(c=>c.normalize("NFD")[0]).join("");
+const voNum=w=>VO_NUM[w]||(/^\d+(?:§\d+)?$/.test(w)?parseFloat(w.replace("§",".")):0);
+function voItems(txt){ // un morceau sans verbe : « deux laits des tomates et 500 g de farine »
+  const W=txt.replace(/[,;:!?.\n]+/g," | ").split(/\s+/).filter(Boolean),out=[];let cur=[];
+  const end=()=>{let w=cur,q=null;cur=[];
+    const art=()=>{while(w.length&&(/^(?:des|du|de|le|la|les|d'|l')$/.test(w[0])))w=w.slice(1);if(w.length)w=[w[0].replace(/^[dl]'(?=.)/,""),...w.slice(1)]};
+    art();const n=w.length>1?voNum(w[0]):0,u=n&&VO_UNIT[w[1]];
+    if(u&&w.length>2){const m=w[0]in VO_NUM?String(VO_NUM[w[0]]):w[0].replace("§",",");w=w.slice(2);art();w=[...w,m,u];q=1}
+    else if(n>=1&&n<100&&n%1===0&&!u){q=n;w=w.slice(1);art()}
+    const s=w.join(" ").replace(/§/g,",").replace(/^(?:non|oui|plutot|plutôt|puis|encore) /,"").trim();
+    if(s.length>1&&!voNum(s)&&!/^(?:non|oui|ça|ca|cela|tout|rien|liste|moi|nous|plutôt|plutot|en|encore|ok|bon|de|la|le|les|des|du|et|plus)$/.test(s))out.push([s.slice(0,80),q])};
+  W.forEach((w,i)=>{const p=cur[cur.length-1],nx=W[i+1]||"",n2=W[i+2]||"";
+    if(w==="|"||w==="et"||w==="puis"||w==="plus"){end();return}
+    const num=voNum(w)&&!(/^\d/.test(w)&&(VO_UNIT[nx]&&!/^d(?:e$|')/.test(n2))),art=/^(?:des|du|le|la|les)$/.test(w)||/^l'/.test(w)||(w==="de"&&(nx==="la"||/^l'/.test(nx)));
+    if(cur.length&&(num||art)&&!VO_PREP.has(p)&&!voNum(p))end();
+    cur.push(w)});
+  end();return out}
+function voSplit(txt){ // rend [nom, quantité ou null, "+" ou "-"], dans l'ordre où c'est dit
+  let s=" "+String(txt||"").toLowerCase().replace(/[’`]/g,"'").replace(/(\d)[.,](\d)/g,"$1§$2").replace(/(\d)(kg|g|gr|cl|ml|l)(?![a-zà-ÿ])/g,"$1 $2").replace(/\s+/g," ")+" ";
+  s=s.normalize("NFC").replace(/( (?!du |de |le |des )\S+,?) mais (?=\S)/g,"$1 , ajouter "); // « mais », pas « maïs »
+  for(const m of [...voFlat(s).matchAll(VO_FILL)].reverse())s=s.slice(0,m.index)+" , "+s.slice(m.index+m[0].length);
+  const out=[];let op="+",once=null,pos=0,rep=false;
+  const part=t=>{let L;
+    if(rep){const i=t.search(/ par /);if(i>=0){voItems(t.slice(0,i)).forEach(x=>out.push([...x,"-"]));t=t.slice(i+5);op="+";rep=false}}
+    L=voItems(t);if(op!=="=")L.forEach((x,i)=>out.push([...x,once&&i===0?once:op]));if(L.length)once=null};
+  for(const m of voFlat(s).matchAll(VO_VERB)){part(s.slice(pos,m.index));pos=m.index+m[0].length;const k=VO_SAY[m.slice(2).findIndex(x=>x!=null)][0];
+    once=null;rep=k==="r";if(k==="1"){once="-";op="+"}else op=k==="r"?"-":k}
+  part(s.slice(pos));return out}
+/* L'IA rend déjà le sens ; si un verbe lui échappe dans un nom, on le relit ici. */
+function voFix(l){return (Array.isArray(l)?l:[]).slice(0,60).flatMap(x=>{const a=Array.isArray(x)?x:[x],n=String(a[0]||"").trim(),op=a[2]==="-"?"-":"+";
+  if(!n)return [];return voHasVerb(n)?voSplit(n).map(y=>[y[0],y[1]||a[1],op==="-"?"-":y[2]]):[[n,a[1],op]]})}
+const voHasVerb=n=>{const f=" "+voFlat(String(n).toLowerCase().replace(/’/g,"'"))+" ",m=[...f.matchAll(VO_VERB)][0];return !!m&&m.index===0};
+/* Retrouver un produit de la liste d'après ce qui est dit : mêmes mots d'abord, sinon « saucisses » pour « saucisses de Toulouse ». */
+const voWords=n=>shopWords(n).filter(w=>!/^(?:de|du|des|la|le|les|au|aux|et|en)$/.test(w));
+const voSame=(a,b)=>{const x=voWords(a).sort().join(" ");return !!x&&x===voWords(b).sort().join(" ")};
+function voFind(n,L){const a=voWords(n);if(!a.length)return null;const terre=a.includes("terre"),by=(f,d)=>L.filter(o=>{const b=voWords(o.n);return b.includes("terre")===terre&&f(b)}).sort((x,y)=>d*(voWords(x.n).length-voWords(y.n).length))[0];
+  return L.find(o=>voSame(o.n,n))||by(b=>a.every(w=>b.includes(w)),1)||by(b=>b.length&&b.every(w=>a.includes(w)),-1)||null}
 
 const nomL = l => String(l.n || l.p || "");
 const maj1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-const mots = n => shopWords(n).join(" ");
 
 /** Rejoue un geste sur les données ; rend l'identifiant touché, ou null s'il n'a plus lieu d'être. */
 function appliquer(m, g) {
@@ -125,6 +175,7 @@ function appliquer(m, g) {
   }
   const id = "__shop:" + g.k;
   if (g.t === "del") { if (g.prev) m[id] = { ...g.prev, ts: g.ts }; else m[id] = null; return id; }
+  if (g.t === "have") { m[id] = { n: g.n, st: "have", until: g.until, ck: false, by: (lien && lien.me) || "", ts: g.ts }; return id; }
   m[id] = { ...(m[id] || {}), n: g.n, st: "list", ck: !!g.ck, by: (lien && lien.me) || "", ts: g.ts, ...(g.q ? { q: g.q } : {}) }; return id;
 }
 // Un fichier par geste : deux widgets qui tournent en même temps ne peuvent pas s'effacer l'un l'autre.
@@ -245,36 +296,44 @@ async function relier() {
   Keychain.set(CLE, JSON.stringify(lien)); await dire("C'est relié !", "Vous pouvez poser les widgets sur l'écran d'accueil.", ["Parfait"]); return true;
 }
 async function comprendre(dit) {
-  const K = [...new Set([...shopItems().filter(o => !o.ck).map(o => o.n), ...shopHabits().sort((a, b) => b.nd - a.nd).map(h => h.n)])].slice(0, 200);
-  try {
-    const r = await rpc("nf_ai", { p_foyer: lien.f, p_body: { contents: [{ role: "user", parts: [{ text: consigne(dit, K) }] }], generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } } }, 12);
-    if (r.status !== 200) throw new Error("ia " + r.status); const t = r.body.candidates[0].content.parts.map(p => p.text || "").join(""), o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); if (Array.isArray(o.l)) return o.l;
+  const L = shopItems().filter(o => !o.ck).map(o => o.n), K = [...new Set([...L, ...shopHabits().sort((a, b) => b.nd - a.nd).map(h => h.n)])].slice(0, 200);
+  const corps = { contents: [{ role: "user", parts: [{ text: voAsk(dit, L, K) }] }], generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } };
+  for (const p of [{ ...corps, _model: "gemini-3.5-flash-lite" }, corps]) try { // le modèle rapide d'abord
+    const r = await rpc("nf_ai", { p_foyer: lien.f, p_body: p }, 10); if (r.status === 401) break; if (r.status !== 200) throw new Error("ia " + r.status);
+    const t = r.body.candidates[0].content.parts.map(p => p.text || "").join(""), o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); if (Array.isArray(o.l)) return o.l;
   } catch (e) { console.warn(String(e)); }
-  return voSplit(dit.replace(/\n+/g, ", ").replace(/(\d+) ?(g|gr|grammes?|kg|kilos?|l|litres?|cl|ml) (?:de |d['’])([^,.;]+?)(?=\s*(?:[,.;]|$|\s(?:et|puis|des|du|un|une|deux|trois|quatre|cinq|six|\d+)\s))/gi, (_, n, u, p) => `un ${p}§${n}§${/^kilo/i.test(u) ? "kg" : /^litre/i.test(u) ? "l" : /^g/i.test(u) ? "g" : u}`)).map(([n, q]) => [n.replace(/§/g, " "), q]);
+  return voSplit(dit);
 }
-function ajouter(l) {
-  const now = shopItems(), out = {}, ts = Date.now();
-  for (const x of l.slice(0, 60)) {
-    let n = String((Array.isArray(x) ? x[0] : x) || "").trim().slice(0, 80), k = shopKey(n); if (n.length < 2) continue;
-    const q0 = Array.isArray(x) ? Math.round(+x[1]) : 0, q = q0 > 0 ? Math.min(99, q0) : 0, on = now.find(o => o.k === k) || now.find(o => mots(o.n) && mots(o.n) === mots(n)); if (on) { k = on.k; n = on.n; }
-    if (out[k]) { if (q) out[k].q = q; continue; } out[k] = { t: "add", k, n, q: q || (on && !on.ck ? on.q : 1), ts, ...(shop[k] ? { prev: shop[k] } : {}) };
+/** Ajoute et enlève, dans l'ordre où c'est dit. tous = ce qui a changé depuis l'ouverture ; rend les produits introuvables. */
+function changer(l, tous) {
+  const rien = []; const noter = (g, plus) => { geste(g); const i = tous.findIndex(x => x.k === g.k); const prev = i >= 0 ? tous.splice(i, 1)[0].prev : shop[g.k] || null; tous.push({ k: g.k, n: g.n, q: g.q, plus, prev }); charger(); };
+  const enlever = o => { const h = shopHabits().find(h => h.k === o.k); noter(h && h.nd >= 2 ? { t: "have", k: o.k, n: h.n, until: isoD(new Date(Date.now() + Math.max(7, h.iv || 7) * DAY)), ts: Date.now() } : { t: "del", k: o.k, n: o.n, ts: Date.now() }, false); };
+  for (const o of shopItems()) if (!o.auto && voHasVerb(o.n)) enlever(o); // phrases écrites telles quelles par la première version
+  for (const [n0, q0, op] of voFix(l)) {
+    const n = n0.slice(0, 80), now = shopItems(); let k = shopKey(n); if (!k) continue;
+    if (op === "-") { const o = voFind(n, now); if (o) enlever(o); else if (!tous.some(x => !x.plus && voSame(x.n, n))) rien.push(n); continue; }
+    const on = now.find(o => o.k === k) || now.find(o => voSame(o.n, n)), q1 = Math.round(+q0), q = q1 > 0 ? Math.min(99, q1) : on && !on.ck ? on.q : 1; if (on) k = on.k;
+    noter({ t: "add", k, n: on ? on.n : n, q, ts: Date.now() }, true);
   }
-  const G = Object.values(out); G.forEach(geste); return G;
+  return rien;
 }
 async function dicter() {
   if (!lien && !await relier()) return; charger(); const tous = [];
   for (;;) {
+    const frais = synchro(); // pendant qu'on parle, on récupère ce que l'autre téléphone vient de changer
     let dit = ""; try { dit = String(await Dictation.start("fr") || "").trim(); } catch (e) { await dire("Le micro ne répond pas", "Autorisez le micro et la reconnaissance vocale pour Scriptable dans les réglages de l'iPhone.", ["D'accord"]); return; }
     if (!dit) { if (await dire("Je n'ai rien entendu", "", ["Recommencer", "Fermer"]) === 0) continue; return; }
-    const G = ajouter(await comprendre(dit)); for (const g of G) { const i = tous.findIndex(x => x.k === g.k); if (i >= 0) { g.prev = tous[i].prev; tous.splice(i, 1); } tous.push(g); }
-    const ok = await synchro(); charger();
-    if (!G.length) { if (await dire("Je n'ai pas entendu de produit", `J'ai compris : « ${dit} »`, ["Recommencer", "Fermer"]) === 0) continue; return; }
-    const c = await dire("C'est sur la liste", tous.map(g => "• " + maj1(g.n) + (g.q > 1 ? " × " + g.q : "")).join("\n") + (ok ? "" : "\n\nPas de réseau : ce sera envoyé plus tard."), ["Dicter encore", "Retirer un produit", "C'est bon"]);
-    if (c === 0) continue; if (c === 1) await retirer(tous); return;
+    await frais; charger();
+    const rien = changer(await comprendre(dit), tous), ok = await synchro(); charger();
+    const perdu = rien.length ? `Pas sur la liste : ${rien.join(", ")}` : "";
+    if (!tous.length) { if (await dire(perdu ? "Rien à changer" : "Je n'ai pas entendu de produit", perdu || `J'ai compris : « ${dit} »`, ["Recommencer", "Fermer"]) === 0) continue; return; }
+    const lignes = (t, L) => L.length ? t + "\n" + L.map(g => (g.plus ? "+ " : "− ") + maj1(g.n) + (g.plus && g.q > 1 ? " × " + g.q : "")).join("\n") : "";
+    const c = await dire("C'est noté", [lignes("Ajouté", tous.filter(g => g.plus)), lignes("Enlevé", tous.filter(g => !g.plus)), perdu, ok ? "" : "Pas de réseau : ce sera envoyé plus tard."].filter(Boolean).join("\n\n"), ["Dicter encore", "Corriger", "C'est bon"]);
+    if (c === 0) continue; if (c === 1) await corriger(tous); return;
   }
 }
-async function retirer(tous) {
-  while (tous.length) { const i = await dire("Que faut-il retirer ?", "", [...tous.map(g => maj1(g.n)), "Terminé"]); if (i >= tous.length) return; const [g] = tous.splice(i, 1); geste({ t: "del", k: g.k, ts: Date.now(), ...(g.prev ? { prev: g.prev } : {}) }); await synchro(); charger(); }
+async function corriger(tous) {
+  while (tous.length) { const i = await dire("Que faut-il annuler ?", "", [...tous.map(g => (g.plus ? "Ajout : " : "Retrait : ") + maj1(g.n)), "Terminé"]); if (i >= tous.length) return; const [g] = tous.splice(i, 1); geste({ t: "del", k: g.k, ts: Date.now(), ...(g.prev ? { prev: g.prev } : {}) }); await synchro(); charger(); }
 }
 async function nouvelle() {
   try { const r = new Request(SOURCE), t = await r.loadString(); if (r.response.statusCode !== 200 || !t.startsWith("// Notre budget")) throw new Error("source"); const f = /com~apple~CloudDocs|Mobile Documents/.test(module.filename) ? FileManager.iCloud() : fm; f.writeString(module.filename, t); await dire("Script à jour", "Fermez puis rouvrez Scriptable.", ["D'accord"]); }

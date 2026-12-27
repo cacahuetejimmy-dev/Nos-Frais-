@@ -35,9 +35,11 @@ const SZ={small:[158,158],medium:[338,158],large:[338,354]},shot=(w,f)=>`<div st
   // l'autre téléphone a changé la dépense entre-temps
   put("a",{...base.get("a").data,label:"changé",used:{2:"jete"}});w=await run({fam:"medium",param:"finir",action:"mange:1:a"});let a=base.get("a").data;assert(a.label==="changé"&&a.used[1]==="mange"&&a.used[2]==="jete"&&a.usedAt[1]==="2026-12-27");im.push(shot(w,"medium"));console.log(texts(w));
   await run({fam:"medium",param:"finir",action:"annule"});a=base.get("a").data;assert(!(1 in a.used)&&a.used[2]==="jete");
-  // dictée sans IA, puis avec, puis retrait
-  dict=["deux laits des tomates et 500 g de sucre glace","un kiwi"];rep=["Dicter encore","Retirer un produit","Kiwi","Terminé"];alertes=[];await run({q:{faire:"dicter"}});console.log(alertes[0][1]);assert.equal(base.get("__shop:lait").data.q,2);assert.equal(base.get("__shop:lait").data.ck,false);assert(base.get("__shop:sucre glace 500 g"));assert(base.get("__shop:kiwi").deleted);
-  ia='{"l":[["Chocolat",null],["Lait",3]]}';dict=["euh du chocolat et trois laits"];rep=["C'est bon"];await run({q:{faire:"dicter"}});assert.equal(base.get("__shop:lait").data.q,3);assert(base.get("__shop:chocolat"));
+  // dictée sans IA : ajouts et retraits mêlés, puis correction ; puis avec l'IA
+  for(const n of ["Oignons","Saucisses de Toulouse","enlever les oignons"])put("__shop:"+n.toLowerCase(),{n,st:"list",ck:false,q:1,ts:FX-1000});
+  dict=["Enlever les oignons mettre des cornichons et ajouter des pommes enlever les saucisses rajouter des merguez des chipolatas","trois laits et enlever les kiwis"];rep=["Dicter encore","Corriger","Ajout : Pommes","Terminé"];alertes=[];await run({q:{faire:"dicter"}});console.log(alertes[0][1]+"\n--\n"+alertes[1][1]);
+  const sur=k=>{const r=base.get("__shop:"+k);return !!r&&!r.deleted&&r.data.st==="list"};assert(["cornichons","merguez","chipolatas"].every(sur));assert(!["oignons","saucisses de toulouse","enlever les oignons","pommes"].some(sur));assert.equal(base.get("__shop:lait").data.q,3);assert.equal(base.get("__shop:lait").data.ck,false);
+  ia='{"l":[["Chocolat",null,"+"],["Lait",null,"-"],["remettre du beurre",2]]}';dict=["du chocolat, enlève le lait"];rep=["C'est bon"];await run({q:{faire:"dicter"}});assert(!sur("lait")&&sur("chocolat")&&base.get("__shop:beurre").data.q===2);
   dict=[""];rep=["Fermer"];await run({q:{faire:"dicter"}});
   console.log("OK");
 })().catch(e=>{console.error(e);process.exit(1)});

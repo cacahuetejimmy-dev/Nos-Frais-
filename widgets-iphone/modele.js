@@ -18,7 +18,6 @@ let exps = [], shop = {}, cfg = {};
 /*APPLI*/
 const nomL = l => String(l.n || l.p || "");
 const maj1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-const mots = n => shopWords(n).join(" ");
 
 /** Rejoue un geste sur les données ; rend l'identifiant touché, ou null s'il n'a plus lieu d'être. */
 function appliquer(m, g) {
@@ -29,6 +28,7 @@ function appliquer(m, g) {
   }
   const id = "__shop:" + g.k;
   if (g.t === "del") { if (g.prev) m[id] = { ...g.prev, ts: g.ts }; else m[id] = null; return id; }
+  if (g.t === "have") { m[id] = { n: g.n, st: "have", until: g.until, ck: false, by: (lien && lien.me) || "", ts: g.ts }; return id; }
   m[id] = { ...(m[id] || {}), n: g.n, st: "list", ck: !!g.ck, by: (lien && lien.me) || "", ts: g.ts, ...(g.q ? { q: g.q } : {}) }; return id;
 }
 // Un fichier par geste : deux widgets qui tournent en même temps ne peuvent pas s'effacer l'un l'autre.
@@ -149,36 +149,44 @@ async function relier() {
   Keychain.set(CLE, JSON.stringify(lien)); await dire("C'est relié !", "Vous pouvez poser les widgets sur l'écran d'accueil.", ["Parfait"]); return true;
 }
 async function comprendre(dit) {
-  const K = [...new Set([...shopItems().filter(o => !o.ck).map(o => o.n), ...shopHabits().sort((a, b) => b.nd - a.nd).map(h => h.n)])].slice(0, 200);
-  try {
-    const r = await rpc("nf_ai", { p_foyer: lien.f, p_body: { contents: [{ role: "user", parts: [{ text: consigne(dit, K) }] }], generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } } }, 12);
-    if (r.status !== 200) throw new Error("ia " + r.status); const t = r.body.candidates[0].content.parts.map(p => p.text || "").join(""), o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); if (Array.isArray(o.l)) return o.l;
+  const L = shopItems().filter(o => !o.ck).map(o => o.n), K = [...new Set([...L, ...shopHabits().sort((a, b) => b.nd - a.nd).map(h => h.n)])].slice(0, 200);
+  const corps = { contents: [{ role: "user", parts: [{ text: voAsk(dit, L, K) }] }], generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } };
+  for (const p of [{ ...corps, _model: "gemini-3.5-flash-lite" }, corps]) try { // le modèle rapide d'abord
+    const r = await rpc("nf_ai", { p_foyer: lien.f, p_body: p }, 10); if (r.status === 401) break; if (r.status !== 200) throw new Error("ia " + r.status);
+    const t = r.body.candidates[0].content.parts.map(p => p.text || "").join(""), o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); if (Array.isArray(o.l)) return o.l;
   } catch (e) { console.warn(String(e)); }
-  return voSplit(dit.replace(/\n+/g, ", ").replace(/(\d+) ?(g|gr|grammes?|kg|kilos?|l|litres?|cl|ml) (?:de |d['’])([^,.;]+?)(?=\s*(?:[,.;]|$|\s(?:et|puis|des|du|un|une|deux|trois|quatre|cinq|six|\d+)\s))/gi, (_, n, u, p) => `un ${p}§${n}§${/^kilo/i.test(u) ? "kg" : /^litre/i.test(u) ? "l" : /^g/i.test(u) ? "g" : u}`)).map(([n, q]) => [n.replace(/§/g, " "), q]);
+  return voSplit(dit);
 }
-function ajouter(l) {
-  const now = shopItems(), out = {}, ts = Date.now();
-  for (const x of l.slice(0, 60)) {
-    let n = String((Array.isArray(x) ? x[0] : x) || "").trim().slice(0, 80), k = shopKey(n); if (n.length < 2) continue;
-    const q0 = Array.isArray(x) ? Math.round(+x[1]) : 0, q = q0 > 0 ? Math.min(99, q0) : 0, on = now.find(o => o.k === k) || now.find(o => mots(o.n) && mots(o.n) === mots(n)); if (on) { k = on.k; n = on.n; }
-    if (out[k]) { if (q) out[k].q = q; continue; } out[k] = { t: "add", k, n, q: q || (on && !on.ck ? on.q : 1), ts, ...(shop[k] ? { prev: shop[k] } : {}) };
+/** Ajoute et enlève, dans l'ordre où c'est dit. tous = ce qui a changé depuis l'ouverture ; rend les produits introuvables. */
+function changer(l, tous) {
+  const rien = []; const noter = (g, plus) => { geste(g); const i = tous.findIndex(x => x.k === g.k); const prev = i >= 0 ? tous.splice(i, 1)[0].prev : shop[g.k] || null; tous.push({ k: g.k, n: g.n, q: g.q, plus, prev }); charger(); };
+  const enlever = o => { const h = shopHabits().find(h => h.k === o.k); noter(h && h.nd >= 2 ? { t: "have", k: o.k, n: h.n, until: isoD(new Date(Date.now() + Math.max(7, h.iv || 7) * DAY)), ts: Date.now() } : { t: "del", k: o.k, n: o.n, ts: Date.now() }, false); };
+  for (const o of shopItems()) if (!o.auto && voHasVerb(o.n)) enlever(o); // phrases écrites telles quelles par la première version
+  for (const [n0, q0, op] of voFix(l)) {
+    const n = n0.slice(0, 80), now = shopItems(); let k = shopKey(n); if (!k) continue;
+    if (op === "-") { const o = voFind(n, now); if (o) enlever(o); else if (!tous.some(x => !x.plus && voSame(x.n, n))) rien.push(n); continue; }
+    const on = now.find(o => o.k === k) || now.find(o => voSame(o.n, n)), q1 = Math.round(+q0), q = q1 > 0 ? Math.min(99, q1) : on && !on.ck ? on.q : 1; if (on) k = on.k;
+    noter({ t: "add", k, n: on ? on.n : n, q, ts: Date.now() }, true);
   }
-  const G = Object.values(out); G.forEach(geste); return G;
+  return rien;
 }
 async function dicter() {
   if (!lien && !await relier()) return; charger(); const tous = [];
   for (;;) {
+    const frais = synchro(); // pendant qu'on parle, on récupère ce que l'autre téléphone vient de changer
     let dit = ""; try { dit = String(await Dictation.start("fr") || "").trim(); } catch (e) { await dire("Le micro ne répond pas", "Autorisez le micro et la reconnaissance vocale pour Scriptable dans les réglages de l'iPhone.", ["D'accord"]); return; }
     if (!dit) { if (await dire("Je n'ai rien entendu", "", ["Recommencer", "Fermer"]) === 0) continue; return; }
-    const G = ajouter(await comprendre(dit)); for (const g of G) { const i = tous.findIndex(x => x.k === g.k); if (i >= 0) { g.prev = tous[i].prev; tous.splice(i, 1); } tous.push(g); }
-    const ok = await synchro(); charger();
-    if (!G.length) { if (await dire("Je n'ai pas entendu de produit", `J'ai compris : « ${dit} »`, ["Recommencer", "Fermer"]) === 0) continue; return; }
-    const c = await dire("C'est sur la liste", tous.map(g => "• " + maj1(g.n) + (g.q > 1 ? " × " + g.q : "")).join("\n") + (ok ? "" : "\n\nPas de réseau : ce sera envoyé plus tard."), ["Dicter encore", "Retirer un produit", "C'est bon"]);
-    if (c === 0) continue; if (c === 1) await retirer(tous); return;
+    await frais; charger();
+    const rien = changer(await comprendre(dit), tous), ok = await synchro(); charger();
+    const perdu = rien.length ? `Pas sur la liste : ${rien.join(", ")}` : "";
+    if (!tous.length) { if (await dire(perdu ? "Rien à changer" : "Je n'ai pas entendu de produit", perdu || `J'ai compris : « ${dit} »`, ["Recommencer", "Fermer"]) === 0) continue; return; }
+    const lignes = (t, L) => L.length ? t + "\n" + L.map(g => (g.plus ? "+ " : "− ") + maj1(g.n) + (g.plus && g.q > 1 ? " × " + g.q : "")).join("\n") : "";
+    const c = await dire("C'est noté", [lignes("Ajouté", tous.filter(g => g.plus)), lignes("Enlevé", tous.filter(g => !g.plus)), perdu, ok ? "" : "Pas de réseau : ce sera envoyé plus tard."].filter(Boolean).join("\n\n"), ["Dicter encore", "Corriger", "C'est bon"]);
+    if (c === 0) continue; if (c === 1) await corriger(tous); return;
   }
 }
-async function retirer(tous) {
-  while (tous.length) { const i = await dire("Que faut-il retirer ?", "", [...tous.map(g => maj1(g.n)), "Terminé"]); if (i >= tous.length) return; const [g] = tous.splice(i, 1); geste({ t: "del", k: g.k, ts: Date.now(), ...(g.prev ? { prev: g.prev } : {}) }); await synchro(); charger(); }
+async function corriger(tous) {
+  while (tous.length) { const i = await dire("Que faut-il annuler ?", "", [...tous.map(g => (g.plus ? "Ajout : " : "Retrait : ") + maj1(g.n)), "Terminé"]); if (i >= tous.length) return; const [g] = tous.splice(i, 1); geste({ t: "del", k: g.k, ts: Date.now(), ...(g.prev ? { prev: g.prev } : {}) }); await synchro(); charger(); }
 }
 async function nouvelle() {
   try { const r = new Request(SOURCE), t = await r.loadString(); if (r.response.statusCode !== 200 || !t.startsWith("// Notre budget")) throw new Error("source"); const f = /com~apple~CloudDocs|Mobile Documents/.test(module.filename) ? FileManager.iCloud() : fm; f.writeString(module.filename, t); await dire("Script à jour", "Fermez puis rouvrez Scriptable.", ["D'accord"]); }
