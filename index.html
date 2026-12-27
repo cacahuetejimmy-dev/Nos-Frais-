@@ -1167,7 +1167,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 87</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 88</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1191,8 +1191,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       </div>
       <div id="syOn" hidden>
         <p class="note" id="syInfo"></p>
-        <div class="tools" style="margin:8px 0"><button class="p" id="syQr">📱 Afficher le QR code</button><button id="syInvite">Envoyer le lien par message</button><button id="syNow">Synchroniser maintenant</button><button id="syQuit">Quitter l'espace commun</button></div>
-        <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre partenaire, qui l'ouvre sur son téléphone et appuie sur « Rejoindre ».</p>
+        <div class="tools" style="margin:8px 0"><button class="p" id="syQr">📱 Afficher le QR code</button><button id="syInvite">Envoyer le lien par message</button><button id="syNow">Synchroniser maintenant</button><button id="syCode2">🔑 Changer le code du foyer</button><button id="syQuit">Quitter l'espace commun</button></div>
+        <p class="note">L'invitation est la clé de votre espace : envoyez-la seulement à votre partenaire, qui l'ouvre sur son téléphone et accepte de le relier. Un téléphone perdu, un lien parti au mauvais endroit ? Changez le code du foyer : les anciens liens ne marchent plus.</p>
       </div>
       <p class="note" id="syMsg"></p>
     </details>
@@ -2295,6 +2295,8 @@ async function ocrScan(f){
 }
 /* ---------- partage à deux (Supabase) ---------- */
 const SYNC_SQL="-- Nos frais : espace commun du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\ncreate table if not exists nf_items(\n  foyer text not null,\n  id text not null,\n  data jsonb,\n  deleted boolean not null default false,\n  updated_at timestamptz not null default clock_timestamp(),\n  primary key(foyer,id)\n);\nalter table nf_items enable row level security;\nrevoke all on nf_items from anon, authenticated;\ncreate or replace function nf_pull(p_foyer text, p_since timestamptz)\nreturns setof nf_items language sql security definer set search_path=public as $$\n  select * from nf_items\n  where foyer=p_foyer and length(p_foyer)>=20 and updated_at>coalesce(p_since,'epoch'::timestamptz)\n  order by updated_at\n$$;\ncreate or replace function nf_push(p_foyer text, p_items jsonb)\nreturns timestamptz language plpgsql security definer set search_path=public as $$\ndeclare it jsonb;\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  for it in select * from jsonb_array_elements(p_items) loop\n    insert into nf_items(foyer,id,data,deleted,updated_at)\n    values(p_foyer,it->>'id',it->'data',coalesce((it->>'deleted')::boolean,false),clock_timestamp())\n    on conflict(foyer,id) do update set data=excluded.data,deleted=excluded.deleted,updated_at=clock_timestamp();\n  end loop;\n  return clock_timestamp();\nend $$;\nrevoke all on function nf_pull(text,timestamptz), nf_push(text,jsonb) from public;\ngrant execute on function nf_pull(text,timestamptz), nf_push(text,jsonb) to anon, authenticated;\n";
+// Changer le code du foyer (copie de supabase-code.sql)
+const CODE_SQL="-- Notre budget : changer le code du foyer (\u00e0 coller une seule fois dans Supabase \u203a SQL Editor, puis Run)\n-- Codes qui ne servent plus : seule leur empreinte est gard\u00e9e.\ncreate table if not exists nf_codes_finis(\n  empreinte text primary key,\n  fini_le timestamptz not null default clock_timestamp()\n);\nalter table nf_codes_finis enable row level security;\nrevoke all on nf_codes_finis from anon, authenticated;\ncreate or replace function nf_code_actif(p_foyer text)\nreturns void language plpgsql security definer set search_path=public as $$\nbegin\n  if exists(select 1 from nf_codes_finis where empreinte=encode(sha256(convert_to(p_foyer,'UTF8')),'hex')) then\n    raise exception 'foyer_change';\n  end if;\nend $$;\ncreate or replace function nf_pull(p_foyer text, p_since timestamptz)\nreturns setof nf_items language plpgsql security definer set search_path=public as $$\nbegin\n  perform nf_code_actif(p_foyer);\n  return query select * from nf_items\n    where foyer=p_foyer and length(p_foyer)>=20 and updated_at>coalesce(p_since,'epoch'::timestamptz)\n    order by updated_at;\nend $$;\ncreate or replace function nf_push(p_foyer text, p_items jsonb)\nreturns timestamptz language plpgsql security definer set search_path=public as $$\ndeclare it jsonb;\nbegin\n  if length(p_foyer)<20 then raise exception 'code foyer trop court'; end if;\n  -- un envoi en cours se termine avant un changement de code, jamais au milieu\n  perform pg_advisory_xact_lock_shared(hashtextextended(p_foyer,0));\n  perform nf_code_actif(p_foyer);\n  for it in select * from jsonb_array_elements(p_items) loop\n    insert into nf_items(foyer,id,data,deleted,updated_at)\n    values(p_foyer,it->>'id',it->'data',coalesce((it->>'deleted')::boolean,false),clock_timestamp())\n    on conflict(foyer,id) do update set data=excluded.data,deleted=excluded.deleted,updated_at=clock_timestamp();\n  end loop;\n  return clock_timestamp();\nend $$;\n-- tout passe d'un coup sous le nouveau code ; l'ancien ne donne plus acc\u00e8s \u00e0 rien\ncreate or replace function nf_change_code(p_foyer text, p_nouveau text)\nreturns boolean language plpgsql security definer set search_path=public as $$\nbegin\n  if length(coalesce(p_nouveau,''))<32 or p_nouveau=p_foyer then raise exception 'nouveau code refus\u00e9'; end if;\n  perform pg_advisory_xact_lock(hashtextextended(p_foyer,0));\n  perform nf_code_actif(p_foyer);\n  perform nf_code_actif(p_nouveau);\n  if not exists(select 1 from nf_items where foyer=p_foyer) then raise exception 'foyer inconnu'; end if;\n  if exists(select 1 from nf_items where foyer=p_nouveau) then raise exception 'nouveau code refus\u00e9'; end if;\n  insert into nf_codes_finis(empreinte) values(encode(sha256(convert_to(p_foyer,'UTF8')),'hex'));\n  update nf_items set foyer=p_nouveau where foyer=p_foyer;\n  if to_regclass('public.nf_secrets') is not null then update nf_secrets set foyer=p_nouveau where foyer=p_foyer; end if;\n  if to_regclass('public.nf_memos') is not null then update nf_memos set foyer=p_nouveau where foyer=p_foyer; end if;\n  -- chaque t\u00e9l\u00e9phone reli\u00e9 de nouveau se r\u00e9inscrit seul aux alertes\n  if to_regclass('public.nf_alertes') is not null then delete from nf_alertes where foyer=p_foyer; end if;\n  if to_regclass('public.nf_alertes_cle') is not null then delete from nf_alertes_cle where foyer=p_foyer; end if;\n  return true;\nend $$;\nrevoke all on function nf_code_actif(text) from public, anon, authenticated;\nrevoke all on function nf_pull(text,timestamptz), nf_push(text,jsonb), nf_change_code(text,text) from public;\ngrant execute on function nf_pull(text,timestamptz), nf_push(text,jsonb), nf_change_code(text,text) to anon, authenticated;\nnotify pgrst, 'reload schema';\n";
 const SYK="frais-sync";
 let sy=(()=>{try{return JSON.parse(localStorage.getItem(SYK)||"{}")}catch(e){return {}}})();
 const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(sy))}catch(e){}};
@@ -2304,7 +2306,7 @@ const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/
 const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
 function syInviteCode(){return b64u(JSON.stringify({u:sy.u,k:sy.k,f:sy.f}))}
 function syInviteLink(){return location.origin+location.pathname+"#rejoindre="+syInviteCode()}
-function syDecode(txt){const m=String(txt).trim().match(/(?:rejoindre=)?([A-Za-z0-9_-]{40,})\s*$/);if(!m)return null;try{const o=JSON.parse(unb64u(m[1]));return o.u&&o.k&&o.f?o:null}catch(e){return null}}
+function syDecode(txt){const m=String(txt).trim().match(/(?:rejoindre=)?([A-Za-z0-9_-]{40,})\s*$/);if(!m)return null;try{const o=JSON.parse(unb64u(m[1]));return /^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/*$/i.test(o.u)&&String(o.k||"").length>=20&&String(o.f||"").length>=20?o:null}catch(e){return null}}
 async function syRpc(fn,body,signal){
   const h={"Content-Type":"application/json",apikey:sy.k};if(/^eyJ/.test(sy.k))h.Authorization="Bearer "+sy.k;
   const r=await fetch(sy.u.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal});
@@ -2316,7 +2318,7 @@ function syLocalItems(){const m={};for(const e of exps)m[e.id]=e;m.__cfg=cfg;for
 // Prénom à afficher pour une suppression venue d'ailleurs ; "" si on ne sait pas (l'alerte se passe alors de nom)
 function shopWhoIs(by){if(by)return by===myName()?"":by;try{return String(mvOther()||"").trim().split(/\s+/)[0]}catch(e){return ""}}
 async function syncNow(){
-  if(!syOn())return;if(syBusy){syAgain=true;return}
+  if(!syOn()||sy.old)return;if(syBusy){syAgain=true;return}
   syBusy=true;
   try{
     sy.known=sy.known||{};
@@ -2347,16 +2349,60 @@ async function syncNow(){
     delete sy.join;sySave();
     if(changed){try{localStorage.setItem(LS,JSON.stringify({cfg,exps}))}catch(e){}render()}
     syLast=new Date();syErr="";foyerCheck();
-  }catch(e){syErr=String(e.message||e)}
+  }catch(e){syErr=String(e.message||e);
+    if(/foyer_change/.test(syErr)){if(sy.next){syAdopt(sy.next);syAgain=true;$("syMsg").textContent="C'est fait : l'ancien code ne marche plus. Reliez maintenant l'autre téléphone et les widgets.";toast("Code du foyer changé : reliez l'autre téléphone et les widgets.")}else if(!sy.old){sy.old=true;sySave();toast("Le code du foyer a changé : scannez le nouveau QR code sur l'autre téléphone.")}}}
   finally{syBusy=false;syPaint();if(syAgain){syAgain=false;setTimeout(syncNow,300)}}
+}
+/* ---------- changer le code du foyer ---------- */
+const syNewCode=()=>[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,"0")).join("");
+function syAdopt(f){sy.f=f;delete sy.next;delete sy.old;sySave();syErr="";foyerChecked=false;mvKey=null;mvReady=null;try{nfBackup()}catch(e){}}
+async function syChangeCode(){
+  const say=t=>{$("syMsg").textContent=t};
+  if(!syOn()||sy.old)return;
+  if(!confirm("Changer le code du foyer ?\n\nLes anciens liens et QR codes ne marcheront plus. Vos dépenses ne bougent pas.\n\nIl faudra ensuite relier l'autre téléphone et les widgets avec le nouveau QR code ou le nouveau lien."))return;
+  $("syCode2").disabled=true;say("Changement en cours…");
+  try{
+    for(let i=0;syBusy&&i<100;i++)await new Promise(r=>setTimeout(r,100));
+    if(syBusy){say("Une synchronisation est en cours : réessayez dans un instant.");return}
+    const had=sy.next;await syncNow();if(sy.old){say("");return}
+    if(!had||sy.next){if(syErr){say("Il faut du réseau pour changer le code. Réessayez dans un instant.");return}
+    syBusy=true;sy.next=sy.next||syNewCode();sySave(); // gardé avant l'envoi : si la réponse se perd, la synchro suivante le reprend
+    try{await syRpc("nf_change_code",{p_foyer:sy.f,p_nouveau:sy.next});syAdopt(sy.next)}
+    catch(e){const m=String(e.message||e);
+      if(/PGRST202|^404/.test(m)){delete sy.next;sySave();say("");syCodeSetup();return}
+      if(/^4\d\d /.test(m)&&!/foyer_change/.test(m)){delete sy.next;sySave()}
+      say("Le changement n'est pas confirmé : je vérifie dès qu'il y a du réseau.");if(sy.next)syQueue(true);return}
+    finally{syBusy=false}}
+    await syncNow();mvSync();snd("done");say("C'est fait : l'ancien code ne marche plus. Reliez maintenant l'autre téléphone et les widgets.");$("linkQr").click();
+  }finally{$("syCode2").disabled=false;syPaint()}
+}
+function syCodeSetup(){
+  const m=String(sy.u||"").match(/^https:\/\/([a-z0-9-]+)\.supabase\./i),url="https://supabase.com/dashboard/project/"+(m?m[1]:"_")+"/sql/new";
+  mvDlg(`<h2>Préparer le changement de code</h2><p class="note">À faire une seule fois, sur un seul téléphone ou sur l'ordinateur.</p><ol class="mvS"><li>Copiez le script.<br><button type="button" class="p" id="scCopy">Copier le script</button></li><li>Ouvrez Supabase, collez dans la grande zone vide, puis touchez <b>Run</b>.<br><a class="b" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir Supabase</a></li><li>Attendez « Success », puis revenez ici.<br><button type="button" id="scGo">Changer le code</button></li></ol><p class="note" id="scMsg" role="status"></p><div class="mvBig"><button type="button" data-mva="fermer">Plus tard</button></div>`);
+  $("scCopy").onclick=async()=>{try{await navigator.clipboard.writeText(CODE_SQL);$("scMsg").textContent="Script copié."}catch(e){prompt("Copiez ce script :",CODE_SQL)}};
+  $("scGo").onclick=()=>{mvClose();syChangeCode()};
+}
+// Un lien ne relie jamais un téléphone sans accord
+function syAskJoin(){const n=exps.length;return confirm("Relier ce téléphone à cet espace commun ?\n\n"+(n?`Les ${n} dépense${n>1?"s":""} de ce téléphone y ${n>1?"seront partagées":"sera partagée"}. `:"")+"N'acceptez que si ce lien vient de votre partenaire et que vous l'attendiez.")}
+function syTakeIa(inv){if(inv.ia&&PROV[inv.ia.m]&&inv.ia.k){const c=iaCfg();if(!(PROV[c.mode]&&(c.keys||{})[c.mode])&&c.mode!=="foyer"){c.keys={...(c.keys||{}),[inv.ia.m]:inv.ia.k};c.models={...(c.models||{}),[inv.ia.m]:inv.ia.mo||PROV[inv.ia.m].m};c.mode=inv.ia.m;iaSave(c);refreshAI()}}}
+// Même espace, nouveau code : on garde ce qui est déjà connu, seuls les changements repartent
+async function syRelink(inv){
+  $("syncBox").open=true;$("syMsg").textContent="Je vérifie…";
+  if(inv.f===sy.f){$("syMsg").textContent="Ce téléphone est déjà relié à cet espace commun.";return}
+  const same=inv.u.replace(/\/+$/,"").toLowerCase()===sy.u.replace(/\/+$/,"").toLowerCase();
+  if(same&&!sy.old){await syncNow();for(let i=0;syBusy&&i<100;i++)await new Promise(r=>setTimeout(r,100))}
+  if(!same||!sy.old){$("syMsg").textContent="Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.";return}
+  if(!confirm("Relier de nouveau ce téléphone avec le nouveau code du foyer ?\n\nN'acceptez que si ce lien vient de votre partenaire.")){$("syMsg").textContent="";return}
+  sy.k=inv.k;syAdopt(inv.f);syTakeIa(inv);await syncNow();mvSync();
+  $("syMsg").textContent=syErr?"Le nouveau code est enregistré. La synchro reprendra dès qu'il y aura du réseau.":"Ce téléphone est de nouveau relié.";if(!syErr)toast("✅ Téléphone relié : tout est partagé.");
 }
 function syQueue(fast){if(!syOn())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,fast?250:1200)}
 function syPaint(){
   $("syMe").value=sy.me||"";
   $("syOff").hidden=syOn();$("syOn").hidden=!syOn();
   const t=syLast?syLast.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-  $("syInfo").textContent=syOn()?(syErr?"Synchro en attente : pas de connexion au serveur. Vos tickets restent sur ce téléphone et partiront dès que possible.":"Espace commun actif"+(t?` · dernière synchro à ${t}`:"")+"."):"";
-  if(syOn())$("status").textContent=syErr?"⚠️ Partage hors ligne, réessai automatique":(t?`🔄 Partagé · ${t}`:"🔄 Partagé");
+  for(const b of ["syCode2","syQr","syInvite","syNow"])$(b).hidden=!!sy.old;$("syInfo").textContent=sy.old?"Le code du foyer a changé. Sur l'autre téléphone, ouvrez Réglages puis affichez le QR code, et scannez-le ici. Vos ajouts restent sur ce téléphone et partiront ensuite.":syOn()?(syErr?"Synchro en attente : pas de connexion au serveur. Vos tickets restent sur ce téléphone et partiront dès que possible.":"Espace commun actif"+(t?` · dernière synchro à ${t}`:"")+"."):"";
+  if(syOn())$("status").textContent=sy.old?"🔑 Code du foyer changé : à relier de nouveau":syErr?"⚠️ Partage hors ligne, réessai automatique":(t?`🔄 Partagé · ${t}`:"🔄 Partagé");
 }
 async function syStart(cfgObj,msg){
   sy={...sy,...cfgObj,known:{},since:null};sySave();syLast=null;
@@ -2369,7 +2415,7 @@ function syInit(){window.__syReady=true;
   $("syMe").onchange=()=>{sy.me=$("syMe").value.trim();sySave()};
   $("syShowNew").onclick=()=>{$("syNew").hidden=false;$("syJoin").hidden=true};
   $("syShowJoin").onclick=()=>{$("syJoin").hidden=false;$("syNew").hidden=true};
-  $("sySql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL);$("syMsg").textContent="Script copié. Collez-le dans SQL Editor puis appuyez sur Run."}catch(e){prompt("Copiez ce script :",SYNC_SQL)}};
+  $("sySql").onclick=async()=>{try{await navigator.clipboard.writeText(SYNC_SQL+CODE_SQL);$("syMsg").textContent="Script copié. Collez-le dans SQL Editor puis appuyez sur Run."}catch(e){prompt("Copiez ce script :",SYNC_SQL+CODE_SQL)}};
   $("syCreate").onclick=()=>{
     const u=$("syUrl").value.trim().replace(/\/+$/,""),k=$("syKey").value.trim();
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u)){$("syMsg").textContent="L'adresse doit ressembler à https://xxxx.supabase.co";return}
@@ -2377,12 +2423,13 @@ function syInit(){window.__syReady=true;
     const a=new Uint8Array(18);crypto.getRandomValues(a);const f=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
     syStart({u,k,f},"Espace commun créé, vos dépenses y sont. Appuyez sur « Afficher le QR code » et faites-le scanner par l'autre téléphone.");
   };
-  $("syJoinBtn").onclick=()=>{const o=syDecode($("syCode").value);if(!o){$("syMsg").textContent="Cette invitation n'est pas reconnue. Copiez le lien en entier.";return}syStart({...o,join:true},"Vous avez rejoint l'espace commun : les dépenses du foyer sont maintenant sur ce téléphone.")};
-  $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Notre budget : ouvre ce lien sur ton téléphone puis appuie sur « Rejoindre ».";
+  $("syJoinBtn").onclick=()=>{const o=syDecode($("syCode").value);if(!o){$("syMsg").textContent="Cette invitation n'est pas reconnue. Copiez le lien en entier.";return}if(!syAskJoin()){$("syMsg").textContent="Rien n'a été changé.";return}syTakeIa(o);syStart({u:o.u,k:o.k,f:o.f,join:true},"Vous avez rejoint l'espace commun : les dépenses du foyer sont maintenant sur ce téléphone.")};
+  $("syInvite").onclick=async()=>{const link=syInviteLink(),txt="Rejoins notre budget du foyer dans Notre budget : ouvre ce lien sur ton téléphone puis accepte de le relier.";
     if(navigator.share){try{await navigator.share({title:"Notre budget",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
     try{await navigator.clipboard.writeText(txt+"\n"+link);$("syMsg").textContent="Lien d'invitation copié : collez-le dans un SMS ou WhatsApp."}catch(e){prompt("Envoyez ce lien à votre partenaire :",link)}};
+  $("syCode2").onclick=syChangeCode;
   $("syNow").onclick=()=>{$("syMsg").textContent="";syncNow()};
-  $("syQr").onclick=()=>{if(!showQr("Rejoindre notre budget","Sur l'autre téléphone, ouvrez l'<b>appareil photo</b>, visez ce code puis touchez le lien qui apparaît. Appuyez ensuite sur « Rejoindre ».",syInviteLink(),"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à toutes vos dépenses."))$("syMsg").textContent="Le QR code n'a pas pu se charger : utilisez « Envoyer le lien par message »."};
+  $("syQr").onclick=()=>{if(!showQr("Rejoindre notre budget","Sur l'autre téléphone, ouvrez l'<b>appareil photo</b>, visez ce code puis touchez le lien qui apparaît. Acceptez ensuite de relier le téléphone.",syInviteLink(),"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à toutes vos dépenses."))$("syMsg").textContent="Le QR code n'a pas pu se charger : utilisez « Envoyer le lien par message »."};
   $("syQuit").onclick=()=>{if(!confirm("Quitter l'espace commun ? Les dépenses restent sur ce téléphone mais ne seront plus partagées."))return;sy={me:sy.me};sySave();$("status").textContent="";syPaint()};
   syCheckInvite();syPaint();
   if(syOn())syncNow();{let tick=0;setInterval(()=>{if(!syOn()||document.visibilityState!=="visible")return;tick++;const shopOpen=location.hash==="#frigo"||location.hash==="#courses";if(shopOpen||tick%5===0)syncNow()},4000)}
@@ -2391,13 +2438,12 @@ function syInit(){window.__syReady=true;
 }
 function syCheckInvite(){
   const m=location.hash.match(/^#rejoindre=(.+)$/);if(!m)return false;
-  const inv=syDecode(m[1]);if(inv&&inv.ia&&PROV[inv.ia.m]&&inv.ia.k){const c=iaCfg();if(!(PROV[c.mode]&&(c.keys||{})[c.mode])&&c.mode!=="foyer"){c.keys={...(c.keys||{}),[inv.ia.m]:inv.ia.k};c.models={...(c.models||{}),[inv.ia.m]:inv.ia.mo||PROV[inv.ia.m].m};c.mode=inv.ia.m;iaSave(c);refreshAI()}}
-  if(inv&&!syOn()){if(!sy.me&&myName())sy.me=myName();history.replaceState(null,"",location.pathname+"#reglages");route();const ob=$("onb");if(ob&&ob.open)try{ob.close()}catch(e){}
-    syStart({u:inv.u,k:inv.k,f:inv.f,join:true},"Ce téléphone est relié : dépenses, liste de courses et IA arrivent toutes seules.").then(()=>{toast(syOn()?"✅ Téléphone relié : tout est partagé.":"La liaison a échoué : réessayez avec du réseau.");try{renderSettings()}catch(e){}});return true}
-  $("syCode").value=location.href;$("syJoin").hidden=false;$("syNew").hidden=true;$("syncBox").open=true;
-  $("syMsg").textContent=syOn()?"Ce téléphone est déjà dans un espace commun. Quittez-le d'abord pour en rejoindre un autre.":"Invitation reçue. Indiquez votre prénom puis appuyez sur « Rejoindre l'espace commun »."+(typeof iosSafari==="function"&&iosSafari()?" "+PINNOTE:"");
-  history.replaceState(null,"",location.pathname+"#reglages");route();
-  setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth"}),100);
+  const inv=syDecode(m[1]);
+  if(!inv||syOn()){history.replaceState(null,"",location.pathname+"#reglages");route();$("syncBox").open=true;setTimeout(()=>$("syncBox").scrollIntoView({behavior:"smooth"}),100);if(inv)setTimeout(()=>syRelink(inv),0);else $("syMsg").textContent="Ce lien n'est pas reconnu. Demandez-en un nouveau à votre partenaire.";return true}
+  if(!sy.me&&myName())sy.me=myName();history.replaceState(null,"",location.pathname+"#reglages");route();const ob=$("onb");if(ob&&ob.open)try{ob.close()}catch(e){}
+  setTimeout(()=>{ // après l'affichage de la page, pour que la question ait un contexte
+    if(!syAskJoin()){$("syMsg").textContent="Rien n'a été changé.";toast("Rien n'a été changé.");return}
+    syTakeIa(inv);syStart({u:inv.u,k:inv.k,f:inv.f,join:true},"Ce téléphone est relié : dépenses, liste de courses et IA arrivent toutes seules.").then(()=>{toast(syOn()?"✅ Téléphone relié : tout est partagé.":"La liaison a échoué : réessayez avec du réseau.");try{renderSettings()}catch(e){}})},60);
   return true;
 }
 /* ---------- import Excel / CSV (mois précédents) ---------- */
@@ -2682,6 +2728,7 @@ function iaCheckLink(){
   history.replaceState(null,"",location.pathname+"#reglages");route();
   let o=null;try{o=JSON.parse(unb64u(mm[1]))}catch(e){}
   if(!o||!PROV[o.m]||!o.k){toast("Ce QR code de clé n'est pas lisible. Réaffichez-le sur l'autre téléphone.");return}
+  if(!confirm(`Installer cette clé d'IA (${PROV[o.m].n}) ?\n\n${(iaCfg().keys||{})[o.m]?"Elle remplacera celle de ce téléphone. ":""}Vos photos de tickets passeront par cette clé. N'acceptez que si ce lien vient de votre partenaire.`)){toast("Rien n'a été changé.");return}
   const c=iaCfg();c.keys={...(c.keys||{}),[o.m]:o.k};c.models={...(c.models||{}),[o.m]:o.mo||PROV[o.m].m};c.mode=o.m;iaSave(c);refreshAI();
   const ob=document.querySelector(".onb,#onb");if(ob&&!ob.hidden&&ob.close)try{ob.close()}catch(e){}
   toast(`Clé ${esc(PROV[o.m].n)} installée : la lecture des tickets par l'IA est prête.`);
@@ -3959,9 +4006,10 @@ document.addEventListener("click",async ev=>{
 });
 $("linkQr").onclick=()=>{
   const c=iaCfg(),m=PROV[c.mode]?c.mode:Object.keys(c.keys||{}).find(k=>PROV[k]&&c.keys[k]),k=m&&(c.keys||{})[m];
+  if(sy.old){$("linkMsg").textContent="Le code du foyer a changé : affichez le QR code sur l'autre téléphone, puis scannez-le ici.";return}
   if(syOn()){const o={u:sy.u,k:sy.k,f:sy.f};if(k&&c.mode!=="foyer")o.ia={m,k,mo:(c.models||{})[m]||PROV[m].m};
     const link=location.origin+location.pathname+"#rejoindre="+b64u(JSON.stringify(o));
-    if(!showQr("Relier le téléphone de ma partenaire","<b>1.</b> Sur son téléphone, ouvrez l'<b>appareil photo</b> et visez ce code.<br><b>2.</b> Touchez le lien qui apparaît. C'est tout : dépenses, liste de courses et IA arrivent toutes seules.",link,"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à vos dépenses."+(o.ia?" Il contient aussi votre clé d'IA.":"")))$("linkMsg").textContent="Le QR code n'a pas pu se charger. Réessayez avec du réseau.";return}
+    if(!showQr("Relier le téléphone de ma partenaire","<b>1.</b> Sur son téléphone, ouvrez l'<b>appareil photo</b> et visez ce code.<br><b>2.</b> Touchez le lien qui apparaît, puis acceptez. C'est tout : dépenses, liste de courses et IA arrivent toutes seules.",link,"⚠️ Ne montrez ce QR code qu'à votre partenaire : il ouvre l'accès à vos dépenses."+(o.ia?" Il contient aussi votre clé d'IA.":"")))$("linkMsg").textContent="Le QR code n'a pas pu se charger. Réessayez avec du réseau.";return}
   if(k){$("iaQr").click();$("linkMsg").textContent="Ce QR code installe l'IA seulement. Pour partager aussi les dépenses, créez d'abord l'espace commun (« Espace commun » ci-dessous).";return}
   $("syncBox").open=true;$("syncBox").scrollIntoView({behavior:"smooth"});$("linkMsg").textContent="Pour relier les deux téléphones, créez d'abord votre espace commun, ici, une seule fois.";
 };
