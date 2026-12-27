@@ -425,7 +425,9 @@ dialog.sheet{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(
 .trList{display:grid;gap:6px}.trList button{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left;color:var(--ink);min-height:56px}.trList button.on{border-color:#0b6fa8}
 .trD{width:56px;font-weight:700;font-size:13px}.trL{flex:1;display:flex;gap:4px}.trL .logo{width:26px;height:26px;border-radius:7px}.trK{text-align:right;font-size:13px;display:grid}.trK small{color:var(--mute)}
 .trTip{border-left:4px solid var(--reco)!important;background:var(--recosoft)!important}.trTip b{color:var(--reco)}
-.trCar{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}.trCar>summary{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}.trCar>summary small{color:var(--mute);font-weight:500}
+.carRow{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:64px;padding:10px 0;display:flex;align-items:center;gap:12px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent)}.carRow:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.carRow>i{font-style:normal;font-size:26px}.carRow>span{flex:1;min-width:0;display:grid;gap:2px}.carRow b{font-size:17px;overflow-wrap:anywhere}.carRow small{color:var(--mute);font-size:14px}.carRow em{font-style:normal;font-weight:700;font-size:13px;color:light-dark(#2f6b3a,#7fc78d)}#carH{scroll-margin-top:72px}.carRow>u{text-decoration:none;color:var(--brick,var(--acc));font-size:22px}
+.carUse{margin:4px 0 8px}.carUse>b{display:block;font-size:15px;margin-bottom:8px}.carUse .gasC button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#carDlg label{display:block;margin:12px 0 0;font-weight:600}#carDlg label small{display:block;font-weight:400;color:var(--mute)}#carDlg input,#carDlg select,.trWith select{font-size:16px;min-height:48px;width:100%;box-sizing:border-box}#carDlg .stBig{margin-top:14px}#carErr{color:var(--red);font-weight:600;margin:10px 0 0}#carErr:empty{display:none}.trWith{display:flex;align-items:center;gap:10px;margin:8px 0}.trWith select{flex:1;width:auto;min-width:0}
 
 
 .dkAsk{position:absolute;inset:auto 10px 10px;z-index:5;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 18px 40px #0f0c2240;display:grid;gap:8px;text-align:center;animation:dkUp .25s}@keyframes dkUp{from{transform:translateY(20px);opacity:0}}.dkAsk b{font:800 20px "Plus Jakarta Sans",system-ui;color:var(--reco)}.dkAsk span{color:var(--mute);font-size:14px}.dkAsk button{min-height:50px;border-radius:14px}.dkAsk .lnk{background:none;border:0;color:var(--mute);min-height:36px}
@@ -1079,15 +1081,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   </section>
   <section data-sub="trajets" class="trz">
     <div id="gas"></div><div id="trip"></div><div id="dayRep"></div><div id="tips"></div>
-    <details class="trCar" id="trCar"><summary><span>🚗 Ma voiture et mon domicile</span><small id="trCarS"></small></summary>
-          <p class="note">Je trouve seule l'adresse de vos magasins et le prix du carburant. Il me faut juste d'où vous partez et ce que consomme la voiture.</p>
-          <div class="row"><label class="wide">Adresse du domicile<input id="homeAddr" placeholder="12 rue des Lilas, 78260 Achères" autocomplete="street-address"></label></div>
-          <div class="row">
-            <label>Consommation (L/100 km)<input id="conso" inputmode="decimal"></label>
-          </div>
-          <p class="note" id="fuelNote"></p>
-          <button class="p" id="saveTrip">Enregistrer</button>
-    </details>
+    <div id="trCar"></div>
   </section>
 </div>
 </div>
@@ -1095,6 +1089,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
   <div class="vband" id="stIdx"><div class="w"></div></div>
   <section class="stPage">
     <h2>Réglages</h2>
+    <button type="button" class="hRow carGo" data-cargo="1"><span class="hrI">🚗</span><span class="hrT"><b>Voitures et domicile</b><small id="carGoS"></small></span><span class="hrC">›</span></button>
     <div class="hyp" id="hyp" hidden></div>
     <h3 class="stH">Personnaliser</h3>
     <div class="stCard">
@@ -1120,6 +1115,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <label class="stTog"><span><b>Animations</b><small>Pages qui se tournent, post-it qui s'envolent, montants qui défilent</small></span><input type="checkbox" id="optDyn"><i></i></label>
       <label class="stTog"><span><b>Effets 3D</b><small>Cartes en relief, tickets qui tournent</small></span><input type="checkbox" id="opt3d"><i></i></label>
       <label class="stTog"><span><b>Conseils de l'assistant</b><small>Sur l'accueil</small></span><input type="checkbox" id="optTips"><i></i></label>
+    </div>
+    <h3 class="stH" id="carH">Voitures et domicile</h3>
+    <div class="stCard">
+      <div id="carList"></div>
+      <button type="button" class="stBig alt" data-caradd="1">+ Ajouter un véhicule</button>
+      <div class="stRow"><label style="margin:0"><b>Adresse du domicile</b><input id="homeAddr" placeholder="12 rue des Lilas, 78260 Achères" autocomplete="street-address"></label></div>
+      <p class="note">Je trouve seule l'adresse de vos magasins. <span id="fuelNote"></span></p>
     </div>
     <h3 class="stH">Qui paie quoi</h3>
     <div class="stCard">
@@ -1165,7 +1167,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 84</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 85</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1337,6 +1339,7 @@ const pc=n=>String(Math.round(n*10)/10).replace(".",",");
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 let trMon="",trDays=[]; // sorties calculées, et leur mois
+const GAS=[["e10","SP95-E10"],["sp98","SP98"],["sp95","SP95"],["gazole","Gazole"],["e85","E85"],["gplc","GPL"]];
 const DEF={names:{a:"Personne 1",b:"Personne 2"},mode:"equal",inc:{a:0,b:0},pctA:50,budgets:{},fixed:[],trip:{conso:6.5}};
 
 let cfg=structuredClone(DEF),exps=[],db=null,local=false,cur=new Date();cur.setDate(1);
@@ -1632,13 +1635,80 @@ function renderSearchCard(q){
 }
 
 /* ---------- trajets ---------- */
-function fuelShow(){
-  const T={conso:6.5,...(cfg.trip||{})};
-  $("trCarS").textContent=`${String(T.conso).replace(".",",")} L · ${fuelPx().toFixed(2).replace(".",",")} €/L ›`;
-  $("fuelNote").textContent=`Prix du carburant : ${fuelPx().toFixed(2).replace(".",",")} € le litre${localStorage.getItem("frais-fuel-px")?", moyenne officielle autour de chez vous, mise à jour toute seule":" en attendant les prix officiels autour de chez vous"}.`;
+/* Véhicules : cfg.trip.cars = [{id,n modèle,tank litres,conso,fuelT,off retiré}], cfg.trip.car = celui utilisé.
+   carH = depuis quel jour chacun est utilisé, carD = choix pour une sortie précise : changer de voiture ne modifie pas les trajets passés.
+   conso et fuelT restent recopiés dans cfg.trip pour un téléphone pas encore à jour. */
+function carsAll(){const T=cfg.trip||{};return T.cars&&T.cars.length?T.cars:[{id:"c1",n:"",tank:0,conso:+T.conso||6.5,fuelT:T.fuelT||"e10"}]}
+function cars(){return carsAll().filter(c=>!c.off)}
+function carOn(){const L=cars();return L.find(c=>c.id===(cfg.trip||{}).car)||L[0]}
+function carAt(d){const T=cfg.trip||{},id=(T.carD||{})[d]||((T.carH||[]).filter(h=>h.d<=d).pop()||{}).id;return carsAll().find(c=>c.id===id)||carOn()}
+function carName(c){return c.n||(cars().length>1?"Voiture sans nom":"Ma voiture")}
+const frN=n=>String(n).replace(".",",");
+const gasName=f=>(GAS.find(g=>g[0]===f)||GAS[0])[1];
+const carTxt=c=>[gasName(c.fuelT),c.tank?`réservoir ${frN(c.tank)} L`:"",`${frN(c.conso)} L/100 km`].filter(Boolean).join(" · ");
+async function carSave(L,on,more){
+  const c=L.find(x=>x.id===on&&!x.off)||L.find(x=>!x.off);
+  cfg={...cfg,trip:{...(cfg.trip||{}),...more,cars:L,car:c.id,conso:c.conso,fuelT:c.fuelT}};
+  fuelShow();gasAll=false;try{await saveCfg()}catch(e){alertNote(errTxt(e))}
 }
+// Nouvelle voiture utilisée à partir d'aujourd'hui
+function carSwitch(id){
+  const H=(cfg.trip||{}).carH||[{d:"",id:carOn().id}];
+  return {carH:[...H.filter(h=>h.d!==today()),{d:today(),id}]};
+}
+function carUse(){const L=cars(),on=carOn();return L.length<2?"":`<div class="carUse"><b>Voiture utilisée en ce moment</b><div class="gasC" role="group" aria-label="Voiture utilisée en ce moment">${L.map(c=>`<button type="button" data-carpick="${c.id}" class="${c===on?"on":""}" aria-pressed="${c===on}">${esc(carName(c))}</button>`).join("")}</div></div>`}
+function fuelShow(){
+  const L=cars(),on=carOn(),go=L.length>1?L.map(carName).join(", "):on.n?`${on.n} · ${carTxt(on)}`:carTxt(on);
+  $("carGoS").textContent=L.length>1||on.n?go:"Modèle, réservoir, consommation";
+  $("carList").innerHTML=carUse()+L.map(c=>`<button type="button" class="carRow" data-caredit="${c.id}"><i aria-hidden="true">🚗</i><span><b>${esc(carName(c))}</b><small>${esc(carTxt(c))}</small>${c.tank?`<em>Environ ${Math.round(c.tank/c.conso*10)*10} km avec un plein</em>`:`<small>Touchez pour compléter</small>`}</span><u aria-hidden="true">›</u></button>`).join("");
+  $("trCar").innerHTML=carUse()+`<button type="button" class="hRow" data-cargo="1"><span class="hrI">🚗</span><span class="hrT"><b>Régler mes voitures et mon domicile</b><small>${esc(go)}</small></span><span class="hrC">›</span></button>`;
+  let has=false;try{has=!!fuelPxs()[on.fuelT]}catch(e){}
+  $("fuelNote").textContent=`${gasName(on.fuelT)} : ${fuelPx().toFixed(2).replace(".",",")} € le litre${has?", moyenne officielle autour de chez vous, mise à jour toute seule":" en attendant les prix officiels autour de chez vous"}.`;
+}
+function carDlg(id){
+  let d=$("carDlg");if(!d){document.body.insertAdjacentHTML("beforeend",'<dialog id="carDlg" class="sheet" aria-labelledby="carT"></dialog>');d=$("carDlg")}
+  const c=carsAll().find(x=>x.id===id);d.dataset.id=c?c.id:"";
+  d.innerHTML=`<div class="tkTop"><button type="button" data-carx="1">‹ Retour</button></div><h2 id="carT">${c?esc(carName(c)):"Nouveau véhicule"}</h2>
+    <form id="carForm" novalidate><label>Modèle<input id="carN" maxlength="30" autocomplete="off" placeholder="Marque et modèle" value="${c?esc(c.n):""}"></label>
+    <label>Carburant<select id="carF">${GAS.map(g=>`<option value="${g[0]}"${g[0]===(c?c.fuelT:"e10")?" selected":""}>${g[1]}</option>`).join("")}</select></label>
+    <label>Capacité du réservoir (litres)<input id="carV" inputmode="decimal" autocomplete="off" value="${c&&c.tank?frN(c.tank):""}"></label>
+    <label>Consommation (L/100 km)<small>La moyenne affichée au tableau de bord</small><input id="carC" inputmode="decimal" autocomplete="off" value="${c?frN(c.conso):""}"></label>
+    <p id="carErr" role="alert"></p><button class="p stBig" type="submit">Enregistrer</button></form>
+    ${c&&cars().length>1?'<button type="button" class="stBig alt" data-cardel="1">Retirer ce véhicule</button>':""}`;
+  $("carForm").oninput=()=>{$("carErr").textContent=""};
+  if(!d.open)d.showModal();
+}
+document.addEventListener("submit",async ev=>{
+  if(ev.target.id!=="carForm")return;ev.preventDefault();$("carErr").textContent="";
+  const n=$("carN").value.trim(),v=$("carV").value.trim(),tank=num(v),conso=num($("carC").value),bad=(id,t)=>{$("carErr").textContent=t;$(id).focus()};
+  const id=$("carDlg").dataset.id;
+  if(!n&&(!id||cars().length>1))return bad("carN","Indiquez le modèle, pour reconnaître ce véhicule.");
+  if(v&&!(tank>=2&&tank<=200))return bad("carV","La capacité du réservoir doit être entre 2 et 200 litres.");
+  if(!(conso>=1&&conso<=40))return bad("carC","Indiquez une consommation entre 1 et 40 L/100 km, par exemple 5,5.");
+  const c={id:id||newId(),n,tank,conso,fuelT:$("carF").value},L=carsAll();
+  $("carDlg").close();await carSave(id?L.map(x=>x.id===id?{...x,...c}:x):[...L,c],carOn().id);
+  toast(id?"Véhicule enregistré.":`${esc(n)} ajouté à vos véhicules.`);
+});
+document.addEventListener("click",async ev=>{
+  const q=x=>ev.target.closest(`[data-${x}]`);let t;
+  if(q("cargo")){const far=location.hash!=="#reglages";location.hash="#reglages";setTimeout(()=>$("carH").scrollIntoView({behavior:"smooth",block:"start"}),far?350:0)}
+  else if(q("caradd"))carDlg("");
+  else if(t=q("caredit"))carDlg(t.dataset.caredit);
+  else if(q("carx"))$("carDlg").close();
+  else if(t=q("carpick")){const id=t.dataset.carpick;if(id===carOn().id)return;await carSave(carsAll(),id,carSwitch(id));toast(`${esc(carName(carOn()))} : utilisée à partir d'aujourd'hui.`)}
+  else if(q("cardel")){
+    const id=$("carDlg").dataset.id,was=cfg.trip,c=carsAll().find(x=>x.id===id),L=carsAll().map(x=>x.id===id?{...x,off:1}:x),next=L.find(x=>!x.off);
+    $("carDlg").close();await carSave(L,carOn().id,carOn().id===id?carSwitch(next.id):{});
+    toast(`${esc(carName(c))} retirée. Ses trajets passés sont gardés.`,async()=>{const {cars,car,carH,conso,fuelT}=was;cfg={...cfg,trip:{...cfg.trip,cars,car,carH,conso,fuelT}};await saveCfg();fuelShow()});
+  }
+});
+document.addEventListener("change",async ev=>{
+  const T=cfg.trip||{};
+  if(ev.target.id==="homeAddr"){const v=ev.target.value.trim();if(v===(T.home||""))return;cfg={...cfg,trip:{...T,home:v}};routeCache={};trDays=[];try{await saveCfg();toast(v?"Adresse enregistrée.":"Adresse retirée.")}catch(e){alertNote(errTxt(e))}}
+  else if(ev.target.id==="trWith"){cfg={...cfg,trip:{...T,carD:{...(T.carD||{}),[ev.target.dataset.d]:ev.target.value}}};try{await saveCfg()}catch(e){alertNote(errTxt(e))}}
+});
 function renderTrips(real){
-  const T={conso:6.5,...(cfg.trip||{})};
+  const T=cfg.trip||{};
   const trips=new Map();for(const e of real){const c=(e.city||"").trim();if(!c||/en ligne|internet|web/i.test(c))continue;const k=e.date+"|"+c.toLowerCase();const t=trips.get(k)||{c,d:e.date,a:0};t.a+=e.amount;trips.set(k,t)}
   const list=[...trips.values()],days=new Set(list.map(t=>t.d)).size;
   const nSt=new Set(real.filter(e=>e.place&&!isWebC(e.city)).map(e=>placeKey(e.place))).size;
@@ -1647,21 +1717,15 @@ function renderTrips(real){
   else if(!$("trip").querySelector(".trBand"))$("trip").innerHTML=`<div class="trBand"><small>${esc(cur.toLocaleDateString("fr-FR",{month:"long"}))} · courses en voiture</small><div><div><b>${days}</b><span>sortie${days>1?"s":""}</span></div><div><b>…</b><span>parcourus</span></div><div><b>…</b><span>d'essence</span></div></div></div>`;
   const tips=[];
   if(!list.length)tips.push("Renseignez la ville de vos achats (ou scannez vos tickets) pour suivre vos déplacements.");
-  else if(!T.home)tips.push("Indiquez l'adresse de votre domicile dans « Ma voiture et mon domicile » : je calculerai les kilomètres réels et le coût en essence.");
+  else if(!T.home)tips.push("Indiquez l'adresse de votre domicile dans « Voitures et domicile », dans les réglages : je calculerai les kilomètres réels et le coût en essence.");
   const byCity={};for(const t of list)byCity[t.c]=(byCity[t.c]||0)+1;
   const cities=Object.entries(byCity).sort((a,b)=>b[1]-a[1]);
   if(cities.length>1)tips.push(`Villes fréquentées : ${esc(cities.map(([c,n])=>`${c} (${n} fois)`).join(", "))}. Privilégier une seule ville par sortie limite les kilomètres.`);
   if(prodSave>0)tips.push(`En achetant chaque produit dans l'enseigne où il est le moins cher, ce mois-ci vous auriez payé environ ${eur(prodSave)} de moins. À mettre en balance avec la distance.`);
   window.__trTip=T.home?tips.find(t=>!/domicile|ville de vos achats/i.test(t))||"":"";$("tips").innerHTML="";
-  if(!document.activeElement||!document.activeElement.closest("details")){
-    $("homeAddr").value=T.home||"";$("conso").value=String(T.conso).replace(".",",");
-  }
+  if(document.activeElement!==$("homeAddr"))$("homeAddr").value=T.home||"";
 }
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
-$("saveTrip").onclick=async()=>{
-  cfg={...cfg,trip:{...(cfg.trip||{}),conso:num($("conso").value)||6.5,home:$("homeAddr").value.trim()}};routeCache={};
-  try{await saveCfg();document.activeElement.blur();render()}catch(err){alertNote(errTxt(err))}
-};
 $("pq").oninput=()=>renderProducts(monthExps());
 
 /* ---------- scan de ticket ---------- */
@@ -3359,13 +3423,14 @@ async function routeKm(pts){
   routeCache[key]=out;return out;
 }
 // Prix du litre : moyenne officielle des stations autour du domicile, gardée sur le téléphone et relue deux fois par jour
-function fuelPx(){try{const c=JSON.parse(localStorage.getItem("frais-fuel-px"));if(c&&c.f===gasFuel()&&c.p>0)return c.p}catch(e){}return +(cfg.trip||{}).fuel||1.8}
+function fuelPxs(){try{return JSON.parse(localStorage.getItem("frais-fuel-pxs"))||{}}catch(e){return {}}}
+function fuelPx(f=carOn().fuelT){const c=fuelPxs()[f];return c&&c.p>0?c.p:+(cfg.trip||{}).fuel||1.8}
 async function fuelRefresh(home){
-  const f=gasFuel();try{const c=JSON.parse(localStorage.getItem("frais-fuel-px"));if(c&&c.f===f&&Date.now()-c.ts<432e5)return}catch(e){}
-  const job=gasLoad(home,f,10).then(d=>{if(!d.S.length)return;localStorage.setItem("frais-fuel-px",JSON.stringify({f,p:Math.round(d.S.reduce((t,x)=>t+x.p,0)/d.S.length*1000)/1000,ts:Date.now()}));fuelShow()}).catch(()=>{});
+  const have=fuelPxs(),F=[...new Set(carsAll().map(c=>c.fuelT))].filter(f=>!(have[f]&&Date.now()-have[f].ts<432e5));if(!F.length)return;
+  const job=Promise.all(F.map(f=>gasLoad(home,f,10).then(d=>{if(!d.S.length)return;localStorage.setItem("frais-fuel-pxs",JSON.stringify({...fuelPxs(),[f]:{p:Math.round(d.S.reduce((t,x)=>t+x.p,0)/d.S.length*1000)/1000,ts:Date.now()}}));fuelShow()}).catch(()=>{})));
   await Promise.race([job,new Promise(r=>setTimeout(r,4000))]);
 }
-const fuelCost=km=>{const l=km*(+(cfg.trip||{}).conso||6.5)/100;return {l,c:Math.round(l*fuelPx()*100)}};
+const fuelCost=(km,car=carOn())=>{const l=km*car.conso/100;return {l,c:Math.round(l*fuelPx(car.fuelT)*100)}};
 /* ---------- adresse des magasins : trouvée toute seule (dossier magasins/, tiré d'OpenStreetMap) ---------- */
 const shopsF={},brandN=t=>nrm(t).replace(/^e(?=leclerc)/,"");
 async function shopsOf(n){
@@ -3409,7 +3474,7 @@ async function dayReport(){
   const days=Object.entries(byD).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
   if(!days.length||!T.home){trDays=[];if(T.home)$("trip").innerHTML="";el.innerHTML=days.length?"":`<div class="empty">Aucune sortie courses ce mois-ci.</div>`;return}
   if(!trDays.length)el.innerHTML=`<div class="think"><span class="av" style="flex:0 0 40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b4bdb,#b866d0);color:#fff;display:grid;place-items:center">✦</span><div class="bub">Je calcule vos trajets<span class="dots"><i></i><i></i><i></i></span></div></div>`;
-  const home=await geocode(T.home);if(!home){el.innerHTML=`<div class="tip">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Ma voiture et mon domicile ».</div>`;return}
+  const home=await geocode(T.home);if(!home){el.innerHTML=`<div class="tip">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Voitures et domicile », dans les réglages.</div>`;return}
   await fuelRefresh(home);if(my!==drRun)return;
   const out=[];
   for(const [d,l] of days){
@@ -3417,9 +3482,9 @@ async function dayReport(){
     const S=Object.values(stops).sort((a,b)=>(a.h||"99").localeCompare(b.h||"99"));
     for(const s of S)s.g=await storeFind({place:s.pl,city:s.c,addr:s.addr},home);
     const ok=S.filter(s=>s.g);if(!ok.length)continue;
-    const r=await routeKm([home,...ok.map(s=>s.g),home]),f=fuelCost(r.km);let save=null;
-    if(ok.length>1){const main=[...ok].sort((a,b)=>b.a-a.a)[0],r2=await routeKm([home,main.g,home]),dk=r.km-r2.km;if(dk>1)save={pl:main.pl,km:dk,c:f.c-fuelCost(r2.km).c}}
-    out.push({d,S:ok,km:r.km,min:r.min,f,save,far:ok.filter(s=>s.g.t==="municipality").map(s=>s.pl),real:r.real,maps:mapsLink([T.home,...ok.map(s=>s.pl+" "+[s.g.a,s.g.c||s.c].filter(Boolean).join(" ")),T.home])});
+    const r=await routeKm([home,...ok.map(s=>s.g),home]),car=carAt(d),f=fuelCost(r.km,car);let save=null;
+    if(ok.length>1){const main=[...ok].sort((a,b)=>b.a-a.a)[0],r2=await routeKm([home,main.g,home]),dk=r.km-r2.km;if(dk>1)save={pl:main.pl,km:dk,c:f.c-fuelCost(r2.km,car).c}}
+    out.push({d,car,S:ok,km:r.km,min:r.min,f,save,far:ok.filter(s=>s.g.t==="municipality").map(s=>s.pl),real:r.real,maps:mapsLink([T.home,...ok.map(s=>s.pl+" "+[s.g.a,s.g.c||s.c].filter(Boolean).join(" ")),T.home])});
   }
   if(my!==drRun)return;const first=trMon!==mkey(cur)||trDays.length!==out.length;trDays=out;trMon=mkey(cur);if(trSel>=out.length)trSel=0;trPaint();
   if(first)renderAdvice(monthExps());
@@ -3434,7 +3499,7 @@ function trPaint(){
   const tip=best?`Le ${esc(dl(best.d,{day:"numeric",month:"short"}))}, en faisant tout chez ${esc(best.save.pl)}, vous auriez évité ${kmTxt(best.save.km)}, soit ${eur(best.save.c)} d'essence.`:heavy?`Le ${esc(dl(heavy.d,{day:"numeric",month:"short"}))}, l'essence (${eur(heavy.f.c)}) a pesé lourd pour ${eur(heavy.S.reduce((t,s)=>t+s.a,0))} d'achats. À regrouper avec d'autres courses.`:(window.__trTip||"");
   el.innerHTML=`<div class="trSel"><div class="trSelH"><b>${esc(dl(o.d,{weekday:"long",day:"numeric",month:"long"}))}</b><a href="${o.maps}" target="_blank" rel="noopener">Ouvrir dans Maps ›</a></div>
     <div class="trPath"><span class="trPt">🏡</span>${o.S.map(s=>`<i></i><span class="trPt" title="${esc(s.pl)}">${storeLogo(s.pl,1)}</span>`).join("")}<i></i><span class="trPt">🏡</span></div>
-    <div class="trSelK"><span><b>${kmTxt(o.km)}</b> aller-retour${o.min?` · ${o.min} min`:""}</span><span><b>${eur(o.f.c)}</b> d'essence</span></div><p class="note">${o.S.filter(s=>s.g.a).map(s=>`${esc(s.pl)} : ${esc(s.g.a)}, ${esc(s.g.c||s.c)}<br>`).join("")}${o.far.length?`Distance estimée pour ${esc(o.far.join(", "))} (centre-ville).<br>`:!o.real?"Distance estimée.<br>":""}Adresses : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p></div>
+    <div class="trSelK"><span><b>${kmTxt(o.km)}</b> aller-retour${o.min?` · ${o.min} min`:""}</span><span><b>${eur(o.f.c)}</b> d'essence</span></div>${cars().length>1?`<label class="trWith">Avec <select id="trWith" data-d="${o.d}">${carsAll().filter(c=>!c.off||c.id===o.car.id).map(c=>`<option value="${c.id}"${c.id===o.car.id?" selected":""}>${esc(carName(c))}</option>`).join("")}</select></label>`:""}<p class="note">${o.S.filter(s=>s.g.a).map(s=>`${esc(s.pl)} : ${esc(s.g.a)}, ${esc(s.g.c||s.c)}<br>`).join("")}${o.far.length?`Distance estimée pour ${esc(o.far.join(", "))} (centre-ville).<br>`:!o.real?"Distance estimée.<br>":""}Adresses : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p></div>
    <div class="trList">${out.map((x,i)=>`<button type="button" data-trd="${i}" class="${i===trSel?"on":""}"><span class="trD">${esc(dl(x.d,{weekday:"short",day:"numeric"}))}</span><span class="trL">${x.S.map(s=>storeLogo(s.pl,1)).join("")}</span><span class="trK"><b>${kmTxt(x.km)}</b><small>${eur(x.f.c)}</small></span></button>`).join("")}</div>
    ${tip?`<div class="tip trTip"><b>💡 Groupez :</b> ${tip}</div>`:""}`;
 }
@@ -3569,14 +3634,14 @@ document.addEventListener("click",ev=>{
 let routeT=null;function routesLater(){clearTimeout(routeT);routeT=setTimeout(()=>{dayReport();shopRoute();gasPaint()},400)}
 
 /* ---------- essence la moins chère autour (prix officiels data.economie.gouv.fr, enseignes OpenStreetMap) ---------- */
-const GAS=[["e10","SP95-E10"],["sp98","SP98"],["sp95","SP95"],["gazole","Gazole"],["e85","E85"],["gplc","GPL"]];
 const GAS_URL="https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records";
 const GAS_TTL=30*60e3;
 let gasMem={},gasBr=null,gasHere=null,gasAll=false,gasRun=0;
-const gasFuel=()=>{const f=(cfg.trip||{}).fuelT;return GAS.some(g=>g[0]===f)?f:"e10"};
+const gasFuel=()=>{const f=carOn().fuelT;return GAS.some(g=>g[0]===f)?f:"e10"};
 const gasRad=()=>{const r=+localStorage.getItem("frais-gas-km");return [5,10,20].includes(r)?r:10};
-// Litres d'un plein habituel, lus sur les tickets (« 26,58 L ») ; 40 L sinon
+// Litres d'un plein : le réservoir s'il est connu, sinon l'habitude lue sur les tickets (« 26,58 L »), sinon 40 L
 function gasLit(){
+  const c=carOn();if(c.tank)return {l:c.tank,tank:true};
   const v=[];for(const e of exps)if(e.cat==="transport"){const m=[e.label,...(e.lines||[]).map(l=>(l.n||"")+" "+(l.p||""))].join(" ").match(/(\d{1,2}[.,]\d{1,3})\s*L\b(?!\s*\/)/i);if(m){const n=num(m[1]);if(n>=8&&n<=90)v.push([e.date||"",n])}}
   if(!v.length)return {l:40,own:false};const l=v.sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);return {l:Math.round(l.reduce((t,x)=>t+x[1],0)/l.length),own:true}
 }
@@ -3608,16 +3673,16 @@ async function gasPaint(){
   if(!gasHere&&!T.home){put(`<p class="note">Touchez « Autour de moi », ou indiquez votre adresse juste en dessous.</p>`);return}
   if(!el.querySelector(".gasB"))put(`<p class="note" role="status">Je cherche les prix du moment…</p>`);
   const g=gasHere||await geocode(T.home);if(my!==gasRun)return;
-  if(!g){put(`<p class="note">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Ma voiture et mon domicile ».</p>`);return}
+  if(!g){put(`<p class="note">Je n'ai pas trouvé votre adresse sur la carte. Vérifiez-la dans « Voitures et domicile », dans les réglages.</p>`);return}
   let d;try{d=await gasLoad(g,f,km)}catch(e){put(`<p class="note">Les prix officiels ne répondent pas pour le moment.</p><button type="button" class="p" data-gasre>Réessayer</button>`);return}
   if(my!==gasRun)return;
   if(!d.S.length){put(`<p class="note">Aucune station ne vend du ${name} à moins de ${km} km.</p>`);return}
-  const S=[...d.S].sort((a,b)=>a.p-b.p||a.km-b.km),b=S[0],lit=gasLit(),L=lit.l,avg=S.reduce((t,x)=>t+x.p,0)/S.length,conso=+T.conso||6.5;
+  const S=[...d.S].sort((a,b)=>a.p-b.p||a.km-b.km),b=S[0],lit=gasLit(),L=lit.l,avg=S.reduce((t,x)=>t+x.p,0)/S.length,conso=carOn().conso;
   const row=x=>`<a class="gasR" href="${mapsLink([gasHere?g.lat+","+g.lon:T.home,x.lat+","+x.lon])}" target="_blank" rel="noopener">${storeLogo(x.n||"Station",1)}<span class="gasN"><b>${esc(x.n||"Enseigne inconnue")}</b><small>${esc([x.a,x.c].filter(Boolean).join(", "))}</small><small class="${x.age===null||x.age>7?"old":""}">≈ ${kmTxt(x.km)} · ${gasAgeT(x.age)}</small></span><span class="gasP"><b>${gasEur(x.p)}</b><small>le litre</small></span></a>`;
   // Coût réel : le plein plus l'aller-retour jusqu'à la station
   const net=x=>x.p*(L+2*x.km*conso/100),w=S.reduce((m,x)=>net(x)<net(m)?x:m,b),gain=net(b)-net(w),save=(avg-b.p)*L;
   const rest=S.slice(1),show=gasAll?rest:rest.slice(0,4);
-  put(`<div class="gasB"><small>✓ Le moins cher en ${name}</small>${row(b)}${save>=0.5?`<p>Pour ${lit.own?"votre plein habituel de":"un plein de"} ${L} L : <b>${eur(Math.round(save*100))} de moins</b> que la moyenne autour.</p>`:""}</div>
+  put(`<div class="gasB"><small>✓ Le moins cher en ${name}</small>${row(b)}${save>=0.5?`<p>Pour ${lit.own?"votre plein habituel de":"un plein de"} ${frN(L)} L${lit.tank?" (réservoir complet)":""} : <b>${eur(Math.round(save*100))} de moins</b> que la moyenne autour.</p>`:""}</div>
     ${w!==b&&gain>=0.3?`<p>💡 En comptant le trajet, <b>${esc(w.n||"la station")} à ${esc(w.c)}</b> revient moins cher : ${gasEur(w.p)} le litre, à ${kmTxt(w.km)}. Vous gagnez ${eur(Math.round(gain*100))} de plus.</p>`:""}
     ${rest.length?`<div class="gasL">${show.map(row).join("")}</div>`:""}${rest.length>4?`<button type="button" data-gasall>${gasAll?"Voir moins":`Voir les ${rest.length} autres stations`}</button>`:""}
     <p class="note">Consultés à ${new Date(d.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}. Touchez une station pour y aller. Prix : <a href="https://www.prix-carburants.gouv.fr/" target="_blank" rel="noopener">prix-carburants.gouv.fr</a>. Enseignes : © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>`);
@@ -3625,7 +3690,7 @@ async function gasPaint(){
 addEventListener("nf-sub",()=>gasPaint());addEventListener("hashchange",()=>setTimeout(gasPaint,60));
 document.addEventListener("change",ev=>{if(ev.target.id==="gasKm"){localStorage.setItem("frais-gas-km",ev.target.value);gasAll=false;gasPaint()}});
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("[data-gasf]");if(t){gasAll=false;cfg={...cfg,trip:{...(cfg.trip||{}),fuelT:t.dataset.gasf}};gasPaint();routesLater();try{await saveCfg()}catch(e){alertNote(errTxt(e))}return}
+  const t=ev.target.closest("[data-gasf]");if(t){const on=carOn().id;await carSave(carsAll().map(c=>c.id===on?{...c,fuelT:t.dataset.gasf}:c),on);gasPaint();return}
   if(ev.target.closest("[data-gasall]")){gasAll=!gasAll;gasPaint();return}
   if(ev.target.closest("[data-gasre]")){gasPaint();return}
   if(ev.target.closest("[data-gashome]")){gasHere=null;gasAll=false;gasPaint();return}
