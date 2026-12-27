@@ -8,14 +8,14 @@ import java.util.regex.*;
 /** Les mêmes calculs que l'appli (index.html) : liste, total du mois, produits à finir. Sans Android, pour être testable. */
 final class Modele {
   static final long JOUR = 86400000L;
-  static final class Produit { String k, n; int q; boolean ck; double due; }
+  static final class Produit { String k, n; int q; boolean ck, auto; double due; }
   static final class Frais { String id, n; int i, reste; long fin; }
   static final class Mois { long total, avant, budget; int tickets; String nom, nomAvant; }
 
   static Pattern saute; static List<Object[]> regles;
   static synchronized void regles(String json) throws JSONException {
     if (regles != null) return;
-    JSONObject o = new JSONObject(json); saute = Pattern.compile(o.getString("skip"));
+    JSONObject o = new JSONObject(json); saute = Pattern.compile(o.getString("skip")); verbe = Pattern.compile(o.getString("verbe")); remplir = Pattern.compile(o.getString("remplir")); sens = o.getString("sens");
     List<Object[]> l = new ArrayList<>(); JSONArray a = o.getJSONArray("rules");
     for (int i = 0; i < a.length(); i++) { JSONArray r = a.getJSONArray(i); l.add(new Object[]{Pattern.compile(r.getString(0)), r.getString(1), r.getInt(2)}); }
     regles = l;
@@ -136,7 +136,7 @@ final class Modele {
       JSONObject v = shop.get(h.cle); String st = texte(v, "st"); boolean ck = v != null && v.optBoolean("ck"); long ts = v == null ? 0 : v.optLong("ts");
       if (st.equals("no") || st.equals("have") && texte(v, "until").compareTo(auj) >= 0) continue;
       if (st.equals("list") && ts > 0 && jour(ts).compareTo(h.last) <= 0 && !ck) continue;
-      out.add(produit(h.cle, h.n, st.equals("list") ? v.optInt("q", 1) : 1, ck && st.equals("list"), h.due)); pris.add(h.cle);
+      out.add(produit(h.cle, h.n, st.equals("list") ? v.optInt("q", 1) : 1, ck && st.equals("list"), h.due)); out.get(out.size() - 1).auto = true; pris.add(h.cle);
     }
     for (Map.Entry<String, JSONObject> x : shop.entrySet()) {
       JSONObject v = x.getValue(); if (!texte(v, "st").equals("list") || pris.contains(x.getKey())) continue;
@@ -149,22 +149,65 @@ final class Modele {
   }
   private static Produit produit(String k, String n, int q, boolean ck, double due) { Produit p = new Produit(); p.k = k; p.n = n; p.q = Math.max(1, q); p.ck = ck; p.due = due; return p; }
 
-  // ---------- ce qui a été dit ----------
-  static final Map<String, Integer> NB = new HashMap<>();
-  static { String[] n = {"un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"}; for (int i = 0; i < n.length; i++) NB.put(n[i], i + 1); NB.put("une", 1); NB.put("douze", 12); }
-  static final String N = "(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|[0-9]+)";
-  static final Pattern MESURE = Pattern.compile("^([0-9]+) ?(g|gr|grammes?|kg|kilos?|l|litres?|cl|ml) (?:de |d'|d’)(.+)$");
-  /** Sans IA : on coupe aux virgules, aux « et », devant les nombres et les articles. */
-  static List<Object[]> decoupe(String txt) {
-    List<Object[]> out = new ArrayList<>();
-    for (String s : txt.toLowerCase(Locale.FRENCH).replace('’', '\'').split("\\s*[,.;]\\s*|\\s+(?:et|puis|plus)\\s+|\\s+(?=(?:" + N + "|des|du)\\s)")) {
-      Integer q = null; s = s.trim().replaceAll("^(?:et|puis|il (?:me |nous )?(?:faut|manque)|je veux|ajoute[rz]?)(?:\\s+|$)", "");
-      Matcher g = MESURE.matcher(s);
-      if (g.matches()) { String u = g.group(2); u = u.startsWith("kilo") ? "kg" : u.startsWith("litre") ? "l" : u.startsWith("g") ? "g" : u; s = g.group(3) + " " + g.group(1) + " " + u; q = 1; }
-      else { Matcher m = Pattern.compile("^([0-9]+|[a-z]+)\\s+(.+)").matcher(s); if (m.matches()) { Integer v = NB.get(m.group(1)); if (v == null && m.group(1).matches("[1-9][0-9]?")) v = Integer.valueOf(m.group(1)); if (v != null) { q = v; s = m.group(2); } } }
-      s = s.replaceAll("^(?:des |du |de la |de l'|de |le |la |les |l'|d')\\s*(?=\\S)", "").trim();
-      if (s.length() > 1) out.add(new Object[]{s, q});
-    }
-    return out;
+  // ---------- ce qui a été dit (mêmes règles que voSplit, voFix et voFind dans l'appli) ----------
+  static Pattern verbe, remplir; static String sens;
+  static final Map<String, Integer> NB = new HashMap<>(); static final Map<String, String> UNITE = new HashMap<>();
+  static { String[] n = {"un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"}; for (int i = 0; i < n.length; i++) NB.put(n[i], i + 1); NB.put("une", 1);
+    String[] u = {"g", "g", "gr", "g", "gramme", "g", "grammes", "g", "kg", "kg", "kilo", "kg", "kilos", "kg", "l", "l", "litre", "l", "litres", "l", "cl", "cl", "ml", "ml"}; for (int i = 0; i < u.length; i += 2) UNITE.put(u[i], u[i + 1]); }
+  static final Set<String> PREP = new HashSet<>(Arrays.asList("à", "a", "au", "aux", "de", "en", "pour", "avec", "sur", "sous", "par", "sans", "dans", "contre"));
+  static final class Dit { String n; Integer q; boolean plus; Dit(String n, Integer q, boolean plus) { this.n = n; this.q = q; this.plus = plus; } }
+
+  static String plat(String s) { StringBuilder b = new StringBuilder(); for (int i = 0; i < s.length(); i++) b.append(Normalizer.normalize(s.substring(i, i + 1), Normalizer.Form.NFD).charAt(0)); return b.toString(); }
+  private static double nombre(String w) { Integer n = NB.get(w); return n != null ? n : w.matches("[0-9]+(?:§[0-9]+)?") ? Double.parseDouble(w.replace("§", ".")) : 0; }
+  private static List<String> article(List<String> w) {
+    w = new ArrayList<>(w); while (!w.isEmpty() && w.get(0).matches("des|du|de|le|la|les|d'|l'")) w.remove(0);
+    if (!w.isEmpty()) w.set(0, w.get(0).replaceFirst("^[dl]'(?=.)", "")); return w;
   }
+  private static void finir(List<String> cur, List<Dit> out) {
+    List<String> w = article(cur); cur.clear(); Integer q = null; double n = w.size() > 1 ? nombre(w.get(0)) : 0; String u = n > 0 ? UNITE.get(w.get(1)) : null;
+    if (u != null && w.size() > 2) { String m = NB.containsKey(w.get(0)) ? "" + NB.get(w.get(0)) : w.get(0).replace("§", ","); w = article(w.subList(2, w.size())); w.add(m); w.add(u); q = 1; }
+    else if (n >= 1 && n < 100 && n % 1 == 0 && u == null) { q = (int) n; w = article(w.subList(1, w.size())); }
+    StringBuilder b = new StringBuilder(); for (String x : w) b.append(b.length() > 0 ? " " : "").append(x);
+    String s = b.toString().replace("§", ",").replaceFirst("^(?:non|oui|plutot|plutôt|puis|encore) ", "").trim();
+    if (s.length() > 1 && nombre(s) == 0 && !s.matches("non|oui|ça|ca|cela|tout|rien|liste|moi|nous|plutôt|plutot|en|encore|ok|bon|de|la|le|les|des|du|et|plus")) out.add(new Dit(s.length() > 80 ? s.substring(0, 80) : s, q, true));
+  }
+  private static List<Dit> produits(String txt) {
+    String[] W = txt.replaceAll("[,;:!?.\n]+", " | ").trim().split("\\s+"); List<Dit> out = new ArrayList<>(); List<String> cur = new ArrayList<>();
+    for (int i = 0; i < W.length; i++) {
+      String w = W[i], nx = i + 1 < W.length ? W[i + 1] : "", n2 = i + 2 < W.length ? W[i + 2] : ""; if (w.isEmpty()) continue;
+      if (w.equals("|") || w.equals("et") || w.equals("puis") || w.equals("plus")) { finir(cur, out); continue; }
+      boolean num = nombre(w) > 0 && !(Character.isDigit(w.charAt(0)) && UNITE.containsKey(nx) && !n2.equals("de") && !n2.startsWith("d'"));
+      boolean art = w.matches("des|du|le|la|les") || w.startsWith("l'") || w.equals("de") && (nx.equals("la") || nx.startsWith("l'"));
+      if (!cur.isEmpty() && (num || art)) { String p = cur.get(cur.size() - 1); if (!PREP.contains(p) && nombre(p) == 0) finir(cur, out); }
+      cur.add(w);
+    }
+    finir(cur, out); return out;
+  }
+  /** Le verbe donne le sens des produits qui suivent ; il ne s'écrit jamais dans la liste. */
+  static List<Dit> decoupe(String txt) {
+    String s = Normalizer.normalize(" " + txt.toLowerCase(Locale.FRENCH).replaceAll("[’`]", "'").replaceAll("([0-9])[.,]([0-9])", "$1§$2").replaceAll("([0-9])(kg|g|gr|cl|ml|l)(?![a-zà-ÿ])", "$1 $2").replaceAll("[\\s\u00a0\u202f]+", " ") + " ", Normalizer.Form.NFC);
+    s = s.replaceAll("( (?!du |de |le |des )[^ ]+,?) mais (?=[^ ])", "$1 , ajouter ");
+    Matcher f = remplir.matcher(plat(s)); StringBuilder b = new StringBuilder(); int p = 0; while (f.find()) { b.append(s, p, f.start()).append(" , "); p = f.end(); } s = b.append(s.substring(p)).toString();
+    List<Dit> out = new ArrayList<>(); char op = '+'; boolean une = false; int pos = 0; Matcher m = verbe.matcher(plat(s));
+    while (true) {
+      boolean ok = m.find(); String t = s.substring(pos, ok ? m.start() : s.length());
+      if (op == 'r') { int i = t.indexOf(" par "); if (i >= 0) { for (Dit x : produits(t.substring(0, i))) { x.plus = false; out.add(x); } t = t.substring(i + 5); op = '+'; } }
+      List<Dit> l = produits(t); if (op != '=') for (int i = 0; i < l.size(); i++) { Dit x = l.get(i); x.plus = op == '+' && !(une && i == 0); out.add(x); }
+      if (!ok) return out; pos = m.end(); int g = 2; while (m.group(g) == null) g++; op = sens.charAt(g - 2); une = op == '1'; if (une) op = '+';
+    }
+  }
+  static boolean aVerbe(String n) { Matcher m = verbe.matcher(" " + plat(n.toLowerCase(Locale.FRENCH).replace('’', '\'')) + " "); return m.find() && m.start() == 0; }
+  /** Si l'IA laisse un verbe dans un nom, on le relit ici. */
+  static List<Dit> relire(List<Dit> l) {
+    List<Dit> out = new ArrayList<>(); for (Dit x : l) if (!aVerbe(x.n)) out.add(x); else for (Dit y : decoupe(x.n)) { if (y.q == null) y.q = x.q; if (!x.plus) y.plus = false; out.add(y); } return out;
+  }
+  private static List<String> sac(String n) { List<String> l = new ArrayList<>(); for (String w : mots(n).split(" ")) if (!w.isEmpty() && !w.matches("de|du|des|la|le|les|au|aux|et|en")) l.add(w); Collections.sort(l); return l; }
+  static boolean pareil(String a, String b) { List<String> x = sac(a); return !x.isEmpty() && x.equals(sac(b)); }
+  static Produit trouver(String n, List<Produit> L) {
+    for (Produit p : L) if (pareil(p.n, n)) return p; List<String> a = sac(n); if (a.isEmpty()) return null; Produit r = null; int k = 0;
+    for (Produit p : L) { List<String> b = sac(p.n); if (b.contains("terre") == a.contains("terre") && b.containsAll(a) && (r == null || b.size() < k)) { r = p; k = b.size(); } } if (r != null) return r;
+    for (Produit p : L) { List<String> b = sac(p.n); if (!b.isEmpty() && b.contains("terre") == a.contains("terre") && a.containsAll(b) && b.size() > k) { r = p; k = b.size(); } } return r;
+  }
+  /** jusqu'à quand un produit habituel qu'on enlève n'est plus proposé ; null si ce n'est pas un habituel */
+  static String pause(Map<String, JSONObject> tout, String k, long now) { Hab h = habitudes(tout, now).get(k); return h == null || h.nd < 2 ? null : jour(now + Math.max(7, h.iv > 0 ? h.iv : 7) * JOUR); }
 }

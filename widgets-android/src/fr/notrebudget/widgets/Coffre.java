@@ -75,6 +75,7 @@ final class Coffre {
       }
       String id = "__shop:" + g.getString("k");
       if (t.equals("del")) { if (g.has("prev")) m.put(id, new JSONObject(g.getJSONObject("prev").toString()).put("ts", g.getLong("ts"))); else m.put(id, null); return id; }
+      if (t.equals("have")) { m.put(id, new JSONObject().put("n", g.getString("n")).put("st", "have").put("until", g.getString("until")).put("ck", false).put("by", moi).put("ts", g.getLong("ts"))); return id; }
       JSONObject o = m.get(id); o = o == null ? new JSONObject() : new JSONObject(o.toString());
       o.put("n", g.getString("n")).put("st", "list").put("ck", g.optBoolean("ck")).put("by", moi).put("ts", g.getLong("ts"));
       if (g.has("q")) o.put("q", g.getInt("q")); m.put(id, o); return id;

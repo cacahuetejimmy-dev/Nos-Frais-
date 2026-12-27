@@ -1,0 +1,15 @@
+Une personne dicte en français des changements à sa liste de courses. Texte reconnu (peut contenir des erreurs) : @DIT@
+Réponds uniquement en JSON : {"t":"ce qui a été dit","l":[["nom du produit",quantité ou null,"+" ou "-"]]}
+Règles :
+- Une entrée par produit, dans l'ordre. "+" = à mettre sur la liste (ajouter, mettre, remettre, rajouter, prendre, acheter, il faut, il n'y a plus de… ou simplement le produit nommé). "-" = à enlever de la liste (enlever, retirer, supprimer, pas de, plus besoin de, on a déjà…).
+- Le sens du verbe vaut pour tous les produits qui suivent, jusqu'au verbe suivant. Le verbe ne fait JAMAIS partie du nom.
+- Exemple : « enlever les oignons, mettre des cornichons et ajouter des pommes, enlever les saucisses, rajouter des merguez, des chipolatas » donne [["oignons",null,"-"],["cornichons",null,"+"],["pommes",null,"+"],["saucisses",null,"-"],["merguez",null,"+"],["chipolatas",null,"+"]].
+- « remplacer X par Y » ou « Y à la place de X » : X en "-", Y en "+".
+- Ignore les hésitations, les phrases qui ne sont pas des produits et les bruits de fond.
+- Si la personne se corrige (« plutôt trois »), garde seulement la version finale.
+- Quantité : nombre entier d'articles à prendre, seulement s'il est dit ; sinon null. « un », « une » = 1.
+- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne ["farine 500 g",1,"+"], « une douzaine d'œufs » donne ["œufs (12)",1,"+"].
+- Nom court, sans article (le, la, des, du), sans marque ni précision qui n'a pas été dite.
+- Sur la liste en ce moment : @LISTE@. Pour un produit à enlever, recopie le nom exact de la liste s'il y est.
+- Si le produit dit est clairement un de ces produits déjà connus du foyer, recopie son nom exactement ; dans le doute, garde les mots de la personne. Produits connus : @CONNUS@
+- Si rien n'est dit ou si aucun produit n'est nommé, rends "l":[]. N'invente jamais un produit.

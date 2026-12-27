@@ -52,22 +52,25 @@ final class Echange {
   static String moins10s(String s) { return instant(s).minusSeconds(10).toString(); }
 
   /** L'IA du foyer range ce qui a été dit ; null si elle n'est pas là, et on découpe alors sans elle. */
-  static List<Object[]> ia(Context c, String dit, Collection<String> connus) {
-    try {
-      JSONArray k = new JSONArray(); for (String s : connus) if (k.length() < 200) k.put(s);
-      String t = "Une personne a dicté sa liste de courses en français. Texte reconnu (peut contenir des erreurs) : " + JSONObject.quote(dit) + "\nRéponds uniquement en JSON : {\"l\":[[\"nom du produit\",quantité ou null]]}\nRègles :\n- Une entrée par produit à acheter, dans l'ordre. Ignore les hésitations et les phrases qui ne sont pas des produits.\n- Si la personne se corrige (« non, pas de beurre », « plutôt trois »), garde seulement la version finale.\n- Quantité : nombre entier d'articles à prendre, seulement s'il est dit ; sinon null. « un », « une » = 1.\n- Un poids ou une contenance fait partie du nom, pas de la quantité : « 500 grammes de farine » donne [\"farine 500 g\",1].\n- Nom court, sans article (le, la, des, du), sans marque ni précision qui n'a pas été dite.\n- Si le produit dit est clairement un de ces produits déjà connus du foyer, recopie son nom exactement ; dans le doute, garde les mots de la personne. Produits connus : " + k + "\n- Si aucun produit n'est nommé, rends \"l\":[]. N'invente jamais un produit.";
+  static List<Modele.Dit> ia(Context c, String dit, Collection<String> liste, Collection<String> connus) {
+    String t; try (InputStream in = c.getAssets().open("consigne.txt")) { t = Coffre.lire(in); } catch (IOException e) { return null; }
+    JSONArray k = new JSONArray(); for (String s : connus) if (k.length() < 200) k.put(s);
+    t = t.replace("@LISTE@", new JSONArray(liste).toString()).replace("@CONNUS@", k.toString()).replace("@DIT@", JSONObject.quote(dit));
+    for (int essai = 0; essai < 2; essai++) try { // le modèle rapide d'abord
       JSONObject b = new JSONObject().put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", new JSONArray().put(new JSONObject().put("text", t)))))
         .put("generationConfig", new JSONObject().put("responseMimeType", "application/json").put("thinkingConfig", new JSONObject().put("thinkingLevel", "low")));
-      JSONObject r = new JSONObject(rpc(Coffre.p(c), "nf_ai", new JSONObject().put("p_foyer", Coffre.p(c).getString("f", "")).put("p_body", b), 12000));
-      if (r.optInt("status") != 200) return null;
+      if (essai == 0) b.put("_model", "gemini-3.5-flash-lite");
+      JSONObject r = new JSONObject(rpc(Coffre.p(c), "nf_ai", new JSONObject().put("p_foyer", Coffre.p(c).getString("f", "")).put("p_body", b), 10000));
+      if (r.optInt("status") == 401) return null; if (r.optInt("status") != 200) continue;
       JSONArray parts = r.getJSONObject("body").getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts"); StringBuilder s = new StringBuilder();
       for (int i = 0; i < parts.length(); i++) s.append(parts.getJSONObject(i).optString("text"));
-      JSONArray l = new JSONObject(s.substring(s.indexOf("{"), s.lastIndexOf("}") + 1)).getJSONArray("l"); List<Object[]> out = new ArrayList<>();
+      JSONArray l = new JSONObject(s.substring(s.indexOf("{"), s.lastIndexOf("}") + 1)).getJSONArray("l"); List<Modele.Dit> out = new ArrayList<>();
       for (int i = 0; i < l.length() && i < 60; i++) {
-        JSONArray x = l.optJSONArray(i); String n = x == null ? l.optString(i) : x.optString(0); int q = x == null ? 0 : x.optInt(1, 0); n = n.trim(); if (n.length() > 80) n = n.substring(0, 80);
-        if (n.length() > 1) out.add(new Object[]{n, q > 0 ? Integer.valueOf(Math.min(99, q)) : null});
+        JSONArray x = l.optJSONArray(i); String n = (x == null ? l.optString(i) : x.optString(0)).trim(); int q = x == null ? 0 : x.optInt(1, 0); if (n.length() > 80) n = n.substring(0, 80);
+        if (n.length() > 1) out.add(new Modele.Dit(n, q > 0 ? Integer.valueOf(Math.min(99, q)) : null, x == null || !"-".equals(x.optString(2))));
       }
       return out;
-    } catch (Exception e) { return null; }
+    } catch (Exception e) { /* on essaie l'autre modèle, puis sans IA */ }
+    return null;
   }
 }

@@ -15,7 +15,7 @@ import java.util.*;
 public class DictActivity extends Activity implements RecognitionListener {
   private final Handler h = new Handler(Looper.getMainLooper());
   private SpeechRecognizer sr; private LinearLayout l; private TextView dit; private View halo; private String txt = "", partiel = ""; private boolean ecoute, fin;
-  private final List<JSONObject> notes = new ArrayList<>();
+  private final List<JSONObject> notes = Collections.synchronizedList(new ArrayList<JSONObject>());
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); FrameLayout f = new FrameLayout(this); l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_HORIZONTAL); l.setBackgroundResource(R.drawable.feuille); l.setClickable(true);
@@ -66,25 +66,34 @@ public class DictActivity extends Activity implements RecognitionListener {
   private void noter() {
     ecoute = false; sr.cancel(); final String t = txt; vide(); l.addView(centre(this, "Je note…", 27)); l.addView(new ProgressBar(this), Vues.large(this, 20)); final Context c = getApplicationContext();
     new Thread() { public void run() {
-      Map<String, JSONObject> v = Coffre.vue(c); long now = System.currentTimeMillis(); LinkedHashSet<String> connus = new LinkedHashSet<>(); Map<String, Modele.Produit> deja = new HashMap<>();
-      for (Modele.Produit p : Modele.liste(v, now)) { connus.add(p.n); deja.put(p.k, p); } connus.addAll(Modele.noms(v, now));
-      List<Object[]> r = Echange.ia(c, t, connus); if (r == null) r = Modele.decoupe(t);
-      final List<JSONObject> faits = ajouter(c, v, deja, r, now); if (!faits.isEmpty()) { Dessin.tout(c); SyncJob.bientot(c, true); Echange.faire(c); Dessin.tout(c); }
-      runOnUiThread(new Runnable() { public void run() { if (isDestroyed()) return; notes.addAll(faits); if (notes.isEmpty()) message("Je n'ai pas entendu de produit", "J'ai compris : « " + t + " »", true); else resultat(t); } });
+      Echange.faire(c); long now = System.currentTimeMillis(); LinkedHashSet<String> liste = new LinkedHashSet<>(); // d'abord ce que l'autre téléphone vient de changer
+      Map<String, JSONObject> v = Coffre.vue(c); for (Modele.Produit p : Modele.liste(v, now)) if (!p.ck) liste.add(p.n); LinkedHashSet<String> connus = new LinkedHashSet<>(liste); connus.addAll(Modele.noms(v, now));
+      List<Modele.Dit> r = Echange.ia(c, t, liste, connus); if (r == null) r = Modele.decoupe(t);
+      final List<String> rien = new ArrayList<>(); changer(c, r, notes, rien); if (!notes.isEmpty()) { Dessin.tout(c); SyncJob.bientot(c, true); Echange.faire(c); Dessin.tout(c); }
+      runOnUiThread(new Runnable() { public void run() { if (isDestroyed()) return; String m = rien.isEmpty() ? "" : "Pas sur la liste : " + android.text.TextUtils.join(", ", rien); if (notes.isEmpty()) message(rien.isEmpty() ? "Je n'ai pas entendu de produit" : "Rien à changer", rien.isEmpty() ? "J'ai compris : « " + t + " »" : m, true); else resultat(t, m); } });
     } }.start();
   }
-  static List<JSONObject> ajouter(Context c, Map<String, JSONObject> v, Map<String, Modele.Produit> deja, List<Object[]> r, long now) {
-    Map<String, JSONObject> out = new LinkedHashMap<>();
-    try { for (Object[] x : r) {
-      String n = (String) x[0], k = Modele.cle(n); if (k.isEmpty()) continue; if (!deja.containsKey(k)) for (Modele.Produit p : deja.values()) if (Modele.mots(p.n).equals(Modele.mots(n))) { k = p.k; break; } // « laits » = « lait »
-      Integer q = (Integer) x[1]; JSONObject g = out.get(k);
-      if (g != null) { if (q != null) g.put("q", q); continue; }
-      Modele.Produit p = deja.get(k); if (p != null) n = p.n; JSONObject avant = v.get("__shop:" + k);
-      g = new JSONObject().put("t", "add").put("k", k).put("n", n).put("q", q != null ? q : p != null && !p.ck ? p.q : 1).put("ts", now); if (avant != null) g.put("prev", avant); out.put(k, g);
-    } } catch (JSONException e) { throw new IllegalStateException(e); }
-    for (JSONObject g : out.values()) Coffre.geste(c, g); return new ArrayList<>(out.values());
+  /** Ajoute et enlève, dans l'ordre où c'est dit. tous = ce qui a changé depuis l'ouverture ; rien = produits introuvables. */
+  static void changer(Context c, List<Modele.Dit> r, List<JSONObject> tous, List<String> rien) {
+    try {
+      long now = System.currentTimeMillis();
+      for (Modele.Produit p : Modele.liste(Coffre.vue(c), now)) if (!p.auto && Modele.aVerbe(p.n)) enlever(c, p, tous); // phrases écrites telles quelles par la première version
+      for (Modele.Dit x : Modele.relire(r)) {
+        List<Modele.Produit> l = Modele.liste(Coffre.vue(c), now); String n = x.n, k = Modele.cle(n); if (k.isEmpty()) continue;
+        if (!x.plus) { Modele.Produit p = Modele.trouver(n, l); if (p != null) { enlever(c, p, tous); continue; } boolean deja = false; for (JSONObject g : tous) if (!g.getBoolean("plus") && Modele.pareil(g.getString("n"), n)) deja = true; if (!deja) rien.add(n); continue; }
+        Modele.Produit on = null; for (Modele.Produit p : l) if (p.k.equals(k)) on = p; if (on == null) for (Modele.Produit p : l) if (Modele.pareil(p.n, n)) { on = p; break; } if (on != null) { k = on.k; n = on.n; }
+        noter(c, new JSONObject().put("t", "add").put("k", k).put("n", n).put("q", x.q != null ? Math.min(99, x.q) : on != null && !on.ck ? on.q : 1).put("ts", now), true, tous);
+      }
+    } catch (JSONException e) { throw new IllegalStateException(e); }
   }
-  private void retirer(final JSONObject g, View ligne) {
+  private static void enlever(Context c, Modele.Produit p, List<JSONObject> tous) throws JSONException {
+    long now = System.currentTimeMillis(); String u = Modele.pause(Coffre.vue(c), p.k, now); JSONObject g = new JSONObject().put("t", u == null ? "del" : "have").put("k", p.k).put("n", p.n).put("ts", now); if (u != null) g.put("until", u); noter(c, g, false, tous);
+  }
+  private static void noter(Context c, JSONObject g, boolean plus, List<JSONObject> tous) throws JSONException {
+    String k = g.getString("k"); JSONObject avant = Coffre.vue(c).get("__shop:" + k); for (Iterator<JSONObject> i = tous.iterator(); i.hasNext(); ) { JSONObject x = i.next(); if (x.getString("k").equals(k)) { avant = x.optJSONObject("prev"); i.remove(); } }
+    Coffre.geste(c, g); JSONObject n = new JSONObject().put("k", k).put("n", g.getString("n")).put("q", g.optInt("q", 1)).put("plus", plus); if (avant != null) n.put("prev", avant); tous.add(n);
+  }
+  private void annuler(final JSONObject g, View ligne) {
     try { JSONObject d = new JSONObject().put("t", "del").put("k", g.getString("k")).put("ts", System.currentTimeMillis()); if (g.has("prev")) d.put("prev", g.getJSONObject("prev")); Coffre.geste(this, d); } catch (JSONException e) { return; }
     notes.remove(g); ((ViewGroup) ligne.getParent()).removeView(ligne); envoyer(); if (notes.isEmpty()) finish();
   }
@@ -96,7 +105,7 @@ public class DictActivity extends Activity implements RecognitionListener {
   private void peindreEcoute() {
     vide(); l.addView(centre(this, "Je vous écoute", 27)); FrameLayout f = new FrameLayout(this); halo = new View(this); halo.setBackgroundResource(R.drawable.halo); int g = Vues.dp(this, 120), p = Vues.dp(this, 78);
     f.addView(halo, new FrameLayout.LayoutParams(g, g, Gravity.CENTER)); ImageView i = new ImageView(this); i.setImageResource(R.drawable.mic_rond); f.addView(i, new FrameLayout.LayoutParams(p, p, Gravity.CENTER)); f.setClipChildren(false); l.setClipChildren(false); l.addView(f, new LinearLayout.LayoutParams(-1, Vues.dp(this, 160)));
-    dit = Vues.texte(this, "« Deux laits, des tomates et un paquet de couches »", 21, Dessin.ENCRE); dit.setTypeface(android.graphics.Typeface.createFromAsset(getAssets(), "caveat.ttf")); dit.setGravity(Gravity.CENTER); dit.setMaxLines(4); dit.setEllipsize(android.text.TextUtils.TruncateAt.START); dit.setBackgroundResource(R.drawable.pi); int m = Vues.dp(this, 14); dit.setPadding(m, m, m, m); dit.setRotation(-1.2f); l.addView(dit, Vues.large(this, 0));
+    dit = Vues.texte(this, "« Enlever les oignons, ajouter des pommes et deux laits »", 21, Dessin.ENCRE); dit.setTypeface(android.graphics.Typeface.createFromAsset(getAssets(), "caveat.ttf")); dit.setGravity(Gravity.CENTER); dit.setMaxLines(4); dit.setEllipsize(android.text.TextUtils.TruncateAt.START); dit.setBackgroundResource(R.drawable.pi); int m = Vues.dp(this, 14); dit.setPadding(m, m, m, m); dit.setRotation(-1.2f); l.addView(dit, Vues.large(this, 0));
     l.addView(Vues.bouton(this, "C'est tout", true, new View.OnClickListener() { public void onClick(View v) { cestTout(); } }), Vues.large(this, 24));
   }
   private void message(String t, String s, boolean encore) {
@@ -104,13 +113,15 @@ public class DictActivity extends Activity implements RecognitionListener {
     if (encore) l.addView(Vues.bouton(this, "Recommencer", true, new View.OnClickListener() { public void onClick(View v) { demarrer(); } }), Vues.large(this, 20));
     l.addView(Vues.bouton(this, "Fermer", false, new View.OnClickListener() { public void onClick(View v) { finish(); } }), Vues.large(this, 10));
   }
-  void resultat(String t) {
-    vide(); l.addView(centre(this, "C'est sur la liste", 27)); TextView x = Vues.texte(this, "J'ai entendu : « " + t + " »", 14, Dessin.GRIS); x.setGravity(Gravity.CENTER); x.setMaxLines(3); x.setEllipsize(android.text.TextUtils.TruncateAt.END); l.addView(x, Vues.large(this, 6));
+  void resultat(String t, String rien) {
+    vide(); l.addView(centre(this, "C'est noté", 27)); TextView x = Vues.texte(this, "J'ai entendu : « " + t + " »", 14, Dessin.GRIS); x.setGravity(Gravity.CENTER); x.setMaxLines(3); x.setEllipsize(android.text.TextUtils.TruncateAt.END); l.addView(x, Vues.large(this, 6));
+    if (!rien.isEmpty()) { TextView y = Vues.texte(this, rien, 14, Dessin.BRIQUE); y.setGravity(Gravity.CENTER); l.addView(y, Vues.large(this, 6)); }
     LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.VERTICAL);
     for (final JSONObject g : notes) {
       final LinearLayout o = new LinearLayout(this); o.setGravity(Gravity.CENTER_VERTICAL); int q = g.optInt("q", 1); String n = Modele.maj(g.optString("n"));
-      o.addView(Vues.texte(this, n + (q > 1 ? "  × " + q : ""), 17, Dessin.ENCRE), new LinearLayout.LayoutParams(0, -2, 1)); TextView s = Vues.texte(this, "✕", 18, Dessin.BRIQUE); s.setGravity(Gravity.CENTER); s.setContentDescription("Retirer " + n); int d = Vues.dp(this, 48); o.addView(s, new LinearLayout.LayoutParams(d, d));
-      s.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { retirer(g, o); } }); r.addView(o);
+      final boolean plus = g.optBoolean("plus"); TextView e = Vues.texte(this, (plus ? "+  " : "−  ") + n + (plus && q > 1 ? "  × " + q : ""), 17, plus ? Dessin.VERT : Dessin.GRIS); if (!plus) e.setPaintFlags(e.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+      o.addView(e, new LinearLayout.LayoutParams(0, -2, 1)); TextView s = Vues.texte(this, plus ? "✕" : "Remettre", plus ? 18 : 15, Dessin.BRIQUE); s.setGravity(Gravity.CENTER); s.setContentDescription((plus ? "Retirer " : "Remettre ") + n); int d = Vues.dp(this, 48); s.setMinWidth(d); o.addView(s, new LinearLayout.LayoutParams(-2, d));
+      s.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { annuler(g, o); } }); r.addView(o);
     }
     ScrollView sv = new ScrollView(this); sv.addView(r); l.addView(sv, new LinearLayout.LayoutParams(-1, notes.size() > 6 ? Vues.dp(this, 300) : -2));
     l.addView(Vues.bouton(this, "C'est bon", true, new View.OnClickListener() { public void onClick(View v) { finish(); } }), Vues.large(this, 12));
