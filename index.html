@@ -80,7 +80,7 @@ h3{font-size:18px;margin:0 0 10px}
 .logo{flex:none;position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-weight:700;font-size:15px;overflow:hidden;vertical-align:middle}.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}.logo.s{width:24px;height:24px;border-radius:6px;font-size:12px;margin-inline-end:6px}.xrow{display:flex;gap:10px;align-items:flex-start}
 .xr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.xr small{display:block;color:var(--mute);font-size:13px}.xr>div:first-child{flex:1 1 0}.xa{flex:none;display:grid;justify-items:end;gap:6px;text-align:end;white-space:nowrap}.xa button{min-height:36px;padding:0 10px;font-size:14px;border-width:1.5px}.xr.settle b{font-style:italic;color:var(--mute)}
 .onb{max-width:min(520px,94vw)}.lnkOpt{border-color:var(--acc)!important;background:var(--soft)!important}#lnkVid{width:100%;max-height:50vh;border-radius:14px;background:#000;margin-top:10px;object-fit:cover}.onb p{margin:8px 0 16px}.opt{display:grid;gap:4px;width:100%;text-align:start;padding:14px 16px;margin-bottom:10px;border:2px solid var(--line);background:var(--card);height:auto;font-weight:400}.opt b{font-size:17px}.opt span{font-size:14px;color:var(--mute)}.opt:hover,.opt:focus-visible{border-color:var(--acc)}
-.warn{color:var(--red);font-weight:600}.best{color:var(--acc);font-weight:600}
+.lnAdd button,.tkAddB{width:100%;min-height:48px;border:2px dashed var(--line);background:none;font-size:16px;font-weight:600}.lnGap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}#tkAdd{margin:12px 0}#tkAdd .note{margin:6px 0 0}#tkAdd .draft{border:1px solid var(--line)}#tkAdd .draft input,#tkAdd .draft select{font-size:16px}.warn{color:var(--red);font-weight:600}.best{color:var(--acc);font-weight:600}
 .pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pi .act button{min-height:38px}.pi small{color:var(--mute)}.late{color:var(--red);font-weight:600}
 .rem{margin-top:16px;padding:14px 16px;border:2px solid var(--red);background:var(--redsoft);border-radius:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600}
@@ -1167,7 +1167,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
       <div id="xlsDrop" class="empty" style="border:2px dashed var(--line);margin-top:8px">Ou glissez-déposez le fichier ici</div>
       <details style="margin-top:8px"><summary>Ou collez le tableau (copié depuis Excel ou un mail)</summary><textarea id="xlsTxt" rows="4" placeholder="Collez ici les lignes avec leurs en-têtes : Date, Enseigne, Lieu, Montant, Article…"></textarea><button class="p" id="xlsTxtGo" style="margin-top:6px">Lire le texte collé</button></details>
       <div id="xlsOut"></div>
-      <p class="note" style="margin-top:12px">Version de l'appli : 88</p>
+      <p class="note" style="margin-top:12px">Version de l'appli : 89</p>
     </details>
     <details id="syncBox">
       <summary>Espace commun (détails)</summary>
@@ -1359,7 +1359,7 @@ async function saveExp(e){
 /* un ticket = plusieurs dépenses : une seule sauvegarde et un seul affichage */
 async function saveExps(L){
   if(!local){for(const e of L)await saveExp(e);return}
-  for(const e of L){if(!e.by&&typeof sy!=="undefined"&&sy.me)e.by=sy.me;exps.push(e)}
+  for(const e of L){if(!e.by&&typeof sy!=="undefined"&&sy.me)e.by=sy.me;const i=exps.findIndex(x=>x.id===e.id);if(i<0)exps.push(e);else exps[i]=e}
   lsSave();render();
 }
 async function delExp(id){
@@ -1742,7 +1742,7 @@ function ssProg(p){p=Math.max(0,Math.min(1,p));$("ssBar").style.width=Math.round
 function ssOpen(){goAccueil();flyRun++;$("ssFly").hidden=true;document.querySelector("#scanSheet .ssSteps").hidden=false;ssState="run";$("ssT").textContent="Je lis votre ticket…";$("ssSub").textContent="Vous pouvez fermer : je vous préviens à la fin.";$("ssSpin").hidden=false;$("ssSee").hidden=true;$("ssStop").hidden=false;$("ss1").className="ok";ssProg(.12);$("scanBar").hidden=true;$("scanSheet").hidden=false;$("scanSheet").classList.remove("out")}
 function ssDone(ok,msg){ssState=ok?"done":"fail";$("ssSpin").hidden=true;$("ssT").textContent=ok?"C'est lu !":"Je n'ai pas pu lire ce ticket";$("ssSub").textContent=msg;if(ok){$("ss2").className="ok";$("ss3").className="ok";$("ssBar").style.width="100%"}$("ssSee").hidden=!ok;$("ssStop").hidden=true;
   if($("scanSheet").hidden){$("scanBar").hidden=false;$("scanBarT").textContent=ok?"Ticket lu : touchez pour vérifier et valider":"La lecture a échoué : touchez pour voir"}try{snd(ok?"done":"del")}catch(e){}if(ok)flyTicket().catch(e=>console.warn(e))}
-function ssFinish(){if(ssState!=="run")return;const ok=!!$("scanOut").querySelector(".draft");ssDone(ok,ok?"Vérifiez les articles et la date, puis touchez « Enregistrer le ticket ».":($("scanOut").querySelector("[data-tqid]")?"Votre photo est gardée, rien n'est perdu. Touchez « Fermer » pour réessayer.":$("scanOut").textContent.trim().slice(0,180)||"Réessayez avec une photo plus nette, ou saisissez la dépense à la main."))}
+function ssFinish(){if(ssState!=="run")return;const ok=!!$("scanOut").querySelector(".draft");ssDone(ok,ok?"Vérifiez les articles et la date, puis touchez « Enregistrer le ticket ».":($("scanOut").querySelector("[data-tqid]")?"Votre photo est gardée, rien n'est perdu. Touchez « Fermer » pour réessayer.":($("scanOut").querySelector(".empty p")||$("scanOut")).textContent.trim().slice(0,180)||"Réessayez avec une photo plus nette, ou saisissez la dépense à la main."))}
 function ssHide(){$("scanSheet").hidden=true;if(ssState==="run")$("scanBar").hidden=false}
 function ssShowDraft(){$("scanSheet").hidden=true;$("scanBar").hidden=true;ssState=null;const o=$("scanOut");if(o)setTimeout(()=>o.scrollIntoView({behavior:"smooth",block:"start"}),60)}
 $("ssHide").onclick=()=>{if(ssState==="run")ssHide();else ssShowDraft()};$("ssSee").onclick=ssShowDraft;$("ssStop").onclick=()=>{scanCtl&&scanCtl.abort()};
@@ -1825,7 +1825,7 @@ function tqShow(){
   if(tqBusy){if(!$("thinkTxt"))thinking(THINK);return}
   const f=tq.find(x=>x.st==="fail");
   if(f)$("scanOut").innerHTML=`<div class="empty" data-tqid="${f.id}"><b>Votre photo est gardée, rien n'est perdu.</b><br>${esc(f.msg)}${TQ_RETRY.includes(f.code)&&f.tries<4?" Je réessaie automatiquement dans 2 minutes, tant que l'appli est ouverte.":""}
-    <div class="tools" style="justify-content:center;margin-top:12px"><button type="button" class="p" data-tq="retry">Réessayer</button><button type="button" data-tq="ocr">Lire sans IA</button><button type="button" data-tq="del">Supprimer</button></div></div>`;
+    <div class="tools" style="justify-content:center;margin-top:12px"><button type="button" class="p" data-tq="retry">Réessayer</button><button type="button" data-tq="ocr">Lire sans IA</button><button type="button" data-hand="${f.id}">Remplir à la main</button><button type="button" data-tq="del">Supprimer</button></div></div>`;
 }
 function tqPaint(){
   const w=tq.filter(x=>x.id!==tqCur),n=w.length,el=$("tqInfo");el.hidden=!n||(!draft&&n===1);
@@ -1854,33 +1854,69 @@ $("scanOut").addEventListener("click",async ev=>{
 $("photo").onchange=onPhoto;$("photoCam").onchange=onPhoto;
 $("scanStop").onclick=()=>scanCtl&&scanCtl.abort();
 const co=v=>CATS.map(c=>`<option value="${c[0]}"${c[0]===v?" selected":""}>${esc(c[1])}</option>`).join("");
+/* une ligne d'article, à corriger ou à compléter : ticket qu'on vient de lire et ticket déjà enregistré */
+const lineRow=(l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"${l.add?' data-sug="item" autocomplete="off" placeholder="Article (ex. lait)"':""}></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${l.add&&!l.t?"":(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix payé"${l.add?' placeholder="Prix payé (€)"':""}></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`;
+const newLine=(cat,t)=>({p:"",n:"",q:1,t:t||0,cat:cat||"courses",cat0:cat||"courses",d:null,k:null,add:true});
+/* catégorie d'un article ajouté : comme la dernière fois, sinon d'après son nom */
+function guessCat(name){const k=shopKey(name);if(k.length<3)return null;
+  for(let i=exps.length-1;i>=0;i--){const e=exps[i];if(e.kind!=="settle"&&e.lines&&e.lines.some(l=>shopKey(l.n)===k||shopKey(l.p)===k))return e.cat}
+  return (KW.find(x=>x[1].test(name))||[])[0]||null}
+function lineInput(L,el){
+  const l=L[+el.dataset.i],f=el.dataset.f;if(!l)return;
+  if(f==="p"){l.p=l.n=el.value; // le nom corrigé à la main est celui qu'on affiche ensuite
+    if(l.add&&!l.catOk){l.cat=guessCat(el.value)||l.cat0;const c=el.closest("tr").querySelector("select");if(c)c.value=l.cat}}
+  else if(f==="t")l.t=parseEur(el.value)||0;
+  else if(f==="q")l.q=num(el.value)||1;
+  else if(f==="cat"){l.cat=el.value;l.catOk=true}
+  // le clavier de l'iPhone n'a pas de signe moins : une ligne « Remise » est déduite toute seule
+  if(l.add&&l.t&&f!=="q"&&f!=="cat"){const neg=/^\s*(remise|r[eé]duction|rabais|bon de r[eé]duc)/i.test(l.p);if(neg)l.t=-Math.abs(l.t);else if(f==="p")l.t=Math.abs(l.t)}
+}
+function addLine(L,body,l){L.push(l);body.insertAdjacentHTML("beforeend",lineRow(l,L.length-1));const tr=body.lastElementChild;tr.scrollIntoView({block:"center"});tr.querySelector("input").focus({preventScroll:true})}
+/* avant d'enregistrer : les lignes ajoutées laissées vides partent, un prix manquant est signalé */
+function lineCheck(L,root){
+  const i=L.findIndex(l=>l.add&&l.p.trim()&&!l.t);
+  if(i>=0){const x=root.querySelector(`[data-i="${i}"][data-f="t"]`);if(x){x.focus();x.scrollIntoView({block:"center"})}return {err:`Indiquez le prix de « ${L[i].p.trim()} ».`}}
+  return {L:L.filter(l=>!l.add||l.t).map(l=>l.add?{...l,p:l.p.trim()||"Article",n:l.n.trim()||"Article"}:l)};
+}
+const lineOut=l=>({p:l.p,n:l.n,q:l.q,t:l.t,u:Math.round(l.t/(l.q>0?l.q:1)),d:l.d||null,k:l.k||null});
+const lineCount=L=>L.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0);
+/* photo illisible : le même formulaire, vide, à remplir à la main */
+function handDraft(id){
+  const it=tq.find(x=>x.id===id);tqCur=it?it.id:null;if(it)it.st="hand";
+  draft={place:"",city:"",addr:"",time:"",cb:0,date:"",read:0,hand:true,lines:[newLine()]};renderDraft();tqPaint();
+}
 function renderDraft(){
   const d=draft;
   $("scanOut").innerHTML=`<div class="draft">
   <div class="row" style="margin:0"><label>Enseigne${d.place?"":' <span class="warn">à compléter</span>'}<input data-h="place" value="${esc(d.place)}" data-sug="place" autocomplete="off" placeholder="Nom du magasin"></label><label>Ville<input data-h="city" value="${esc(d.city)}" data-sug="city" autocomplete="off"></label><label>Date du ticket${d.date?"":' <span class="warn">à compléter</span>'}<input type="date" data-h="date" id="dDate" value="${esc(d.date)}" ${d.date?"":'style="border-color:#c0392b;border-width:2px"'}></label>
   <label hidden>Payé par<select id="dp"><option value="a">${esc(cfg.names.a)}</option><option value="b">${esc(cfg.names.b)}</option></select></label>
   <label hidden>Répartition<select id="ds">${$("fs").innerHTML}</select></label></div>
-  <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map((l,i)=>`<tr><td><input data-i="${i}" data-f="p" value="${esc(l.p)}" aria-label="Article"></td><td style="width:70px"><input data-i="${i}" data-f="q" value="${l.q}" inputmode="decimal" aria-label="Quantité"></td><td style="width:100px"><input data-i="${i}" data-f="t" value="${(l.t/100).toFixed(2).replace(".",",")}" inputmode="decimal" aria-label="Prix"></td><td><select data-i="${i}" data-f="cat" aria-label="Catégorie">${co(l.cat)}</select></td><td><button type="button" class="ic" data-rm="${i}" aria-label="Retirer la ligne">×</button></td></tr>`).join("")}</tbody></table></div>
+  <div><table class="dl"><thead><tr><th>Article</th><th>Qté</th><th>Prix (€)</th><th>Catégorie</th><th></th></tr></thead><tbody>${d.lines.map(lineRow).join("")}</tbody></table></div>
+  <div class="lnAdd"><button type="button" id="dAdd">+ Ajouter une ligne</button></div>
   <p id="dtot"></p>
   <div class="dlgb"><button type="button" id="dCancel">Annuler</button><button type="button" class="p" id="dSave">Enregistrer le ticket</button></div></div>`;
   draftTotal();
 }
 function draftTotal(){
   const t=draft.lines.reduce((s,l)=>s+l.t,0);
-  $("dtot").innerHTML=`Total des lignes : <b>${eur(t)}</b>${draft.read?` · total lu sur le ticket : ${eur(draft.read)}${Math.abs(draft.read-t)>1?' <span class="warn">écart à vérifier</span>':""}`:""}`;
+  const gap=draft.read?draft.read-t:0;
+  $("dtot").innerHTML=`Total des lignes : <b>${eur(t)}</b>${draft.read?` · total lu sur le ticket : ${eur(draft.read)}${gap<-1?' <span class="warn">écart à vérifier</span>':""}`:""}${gap>1?`<span class="lnGap"><b class="warn">Il manque ${eur(gap)}</b><button type="button" data-gap="${gap}">Ajouter une ligne de ${eur(gap)}</button></span>`:""}`;
 }
 $("scanOut").addEventListener("input",ev=>{
   const el=ev.target;if(!draft)return;
   if(el.dataset.h)draft[el.dataset.h]=el.value;
-  if(el.dataset.f){const l=draft.lines[+el.dataset.i];const f=el.dataset.f;l[f]=f==="t"?parseEur(el.value)||0:f==="q"?num(el.value)||1:el.value;if(f==="p")l.n=l.n||el.value;draftTotal()}
+  if(el.dataset.f&&el.dataset.f!=="cat"){lineInput(draft.lines,el);draftTotal()}
 });
-$("scanOut").addEventListener("change",ev=>{const el=ev.target;if(draft&&el.dataset.f==="cat"){draft.lines[+el.dataset.i].cat=el.value}});
+$("scanOut").addEventListener("change",ev=>{const el=ev.target;if(draft&&el.dataset.f==="cat")lineInput(draft.lines,el)});
 $("scanOut").addEventListener("click",async ev=>{
   const rm=ev.target.closest("[data-rm]");if(rm){draft.lines.splice(+rm.dataset.rm,1);renderDraft();return}
-  if(ev.target.id==="dCancel"){draft=null;$("scanOut").innerHTML="";if(tqCur)tqDrop(tqCur);tqNext();return}
+  const hd=ev.target.closest("[data-hand]");if(hd){handDraft(hd.dataset.hand);return}
+  const gp=ev.target.closest("[data-gap]");if(draft&&(gp||ev.target.id==="dAdd")){const o=draft.lines[draft.lines.length-1];addLine(draft.lines,$("scanOut").querySelector(".dl tbody"),newLine(o&&o.cat,gp?+gp.dataset.gap:0));draftTotal();return}
+  if(ev.target.id==="dCancel"){const it=draft&&draft.hand&&tq.find(x=>x.id===tqCur);draft=null;$("scanOut").innerHTML="";if(it){it.st="fail";tqCur=null}else if(tqCur)tqDrop(tqCur);tqNext();return}
   if(ev.target.id!=="dSave")return;
   const d=draft,payer=$("dp").value,pctA=pctFor($("ds").value),tid="t"+newId();
-  const g={};for(const l of d.lines){(g[l.cat]=g[l.cat]||[]).push({p:l.p,n:l.n,q:l.q,t:l.t,u:Math.round(l.t/(l.q>0?l.q:1)),d:l.d||null,k:l.k||null})}
+  const ck=lineCheck(d.lines,$("scanOut"));if(ck.err){$("dtot").innerHTML=`<span class="warn">${esc(ck.err)}</span>`;return}
+  const g={};for(const l of ck.L)(g[l.cat]=g[l.cat]||[]).push(lineOut(l));
   let groups=Object.entries(g).map(([cat,ls])=>({cat,ls,amt:ls.reduce((s,l)=>s+l.t,0)}));
   const neg=groups.filter(x=>x.amt<=0);groups=groups.filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt);
   if(!groups.length){$("dtot").innerHTML='<span class="warn">Le total doit être positif.</span>';return}
@@ -1889,7 +1925,7 @@ $("scanOut").addEventListener("click",async ev=>{
   ev.target.disabled=true;
   try{
     if(d.addr&&d.place.trim()){const k=addrKey(d.addr);if((cfg.storesByAddr||{})[k]!==d.place.trim()){cfg={...cfg,storesByAddr:{...(cfg.storesByAddr||{}),[k]:d.place.trim()}};if(!local)try{await saveCfg()}catch(e){}}}
-    await saveExps(groups.map(x=>({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:x.ls.reduce((s,l)=>s+(Number.isInteger(l.q)&&l.q>0?l.q:1),0),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()})));
+    await saveExps(groups.map(x=>({id:newId(),label:`${d.place||"Ticket"} – ${catName(x.cat).split(" (")[0]}`,amount:x.amt,date:d.date,cat:x.cat,place:d.place.trim(),city:d.city.trim(),addr:d.addr||"",time:d.time||"",cashback:d.cb||0,items:lineCount(x.ls),payer,pctA,kind:"expense",ticket:tid,lines:x.ls,ts:Date.now()})));
     let taken=null;{const tt=groups.reduce((s,x)=>s+x.amt,0);let tk=null;try{tk=shopAfterTicket(d,groups)}catch(e){}thanks(d,tt,groups,tid,tk);taken=tk}
     $("scanOut").innerHTML=`<div class="assist"><span class="av">✦</span><div class="bub">C'est noté : <b>${eur(groups.reduce((s,x)=>s+x.amt,0))}</b> chez ${esc(d.place||"ce magasin")}, rangé en ${groups.length} catégorie${groups.length>1?"s":""}.${(()=>{const n=new Set(exps.filter(z=>z.date===d.date&&z.place&&z.city&&!/en ligne/i.test(z.city)).map(z=>z.place.toLowerCase())).size;return n>1?` C'est votre ${n}<sup>e</sup> magasin aujourd'hui : <a href="#economies">voir le bilan des kilomètres et de l'essence</a>.`:" Un autre ticket ? Je suis là."})()}${taken?`<br>🛒 ${nProd(taken.n)} retiré${taken.n>1?"s":""} de votre liste de courses. <button type="button" data-shopback>Remettre</button>`:""}</div></div>`;draft=null;
     const dd=new Date(d.date+"T12:00");if(mkey(dd)!==mkey(cur)){cur=new Date(dd.getFullYear(),dd.getMonth(),1);render()}
@@ -2287,7 +2323,7 @@ async function ocrScan(f){
   try{
     const w=await loadTess();const r=await w.recognize(f);
     const d=parseReceipt(r.data.text||"");
-    if(!d.lines.length){$("scanOut").innerHTML=`<div class="empty">Aucun article n'a pu être lu. Reprenez la photo bien à plat, de près et avec de la lumière, ou saisissez la dépense à la main.</div>`;return}
+    if(!d.lines.length){$("scanOut").innerHTML=`<div class="empty"><p style="margin:0 0 12px">Aucun article n'a pu être lu. Reprenez la photo bien à plat, de près et avec de la lumière, ou remplissez le ticket à la main.</p><button type="button" data-hand="${tqCur||""}">Remplir à la main</button></div>`;return}
     draft=d;renderDraft();
     $("scanOut").insertAdjacentHTML("afterbegin",`<p class="note">Lecture sans IA : vérifiez les noms, les prix et les catégories avant d'enregistrer.</p>`);
   }catch(e){$("scanOut").innerHTML=`<div class="empty">La lecture sur l'appareil n'a pas pu démarrer. Réessayez, ou saisissez la dépense à la main.</div>`}
@@ -2987,7 +3023,7 @@ const shopAdd=()=>{const v=$("shopIn").value.trim();if(!v)return;const k=shopKey
 // Suggestions sous le champ, seulement après la première lettre (une <datalist> s'ouvre seule sur iPhone dès qu'on touche le champ)
 const sugKey=s=>String(s||"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'");
 const sugCount=f=>{const m=new Map();for(const e of exps){const v=(e[f]||"").trim();if(v)m.set(v,(m.get(v)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).map(([v])=>({v,t:v}))};
-const SUGS={shop:()=>shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>({v:h.n,t:dispName(h.n,h.cat),i:productIcon(h.n,h.cat)})),place:()=>sugCount("place"),city:()=>sugCount("city")};
+const SUGS={shop:()=>shopHabits().sort((a,b)=>b.nd-a.nd).map(h=>({v:h.n,t:dispName(h.n,h.cat),i:productIcon(h.n,h.cat)})),place:()=>sugCount("place"),city:()=>sugCount("city")};SUGS.item=SUGS.shop; // article d'un ticket : se tait quand le nom est complet
 function sugFind(kind,txt){
   const q=sugKey(txt).trim();if(!q)return [];
   const start=[],word=[],seen=new Set();
@@ -3926,16 +3962,64 @@ function openTicket(id){
    ${G.map(x=>`<div class="tkG"><header><b>${catIcon(x.cat)}${esc(catName(x.cat).split(" (")[0])} · ${eur(x.amount)}</b><button data-tked="${esc(x.id)}">Modifier</button></header>
      ${x.lines&&x.lines.length?x.lines.map(l=>{const q=+l.q>0?+l.q:1;return `<div class="tkL${l.t<0?" neg":""}"><span>${productIcon(l.n||l.p,x.cat)}${esc(l.n||l.p)}</span><span class="n">${eur(l.t)}</span>${q!==1||l.u?`<small>${qn(q)} × ${eur(l.u||Math.round(l.t/q))}</small>`:""}</div>`}).join(""):`<p class="note" style="margin:4px 0">${esc(x.detail||x.label)}${x.items?` · ${x.items} article${x.items>1?"s":""}`:""}</p>`}
      ${x.by?`<p class="note" style="margin:6px 0 0">Ajouté par ${esc(x.by)}</p>`:""}</div>`).join("")}`;
+  tkNew=[];tkForm(false);if(e0.kind!=="settle"&&!e0.fixedId)$("tkBody").insertAdjacentHTML("beforeend",`<div id="tkAdd"><button type="button" class="tkAddB" data-tkadd>+ Ajouter une ligne</button><p class="note">Un article oublié sur ce ticket ? Ajoutez-le ici, le total suit.</p></div>`);
   if(cfg.payTrack){const w=G[0].who||"c";$("tkBody").insertAdjacentHTML("beforeend",`<div class="paySeg"><small>Payé par</small><div class="seg">${[["c","Compte commun"],["a",payName("a")],["b",payName("b")]].map(([v,t])=>`<button type="button" data-tkwho="${v}" class="${v===w?"on":""}">${esc(t)}</button>`).join("")}</div></div>`)}
   $("tkDlg").dataset.id=id;$("tkDelAsk").hidden=true;
-  $("tkDlg").showModal();
+  if(!$("tkDlg").open)$("tkDlg").showModal();
 }
-$("tkClose").onclick=()=>$("tkDlg").close();$("tkBack").onclick=()=>$("tkDlg").close();
+/* compléter un ticket déjà enregistré */
+let tkNew=[];
+const tkGroup=()=>{const e=exps.find(x=>x.id===$("tkDlg").dataset.id);if(!e)return [];const k=grpKey(e);return exps.filter(x=>grpKey(x)===k).sort((a,b)=>b.amount-a.amount)};
+const tkForm=on=>{$("tkClose").parentElement.hidden=on;$("tkDel").hidden=on};
+function tkAddOpen(){
+  const G=tkGroup();if(!G.length)return;tkNew=[];tkForm(true);$("tkDelAsk").hidden=true;
+  $("tkAdd").innerHTML=`<div class="draft"><h3 style="margin:0">Lignes à ajouter</h3><table class="dl"><tbody></tbody></table>
+   <div class="lnAdd"><button type="button" data-tkmore>+ Une autre ligne</button></div><p class="note" style="margin:0">Pour une réduction, écrivez « Remise » : elle sera déduite.</p>
+   <p id="tkSum" role="status" style="margin:0"></p><div class="dlgb"><button type="button" data-tkno>Annuler</button><button type="button" class="p" data-tkok>Enregistrer</button></div></div>`;
+  addLine(tkNew,$("tkAdd").querySelector("tbody"),newLine(G[0].cat));tkSum();
+}
+function tkSum(){const a=tkGroup().reduce((s,x)=>s+x.amount,0),t=tkNew.reduce((s,l)=>s+l.t,0);$("tkSum").innerHTML=t?`Total du ticket : ${eur(a)} → <b>${eur(a+t)}</b>`:`Total du ticket : <b>${eur(a)}</b>`}
+async function tkAddSave(btn){
+  const say=t=>{$("tkSum").innerHTML=`<span class="warn">${esc(t)}</span>`},ck=lineCheck(tkNew,$("tkAdd"));if(ck.err){say(ck.err);return}
+  if(!ck.L.length){say("Indiquez un article et son prix.");return}
+  const G=tkGroup(),b=G[0];if(!b){say("Ce ticket n'existe plus.");return}
+  const g={};for(const l of ck.L)(g[l.cat]=g[l.cat]||[]).push(lineOut(l));
+  const sum=L=>L.reduce((s,l)=>s+l.t,0),ch=new Map(),made=[],copies=G.map(x=>({...x}));
+  // toujours à la fin de la liste : le suivi mangé/jeté retient la place de chaque ligne
+  const put=(x,ls)=>{const y=ch.get(x.id)||x;ch.set(x.id,{...y,lines:[...(y.lines||[]),...ls],amount:y.amount+sum(ls),items:(+y.items||(y.lines||[]).length)+lineCount(ls)})};
+  const left=[];
+  for(const [cat,ls] of Object.entries(g)){
+    const x=G.find(x=>x.cat===cat&&x.lines&&x.lines.length);
+    if(x&&x.amount+sum(ls)>0)put(x,ls);
+    else if(!x&&sum(ls)>0)made.push({id:newId(),label:`${b.place||"Ticket"} – ${catName(cat).split(" (")[0]}`,amount:sum(ls),date:b.date,cat,place:b.place||"",city:b.city||"",addr:b.addr||"",time:b.time||"",cashback:b.cashback||0,items:lineCount(ls),payer:b.payer,pctA:b.pctA,...(b.who?{who:b.who}:{}),...(b.imported?{imported:b.imported}:{}),kind:"expense",lines:ls,ts:b.ts||Date.now()});
+    else left.push(...ls);
+  }
+  if(left.length){ // une remise plus grande que sa catégorie se déduit de la plus grosse dépense détaillée du ticket
+    const x=G.filter(x=>x.lines&&x.lines.length).sort((a,c)=>(ch.get(c.id)||c).amount-(ch.get(a.id)||a).amount)[0];
+    if(!x||(ch.get(x.id)||x).amount+sum(left)<=0){say("La remise est plus grande que la dépense à laquelle elle s'applique.");return}
+    put(x,left);
+  }
+  if(made.length){const tid=b.ticket||"t"+newId();for(const m of made)m.ticket=tid;if(!b.ticket)for(const x of G)ch.set(x.id,{...(ch.get(x.id)||x),ticket:tid})}
+  btn.disabled=true;
+  try{await saveExps([...ch.values(),...made])}catch(err){btn.disabled=false;say(errTxt(err));return}
+  const n=ck.L.length;openTicket($("tkDlg").dataset.id);snd("add");
+  toast(`${n} ligne${n>1?"s":""} ajoutée${n>1?"s":""}, ${eur(sum(ck.L))}`,async()=>{for(const m of made)await delExp(m.id);await saveExps(copies);if($("tkDlg").open)openTicket($("tkDlg").dataset.id)});
+}
+$("tkBody").addEventListener("input",ev=>{const el=ev.target;if(el.dataset.f&&el.closest("#tkAdd")){lineInput(tkNew,el);tkSum()}});
+$("tkBody").addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;const D=b.dataset;
+  if("tkadd" in D)tkAddOpen();
+  else if("tkmore" in D){const o=tkNew[tkNew.length-1];addLine(tkNew,$("tkAdd").querySelector("tbody"),newLine(o?o.cat:tkGroup()[0]?.cat));tkSum()}
+  else if("tkno" in D)openTicket($("tkDlg").dataset.id);
+  else if("tkok" in D)tkAddSave(b);
+  else if("rm" in D&&b.closest("#tkAdd")){tkNew.splice(+D.rm,1);if(!tkNew.length){openTicket($("tkDlg").dataset.id);return}$("tkAdd").querySelector("tbody").innerHTML=tkNew.map(lineRow).join("");tkSum()}
+});
+$("tkClose").onclick=()=>$("tkDlg").close();$("tkBack").onclick=()=>tkNew.length?openTicket($("tkDlg").dataset.id):$("tkDlg").close();
 $("tkDel").onclick=()=>{$("tkDelAsk").hidden=false;$("tkDelAsk").scrollIntoView({block:"nearest"})};$("tkDelNo").onclick=()=>$("tkDelAsk").hidden=true;
 $("tkDelYes").onclick=async()=>{const e0=exps.find(x=>x.id===$("tkDlg").dataset.id);$("tkDlg").close();if(!e0)return;const k0=grpKey(e0),G=exps.filter(x=>grpKey(x)===k0),copies=G.map(x=>({...x}));
   for(const x of G)await delExp(x.id);const tot=G.reduce((t,x)=>t+x.amount,0);
   toast(`Ticket supprimé : ${esc(e0.place||e0.label)}, ${eur(tot)}`,async()=>{for(const c of copies)await saveExp(c)})};
-$("tkDlg").addEventListener("click",ev=>{if(ev.target===$("tkDlg"))$("tkDlg").close()});
+$("tkDlg").addEventListener("click",ev=>{if(ev.target===$("tkDlg")&&!tkNew.some(l=>l.p.trim()||l.t))$("tkDlg").close()});
 document.addEventListener("click",ev=>{
   const ed=ev.target.closest("[data-tked]");if(ed){$("tkDlg").close();const b=document.querySelector(`#list [data-ed="${CSS.escape(ed.dataset.tked)}"]`);if(b)b.click();else{const e=exps.find(x=>x.id===ed.dataset.tked);if(e){$("es").dataset.orig="";openDlg("edit",e);$("es").dataset.orig=$("es").value}}return}
   const r=ev.target.closest("#list [data-tk]");if(r&&!ev.target.closest("button,a")){if(r.dataset.sw)return;openTicket(r.dataset.tk)}
